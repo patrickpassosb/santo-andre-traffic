@@ -36,9 +36,15 @@ Every modeling choice below is logged transparently so reviewers can audit or re
 
 ---
 
-## 3. Ready-to-File e-SIC / LAI Request (Prefeitura de Santo André)
+## 3. Filed e-SIC / LAI Request (Prefeitura de Santo André)
 
-To replace `ASSUMPTION` car counts with `Measured` official counts, file on [santoandre.sp.gov.br](https://www.santoandre.sp.gov.br/) (e-SIC / Lei nº 12.527/2011) addressed to **Secretaria de Mobilidade Urbana / DET**:
+**Status:** Filed on **2026-12-26** via Prefeitura de Santo André Portal de Serviços (`341.010 - Lei de Acesso à Informação`)
+- **Protocol number:** `12001820269`
+- **Legal response deadline:** `2027-01-26` (20 business days)
+- **Target department:** Secretaria de Mobilidade Urbana / Departamento de Engenharia de Tráfego (DET)
+- **Attachment included:** `docs/figures/web-desktop.png`
+
+Request text submitted:
 
 > **Assunto:** Solicitação de dados abertos de contagens volumétricas de tráfego e planos semafóricos (PlanMob / Av. Pereira Barreto) — LAI nº 12.527/2011
 >

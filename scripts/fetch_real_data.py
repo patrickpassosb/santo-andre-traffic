@@ -149,14 +149,18 @@ def fetch_and_parse_artesp_gtfs(force: bool = False) -> dict:
                 lon = float(row["stop_lon"])
             except (KeyError, ValueError):
                 continue
+            stop_name = row.get("stop_name", "").strip()
+            lname = stop_name.lower()
+            # Strict corridor match (fixes S4): ONLY stops directly on Av. Pereira Barreto or Corredor ABD stations
             if (
                 CORRIDOR_STOP_BBOX["south"] <= lat <= CORRIDOR_STOP_BBOX["north"]
                 and CORRIDOR_STOP_BBOX["west"] <= lon <= CORRIDOR_STOP_BBOX["east"]
+                and ("pereira barreto" in lname or "parada metropolitana" in lname)
             ):
-                # Prefer stops explicitly referencing Pereira Barreto or inside the tight corridor band
                 corridor_stops[row["stop_id"]] = {
                     "stop_id": row["stop_id"],
-                    "stop_name": row.get("stop_name", "").strip(),
+                    "stop_name": stop_name,
+                    "is_abd_station": "parada metropolitana" in lname,
                     "lat": lat,
                     "lon": lon,
                 }
@@ -246,8 +250,10 @@ def fetch_and_parse_artesp_gtfs(force: bool = False) -> dict:
 
     corridor_gtfs = {
         "epistemic_label": "Observed",
+        "vehicle_type_note": "ASSUMPTION: ARTESP GTFS schedules are Observed, but GTFS omits vehicle propulsion; Corredor ABD trunk routes (285/286/287/287PIR/287UBUS) operate a mixed Next Mobilidade articulated trolleybus/BRT fleet.",
         "source_url": ARTESP_GTFS_URL,
         "bbox_used": CORRIDOR_STOP_BBOX,
+        "stop_filter": "Stops inside corridor bbox whose stop_name explicitly matches 'Pereira Barreto' or 'Parada Metropolitana' (excludes off-avenue routes)",
         "corridor_stop_count": len(corridor_stops),
         "corridor_route_count": len(routes_out),
         "primary_weekday_service_id": primary_service_id,

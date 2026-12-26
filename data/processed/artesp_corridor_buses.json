@@ -1,5 +1,6 @@
 {
   "epistemic_label": "Observed",
+  "vehicle_type_note": "ASSUMPTION: ARTESP GTFS schedules are Observed, but GTFS omits vehicle propulsion; Corredor ABD trunk routes (285/286/287/287PIR/287UBUS) operate a mixed Next Mobilidade articulated trolleybus/BRT fleet.",
   "source_url": "https://dadosabertos.artesp.sp.gov.br/dataset/92e8bb31-df66-4700-ad9a-42a48f04fb7f/resource/061f18c6-e294-42ca-92ce-52d3030ee12d/download/artesp_gtfs.zip",
   "bbox_used": {
     "south": -23.686,
@@ -7,12 +8,13 @@
     "north": -23.6675,
     "east": -46.5315
   },
-  "corridor_stop_count": 47,
-  "corridor_route_count": 9,
+  "stop_filter": "Stops inside corridor bbox whose stop_name explicitly matches 'Pereira Barreto' or 'Parada Metropolitana' (excludes off-avenue routes)",
+  "corridor_stop_count": 21,
+  "corridor_route_count": 6,
   "primary_weekday_service_id": "WD",
-  "weekday_0700_0900_trips": 192,
-  "weekday_0700_0900_nb_trips": 96,
-  "weekday_0700_0900_sb_trips": 96,
+  "weekday_0700_0900_trips": 172,
+  "weekday_0700_0900_nb_trips": 85,
+  "weekday_0700_0900_sb_trips": 87,
   "routes": [
     {
       "route_id": "287",
@@ -66,23 +68,6 @@
       ]
     },
     {
-      "route_id": "366",
-      "route_short_name": "366",
-      "route_long_name": "SAO BERNARDO DO CAMPO (PARQUE SELECTA) - SANTO ANDRE (JARDIM CRISTIANE)",
-      "total_corridor_trips_in_feed": 218,
-      "morning_peak_trips_07_09": 32,
-      "directions": [
-        "NB",
-        "SB"
-      ],
-      "sample_stops": [
-        "Estr. João Ducin, 340 - Jardim Jamaica, Santo André - SP, 09185-000, Brasil",
-        "Estr. João Ducin, 492 - Jardim Jamaica, Santo André - SP, 09185-000, Brasil",
-        "R. Oswaldo Cruz, 465 - Jardim Stella, Santo André - SP, 09185-440, Brasil",
-        "Rua Oswaldo Cruz, 74"
-      ]
-    },
-    {
       "route_id": "196",
       "route_short_name": "196",
       "route_long_name": "SAO BERNARDO DO CAMPO (PARQUE SELECTA) - SANTO ANDRE (TERMINAL METROPOLITANO SANTO ANDRE-OESTE)",
@@ -93,10 +78,10 @@
         "SB"
       ],
       "sample_stops": [
-        "R. Bom Jesus de Piraporã, op/20 - Baeta Neves, São Bernardo do Campo - SP, 09751-550, Brasil",
-        "R. dos Americanos, 47 - Baeta Neves, São Bernardo do Campo - SP, 09751-520, Brasil",
         "Avenida Pereira Barreto, op/2036 - Jardim Paraiso, Santo André - SP, 09751-000, Brasil",
-        "Av. Pereira Barreto, 1705 - Jardim Stella, Santo André - SP, 09185-690, Brasil"
+        "Av. Pereira Barreto, 1705 - Jardim Stella, Santo André - SP, 09185-690, Brasil",
+        "Av. Pereira Barreto, 1379 - Jardim Stella, Santo André - SP, 09751-000, Brasil",
+        "Av. Pereira Barreto, 901 - Paraíso, Santo André - SP, 09751-000, Brasil"
       ]
     },
     {
@@ -117,23 +102,6 @@
       ]
     },
     {
-      "route_id": "151",
-      "route_short_name": "151",
-      "route_long_name": "SANTO ANDRE (JARDIM CAMBUI) - SAO PAULO (FABRICA TROL)",
-      "total_corridor_trips_in_feed": 124,
-      "morning_peak_trips_07_09": 14,
-      "directions": [
-        "NB",
-        "SB"
-      ],
-      "sample_stops": [
-        "R. Caiubi, 547 - Jardim Pilar, Santo André - SP, 09185-610, Brasil",
-        "R. Evaristo de Morais, 491 - Jardim Stella, Santo André - SP, 09185-420, Brasil",
-        "Rua Evaristo de Morais, 69 - Jardim Jamaica, Santo André - SP, 09185-420, Brasil",
-        "R. Osvaldo Cruz, 1-81 - Jardim Jamaica, Santo André - SP, 09185-440, Brasil"
-      ]
-    },
-    {
       "route_id": "287UBUS",
       "route_short_name": "287UBUS",
       "route_long_name": "SANTO ANDRE (TERMINAL METROPOLITANO SANTO ANDRE LESTE) - DIADEMA (PARADA CASTELO BRANCO)",
@@ -149,305 +117,155 @@
         "Parada Metropolitana Gilda",
         "Parada Metropolitana Estela"
       ]
-    },
-    {
-      "route_id": "027EX1",
-      "route_short_name": "027EX1",
-      "route_long_name": "SANTO ANDRE (HOSPITAL MARIO COVAS) - SAO PAULO (JARDIM TIETE)",
-      "total_corridor_trips_in_feed": 4,
-      "morning_peak_trips_07_09": 2,
-      "directions": [
-        "NB",
-        "SB"
-      ],
-      "sample_stops": [
-        "Rua Macaúba - Paraíso, Santo André - SP, 09190-560, Brasil",
-        "Rua Doutor Henrique Calderazzo, 321 - Hospital Mário Covas - Paraíso, Santo André - SP, 09190-615, Brasil"
-      ]
     }
   ],
   "stops": [
     {
-      "stop_id": "2",
-      "stop_name": "Rua Oswaldo Cruz, 74",
-      "lat": -23.680857,
-      "lon": -46.533777
-    },
-    {
       "stop_id": "136",
       "stop_name": "Parada Metropolitana Pilar",
+      "is_abd_station": true,
       "lat": -23.683057,
       "lon": -46.545242
     },
     {
       "stop_id": "137",
       "stop_name": "Parada Metropolitana Estela",
+      "is_abd_station": true,
       "lat": -23.680991,
       "lon": -46.541187
     },
     {
       "stop_id": "138",
       "stop_name": "Parada Metropolitana Gilda",
+      "is_abd_station": true,
       "lat": -23.67645,
       "lon": -46.536669
     },
     {
       "stop_id": "139",
       "stop_name": "Parada Metropolitana Paraíso",
+      "is_abd_station": true,
       "lat": -23.670801,
       "lon": -46.535497
     },
     {
       "stop_id": "140",
       "stop_name": "Parada Metropolitana Santa Tereza",
+      "is_abd_station": true,
       "lat": -23.667505,
       "lon": -46.532316
     },
     {
       "stop_id": "336",
       "stop_name": "Parada Metropolitana Paraíso",
+      "is_abd_station": true,
       "lat": -23.670381,
       "lon": -46.535271
     },
     {
       "stop_id": "337",
       "stop_name": "Parada Metropolitana Gilda",
+      "is_abd_station": true,
       "lat": -23.676083,
       "lon": -46.536589
     },
     {
       "stop_id": "338",
       "stop_name": "Parada Metropolitana Estela",
+      "is_abd_station": true,
       "lat": -23.680702,
       "lon": -46.540741
     },
     {
       "stop_id": "339",
       "stop_name": "Parada Metropolitana Pilar",
+      "is_abd_station": true,
       "lat": -23.682757,
       "lon": -46.544399
     },
     {
-      "stop_id": "6148",
-      "stop_name": "Rua Macaúba - Paraíso, Santo André - SP, 09190-560, Brasil",
-      "lat": -23.674003,
-      "lon": -46.534288
-    },
-    {
-      "stop_id": "6150",
-      "stop_name": "Rua Doutor Henrique Calderazzo, 321 - Hospital Mário Covas - Paraíso, Santo André - SP, 09190-615, Brasil",
-      "lat": -23.671473,
-      "lon": -46.534215
-    },
-    {
-      "stop_id": "9308",
-      "stop_name": "Rua Dr. Henrique Calderazzo, 320 - Hospital Mário Covas - Paraíso, Santo André - SP, 09190-615, Brasil",
-      "lat": -23.670891,
-      "lon": -46.534206
-    },
-    {
-      "stop_id": "64295",
-      "stop_name": "R. Caiubi, 547 - Jardim Pilar, Santo André - SP, 09185-610, Brasil",
-      "lat": -23.685273,
-      "lon": -46.538772
-    },
-    {
-      "stop_id": "64298",
-      "stop_name": "Rua Evaristo de Morais, 69 - Jardim Jamaica, Santo André - SP, 09185-420, Brasil",
-      "lat": -23.68132,
-      "lon": -46.534336
-    },
-    {
-      "stop_id": "64299",
-      "stop_name": "R. Osvaldo Cruz, 1-81 - Jardim Jamaica, Santo André - SP, 09185-440, Brasil",
-      "lat": -23.679318,
-      "lon": -46.534039
-    },
-    {
-      "stop_id": "64300",
-      "stop_name": "R. Juquiá, 2 - Jardim Jamaica, Santo André - SP, 09185-410, Brasil",
-      "lat": -23.678864,
-      "lon": -46.533382
-    },
-    {
-      "stop_id": "64301",
-      "stop_name": "Rua Juquiá, 278 - Jardim Jamaica, Santo André - SP, 09185-460, Brasil",
-      "lat": -23.680319,
-      "lon": -46.532161
-    },
-    {
-      "stop_id": "64350",
-      "stop_name": "Av. Atlântica, 601 - Vila Valparaiso, Santo André - SP, 09060-000, Brasil",
-      "lat": -23.66765,
-      "lon": -46.547965
-    },
-    {
-      "stop_id": "64376",
-      "stop_name": "Rua Evaristo de Morais, 122 - Jardim Stella, Santo André - SP, 09185-420, Brasil",
-      "lat": -23.681401,
-      "lon": -46.534565
-    },
-    {
-      "stop_id": "64377",
-      "stop_name": "Rua Evaristo de Morais, 456 - Jardim Stella, Santo André - SP, 09185-420, Brasil",
-      "lat": -23.683189,
-      "lon": -46.536743
-    },
-    {
-      "stop_id": "64378",
-      "stop_name": "R. Caiubi, 456 - Jardim Cambui, Santo André - SP, 09185-610, Brasil",
-      "lat": -23.684863,
-      "lon": -46.539222
-    },
-    {
       "stop_id": "64927",
       "stop_name": "Avenida Pereira Barreto, 42 - Vila Boa Vista, Santo André - SP, 09040, Brasil",
+      "is_abd_station": false,
       "lat": -23.668639,
       "lon": -46.533562
     },
     {
       "stop_id": "64928",
       "stop_name": "Av. Pereira Barreto, 444 - Vila Boa Vista, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.671267,
       "lon": -46.535964
     },
     {
       "stop_id": "64929",
       "stop_name": "Av. Pereira Barreto, 1006 - Vila Gilda, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.675952,
       "lon": -46.536739
     },
     {
       "stop_id": "64930",
       "stop_name": "Av. Pereira Barreto, 1286 - Vila Gilda, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.678103,
       "lon": -46.537874
     },
     {
       "stop_id": "64931",
       "stop_name": "Av. Pereira Barreto, 1606 - Jardim Paraiso, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.679945,
       "lon": -46.539767
     },
     {
       "stop_id": "64932",
       "stop_name": "Av. Pereira Barreto, 1890 - Paraíso, Santo André - SP, 09190-210, Brasil",
+      "is_abd_station": false,
       "lat": -23.681435,
       "lon": -46.542126
     },
     {
-      "stop_id": "64935",
-      "stop_name": "Rua Thales dos Santos Freire, 904a",
-      "lat": -23.68415,
-      "lon": -46.545129
-    },
-    {
       "stop_id": "64961",
       "stop_name": "Av. Pereira Barreto, 1705 - Jardim Stella, Santo André - SP, 09185-690, Brasil",
+      "is_abd_station": false,
       "lat": -23.680712,
       "lon": -46.540461
     },
     {
       "stop_id": "64962",
       "stop_name": "Av. Pereira Barreto, 1379 - Jardim Stella, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.678401,
       "lon": -46.537803
     },
     {
       "stop_id": "64963",
       "stop_name": "Av. Pereira Barreto, 901 - Paraíso, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.675184,
       "lon": -46.536157
     },
     {
       "stop_id": "64964",
       "stop_name": "Av. Pereira Barreto, 401 - Paraíso, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.670826,
       "lon": -46.535338
     },
     {
-      "stop_id": "66586",
-      "stop_name": "Estr. João Ducin, 340 - Jardim Jamaica, Santo André - SP, 09185-000, Brasil",
-      "lat": -23.684424,
-      "lon": -46.531501
-    },
-    {
-      "stop_id": "66731",
-      "stop_name": "R. Bom Jesus de Piraporã, op/20 - Baeta Neves, São Bernardo do Campo - SP, 09751-550, Brasil",
-      "lat": -23.684905,
-      "lon": -46.544469
-    },
-    {
-      "stop_id": "88892",
-      "stop_name": "Rua Juquiá, 351 - Paraíso, Santo André - SP, 09185-235, Brasil",
-      "lat": -23.680804,
-      "lon": -46.531573
-    },
-    {
-      "stop_id": "88893",
-      "stop_name": "R. Juquiá, 163 - Jardim Cristiane, Santo André - SP, 09190-675, Brasil",
-      "lat": -23.679372,
-      "lon": -46.532786
-    },
-    {
-      "stop_id": "88894",
-      "stop_name": "Rua Oswaldo Cruz, 74-172 - Jardim Stella, Santo André - SP, 09185-440, Brasil",
-      "lat": -23.680177,
-      "lon": -46.533846
-    },
-    {
       "stop_id": "91211",
       "stop_name": "Avenida Pereira Barreto, op/2036 - Jardim Paraiso, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.682459,
       "lon": -46.543286
     },
     {
       "stop_id": "91236",
       "stop_name": "Av. Pereira Barreto, 2210 - Jardim Paraiso, Santo André - SP, 09751-000, Brasil",
+      "is_abd_station": false,
       "lat": -23.682666,
       "lon": -46.5445
-    },
-    {
-      "stop_id": "91237",
-      "stop_name": "Rua Claúdia 26 - Vila Scarpelli, Santo André - SP, 09190-090, Brasil",
-      "lat": -23.681186,
-      "lon": -46.544992
-    },
-    {
-      "stop_id": "91238",
-      "stop_name": "Av Getúlio Vargas 1959 - Baeta Neves, São Bernardo do Campo - SP, 09751-120, Brasil",
-      "lat": -23.685773,
-      "lon": -46.544907
-    },
-    {
-      "stop_id": "91296",
-      "stop_name": "Estr. João Ducin, 492 - Jardim Jamaica, Santo André - SP, 09185-000, Brasil",
-      "lat": -23.685635,
-      "lon": -46.533115
-    },
-    {
-      "stop_id": "91297",
-      "stop_name": "R. Oswaldo Cruz, 465 - Jardim Stella, Santo André - SP, 09185-440, Brasil",
-      "lat": -23.682466,
-      "lon": -46.5342
-    },
-    {
-      "stop_id": "91299",
-      "stop_name": "Rua Valter Garcia, 340 - Jardim Jamaica, Santo André - SP, 09185-240, Brasil",
-      "lat": -23.681233,
-      "lon": -46.532476
-    },
-    {
-      "stop_id": "91306",
-      "stop_name": "R. dos Americanos, 47 - Baeta Neves, São Bernardo do Campo - SP, 09751-520, Brasil",
-      "lat": -23.684417,
-      "lon": -46.544924
-    },
-    {
-      "stop_id": "94928",
-      "stop_name": "R. Evaristo de Morais, 491 - Jardim Stella, Santo André - SP, 09185-420, Brasil",
-      "lat": -23.683578,
-      "lon": -46.537264
     }
   ],
   "weekday_peak_departures": [
@@ -512,16 +330,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7757_WD_7_668236",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "SB",
-      "service_id": "WD",
-      "dep_time": "07:05:00",
-      "dep_offset_sec_from_0700": 300,
-      "corridor_stops_visited": 2
-    },
-    {
       "trip_id": "22_WD_12_651546",
       "route_id": "286",
       "route_short_name": "286",
@@ -572,16 +380,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7756_WD_4_668235",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:07:18",
-      "dep_offset_sec_from_0700": 438,
-      "corridor_stops_visited": 4
-    },
-    {
       "trip_id": "8_WD_11_651561",
       "route_id": "287PIR",
       "route_short_name": "287PIR",
@@ -609,7 +407,7 @@
       "service_id": "WD",
       "dep_time": "07:09:15",
       "dep_offset_sec_from_0700": 555,
-      "corridor_stops_visited": 10
+      "corridor_stops_visited": 7
     },
     {
       "trip_id": "21_WD_16_651545",
@@ -620,16 +418,6 @@
       "dep_time": "07:10:18",
       "dep_offset_sec_from_0700": 618,
       "corridor_stops_visited": 5
-    },
-    {
-      "trip_id": "1727_WD_9_668185",
-      "route_id": "196",
-      "route_short_name": "196",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:10:24",
-      "dep_offset_sec_from_0700": 624,
-      "corridor_stops_visited": 7
     },
     {
       "trip_id": "4_WD_21_651540",
@@ -672,6 +460,16 @@
       "corridor_stops_visited": 5
     },
     {
+      "trip_id": "1727_WD_9_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:12:39",
+      "dep_offset_sec_from_0700": 759,
+      "corridor_stops_visited": 5
+    },
+    {
       "trip_id": "22_WD_13_651546",
       "route_id": "286",
       "route_short_name": "286",
@@ -690,16 +488,6 @@
       "dep_time": "07:14:06",
       "dep_offset_sec_from_0700": 846,
       "corridor_stops_visited": 4
-    },
-    {
-      "trip_id": "7284_WD_6_632297",
-      "route_id": "151",
-      "route_short_name": "151",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:14:11",
-      "dep_offset_sec_from_0700": 851,
-      "corridor_stops_visited": 6
     },
     {
       "trip_id": "7763_WD_4_651564",
@@ -822,16 +610,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7756_WD_5_668235",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:22:18",
-      "dep_offset_sec_from_0700": 1338,
-      "corridor_stops_visited": 4
-    },
-    {
       "trip_id": "24_WD_10_651562",
       "route_id": "287PIR",
       "route_short_name": "287PIR",
@@ -870,26 +648,6 @@
       "dep_time": "07:24:45",
       "dep_offset_sec_from_0700": 1485,
       "corridor_stops_visited": 4
-    },
-    {
-      "trip_id": "7757_WD_8_668236",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "SB",
-      "service_id": "WD",
-      "dep_time": "07:25:00",
-      "dep_offset_sec_from_0700": 1500,
-      "corridor_stops_visited": 2
-    },
-    {
-      "trip_id": "1727_WD_10_668185",
-      "route_id": "196",
-      "route_short_name": "196",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:25:24",
-      "dep_offset_sec_from_0700": 1524,
-      "corridor_stops_visited": 7
     },
     {
       "trip_id": "6865_WD_32_651555",
@@ -932,14 +690,14 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7285_WD_5_632298",
-      "route_id": "151",
-      "route_short_name": "151",
-      "direction": "SB",
+      "trip_id": "1727_WD_10_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
       "service_id": "WD",
-      "dep_time": "07:27:30",
-      "dep_offset_sec_from_0700": 1650,
-      "corridor_stops_visited": 7
+      "dep_time": "07:27:39",
+      "dep_offset_sec_from_0700": 1659,
+      "corridor_stops_visited": 5
     },
     {
       "trip_id": "8_WD_13_651561",
@@ -969,7 +727,7 @@
       "service_id": "WD",
       "dep_time": "07:29:15",
       "dep_offset_sec_from_0700": 1755,
-      "corridor_stops_visited": 10
+      "corridor_stops_visited": 7
     },
     {
       "trip_id": "4_WD_25_651540",
@@ -980,16 +738,6 @@
       "dep_time": "07:29:45",
       "dep_offset_sec_from_0700": 1785,
       "corridor_stops_visited": 4
-    },
-    {
-      "trip_id": "5065_WD_1_667910",
-      "route_id": "027EX1",
-      "route_short_name": "027EX1",
-      "direction": "SB",
-      "service_id": "WD",
-      "dep_time": "07:31:00",
-      "dep_offset_sec_from_0700": 1860,
-      "corridor_stops_visited": 3
     },
     {
       "trip_id": "6865_WD_33_651555",
@@ -1102,16 +850,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7756_WD_6_668235",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:37:18",
-      "dep_offset_sec_from_0700": 2238,
-      "corridor_stops_visited": 4
-    },
-    {
       "trip_id": "8_WD_14_651561",
       "route_id": "287PIR",
       "route_short_name": "287PIR",
@@ -1152,16 +890,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "1727_WD_11_668185",
-      "route_id": "196",
-      "route_short_name": "196",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:40:24",
-      "dep_offset_sec_from_0700": 2424,
-      "corridor_stops_visited": 7
-    },
-    {
       "trip_id": "22_WD_17_651546",
       "route_id": "286",
       "route_short_name": "286",
@@ -1192,6 +920,16 @@
       "corridor_stops_visited": 4
     },
     {
+      "trip_id": "1727_WD_11_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:42:39",
+      "dep_offset_sec_from_0700": 2559,
+      "corridor_stops_visited": 5
+    },
+    {
       "trip_id": "24_WD_12_651562",
       "route_id": "287PIR",
       "route_short_name": "287PIR",
@@ -1220,16 +958,6 @@
       "dep_time": "07:44:45",
       "dep_offset_sec_from_0700": 2685,
       "corridor_stops_visited": 4
-    },
-    {
-      "trip_id": "7757_WD_9_668236",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "SB",
-      "service_id": "WD",
-      "dep_time": "07:45:00",
-      "dep_offset_sec_from_0700": 2700,
-      "corridor_stops_visited": 2
     },
     {
       "trip_id": "21_WD_21_651545",
@@ -1302,16 +1030,6 @@
       "corridor_stops_visited": 5
     },
     {
-      "trip_id": "7284_WD_7_632297",
-      "route_id": "151",
-      "route_short_name": "151",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:49:11",
-      "dep_offset_sec_from_0700": 2951,
-      "corridor_stops_visited": 6
-    },
-    {
       "trip_id": "1726_WD_8_668186",
       "route_id": "196",
       "route_short_name": "196",
@@ -1319,7 +1037,7 @@
       "service_id": "WD",
       "dep_time": "07:49:15",
       "dep_offset_sec_from_0700": 2955,
-      "corridor_stops_visited": 10
+      "corridor_stops_visited": 7
     },
     {
       "trip_id": "4_WD_29_651540",
@@ -1362,16 +1080,6 @@
       "corridor_stops_visited": 5
     },
     {
-      "trip_id": "7756_WD_7_668235",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:52:18",
-      "dep_offset_sec_from_0700": 3138,
-      "corridor_stops_visited": 4
-    },
-    {
       "trip_id": "114_WD_37_651539",
       "route_id": "285",
       "route_short_name": "285",
@@ -1400,26 +1108,6 @@
       "dep_time": "07:54:45",
       "dep_offset_sec_from_0700": 3285,
       "corridor_stops_visited": 4
-    },
-    {
-      "trip_id": "5064_WD_1_667909",
-      "route_id": "027EX1",
-      "route_short_name": "027EX1",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:55:00",
-      "dep_offset_sec_from_0700": 3300,
-      "corridor_stops_visited": 2
-    },
-    {
-      "trip_id": "1727_WD_12_668185",
-      "route_id": "196",
-      "route_short_name": "196",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "07:55:24",
-      "dep_offset_sec_from_0700": 3324,
-      "corridor_stops_visited": 7
     },
     {
       "trip_id": "7763_WD_6_651564",
@@ -1469,6 +1157,16 @@
       "service_id": "WD",
       "dep_time": "07:57:34",
       "dep_offset_sec_from_0700": 3454,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "1727_WD_12_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:57:39",
+      "dep_offset_sec_from_0700": 3459,
       "corridor_stops_visited": 5
     },
     {
@@ -1562,16 +1260,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7757_WD_10_668236",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "SB",
-      "service_id": "WD",
-      "dep_time": "08:05:00",
-      "dep_offset_sec_from_0700": 3900,
-      "corridor_stops_visited": 2
-    },
-    {
       "trip_id": "6865_WD_40_651555",
       "route_id": "287",
       "route_short_name": "287",
@@ -1649,16 +1337,6 @@
       "service_id": "WD",
       "dep_time": "08:09:15",
       "dep_offset_sec_from_0700": 4155,
-      "corridor_stops_visited": 10
-    },
-    {
-      "trip_id": "1727_WD_13_668185",
-      "route_id": "196",
-      "route_short_name": "196",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "08:10:24",
-      "dep_offset_sec_from_0700": 4224,
       "corridor_stops_visited": 7
     },
     {
@@ -1702,14 +1380,14 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7756_WD_8_668235",
-      "route_id": "366",
-      "route_short_name": "366",
+      "trip_id": "1727_WD_13_668185",
+      "route_id": "196",
+      "route_short_name": "196",
       "direction": "NB",
       "service_id": "WD",
-      "dep_time": "08:12:18",
-      "dep_offset_sec_from_0700": 4338,
-      "corridor_stops_visited": 4
+      "dep_time": "08:12:39",
+      "dep_offset_sec_from_0700": 4359,
+      "corridor_stops_visited": 5
     },
     {
       "trip_id": "21_WD_25_651545",
@@ -1842,16 +1520,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7285_WD_6_632298",
-      "route_id": "151",
-      "route_short_name": "151",
-      "direction": "SB",
-      "service_id": "WD",
-      "dep_time": "08:22:30",
-      "dep_offset_sec_from_0700": 4950,
-      "corridor_stops_visited": 7
-    },
-    {
       "trip_id": "6865_WD_43_651555",
       "route_id": "287",
       "route_short_name": "287",
@@ -1890,16 +1558,6 @@
       "dep_time": "08:24:45",
       "dep_offset_sec_from_0700": 5085,
       "corridor_stops_visited": 4
-    },
-    {
-      "trip_id": "7757_WD_11_668236",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "SB",
-      "service_id": "WD",
-      "dep_time": "08:25:00",
-      "dep_offset_sec_from_0700": 5100,
-      "corridor_stops_visited": 2
     },
     {
       "trip_id": "6866_WD_34_651556",
@@ -1959,7 +1617,7 @@
       "service_id": "WD",
       "dep_time": "08:29:15",
       "dep_offset_sec_from_0700": 5355,
-      "corridor_stops_visited": 10
+      "corridor_stops_visited": 7
     },
     {
       "trip_id": "114_WD_45_651539",
@@ -1970,16 +1628,6 @@
       "dep_time": "08:29:34",
       "dep_offset_sec_from_0700": 5374,
       "corridor_stops_visited": 5
-    },
-    {
-      "trip_id": "1727_WD_14_668185",
-      "route_id": "196",
-      "route_short_name": "196",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "08:30:24",
-      "dep_offset_sec_from_0700": 5424,
-      "corridor_stops_visited": 7
     },
     {
       "trip_id": "4_WD_37_651540",
@@ -2012,14 +1660,14 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7756_WD_9_668235",
-      "route_id": "366",
-      "route_short_name": "366",
+      "trip_id": "1727_WD_14_668185",
+      "route_id": "196",
+      "route_short_name": "196",
       "direction": "NB",
       "service_id": "WD",
-      "dep_time": "08:32:18",
-      "dep_offset_sec_from_0700": 5538,
-      "corridor_stops_visited": 4
+      "dep_time": "08:32:39",
+      "dep_offset_sec_from_0700": 5559,
+      "corridor_stops_visited": 5
     },
     {
       "trip_id": "24_WD_17_651562",
@@ -2030,16 +1678,6 @@
       "dep_time": "08:34:06",
       "dep_offset_sec_from_0700": 5646,
       "corridor_stops_visited": 4
-    },
-    {
-      "trip_id": "7284_WD_8_632297",
-      "route_id": "151",
-      "route_short_name": "151",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "08:34:11",
-      "dep_offset_sec_from_0700": 5651,
-      "corridor_stops_visited": 6
     },
     {
       "trip_id": "114_WD_46_651539",
@@ -2152,16 +1790,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "7757_WD_12_668236",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "SB",
-      "service_id": "WD",
-      "dep_time": "08:44:00",
-      "dep_offset_sec_from_0700": 6240,
-      "corridor_stops_visited": 2
-    },
-    {
       "trip_id": "24_WD_18_651562",
       "route_id": "287PIR",
       "route_short_name": "287PIR",
@@ -2179,7 +1807,7 @@
       "service_id": "WD",
       "dep_time": "08:44:15",
       "dep_offset_sec_from_0700": 6255,
-      "corridor_stops_visited": 10
+      "corridor_stops_visited": 7
     },
     {
       "trip_id": "21_WD_29_651545",
@@ -2262,16 +1890,6 @@
       "corridor_stops_visited": 4
     },
     {
-      "trip_id": "1727_WD_15_668185",
-      "route_id": "196",
-      "route_short_name": "196",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "08:50:24",
-      "dep_offset_sec_from_0700": 6624,
-      "corridor_stops_visited": 7
-    },
-    {
       "trip_id": "21_WD_30_651545",
       "route_id": "286",
       "route_short_name": "286",
@@ -2282,16 +1900,6 @@
       "corridor_stops_visited": 5
     },
     {
-      "trip_id": "7756_WD_10_668235",
-      "route_id": "366",
-      "route_short_name": "366",
-      "direction": "NB",
-      "service_id": "WD",
-      "dep_time": "08:52:18",
-      "dep_offset_sec_from_0700": 6738,
-      "corridor_stops_visited": 4
-    },
-    {
       "trip_id": "114_WD_49_651539",
       "route_id": "285",
       "route_short_name": "285",
@@ -2299,6 +1907,16 @@
       "service_id": "WD",
       "dep_time": "08:52:34",
       "dep_offset_sec_from_0700": 6754,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "1727_WD_15_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:52:39",
+      "dep_offset_sec_from_0700": 6759,
       "corridor_stops_visited": 5
     },
     {
@@ -2369,7 +1987,7 @@
       "service_id": "WD",
       "dep_time": "08:59:15",
       "dep_offset_sec_from_0700": 7155,
-      "corridor_stops_visited": 10
+      "corridor_stops_visited": 7
     }
   ]
 }

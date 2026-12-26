@@ -1,16 +1,13 @@
 """
-Signal timing plan generator for Av. Pereira Barreto corridor intersections.
+Signal timing plan generator for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
 
-Key engineering principle:
-  Raw OSM->SUMO `netconvert` imports produce fragmented multi-stage programs (e.g., 28 phases / 252s cycle
-  at Rua Caminho do Pilar, or 28s devoted to unused separate median phases at Rua Mairinque / Av. Lauro Gomes).
-  To build a realistic, safe, 100% collision-free arterial signal plan:
-    1. We select a minimal set of SUMO's own verified collision-free green phase states that cover 100% of
-       active main-corridor links, cross-street links, and pedestrian crossing links.
-    2. We synthesize clean 3s yellow + 1s all-red clearance transitions between every consecutive green stage.
-    3. Every corridor signal is normalized to an EXACT 90.0s cycle with realistic arterial green splits
-       (~56% main corridor, ~31% cross-streets/pedestrians, ~13% clearance), making Green Wave offsets
-       physically coherent across the entire 2.4 km corridor.
+v0.2 Corredor ABD Trolleybus Edition:
+  - Explicitly controls dedicated median Corredor ABD signal links (`abd_nb_links | abd_sb_links`)
+    alongside parallel Av. Pereira Barreto through carriageways (`nb_thru_links | sb_thru_links`).
+  - Preserves 100% collision-free transitions (3s yellow + 1s all-red) and exact 90.0s cycles.
+  - Supports `car_only_steal` negative control (`EXP-01`): steals +15s for car lanes from cross-streets
+    AND cuts dedicated median Corredor ABD trolleybus green by -12s (modeling the exact failure mode
+    Mayor Gilvan warned about: optimizing solo cars at the expense of trolleybuses & side streets).
 """
 from __future__ import annotations
 
@@ -36,18 +33,29 @@ def _make_yellow(prev_state: str, next_state: str) -> str:
     return "".join("y" if ch in ("G", "g") else "r" for ch in prev_state)
 
 
-def _select_minimal_stages(tls_entry: dict) -> list[dict]:
+def _select_minimal_stages(tls_entry: dict, deprioritize_abd: bool = False) -> list[dict]:
     """
-    From SUMO's verified collision-free green phases, select the minimal covering set of:
-      - main-corridor green stage(s) covering all main_veh_links
-      - cross-street/pedestrian green stage(s) covering all cross_veh_links & ped_links
+    Build clean, collision-free arterial signal stages covering:
+      - Av. Pereira Barreto through carriageways (`nb_thru | sb_thru`)
+      - Corredor ABD median trolleybus links (`abd_nb_links | abd_sb_links`)
+      - Cross-street & pedestrian links (`cross_veh_links | ped_links`)
+
+    In normal / ABD-protected plans (`deprioritize_abd=False`), parallel Corredor ABD median
+    trolleybus links run concurrently with parallel main-corridor through lanes (same N-S axis,
+    all cross-streets and pedestrian crossings strictly 'r').
+    In `deprioritize_abd=True` (EXP-01 Negative Control), dedicated ABD median links are split out
+    of the main car stage into a short separate trolleybus window so car-only priority demonstrably
+    degrades trolleybus efficiency.
     """
     main_idx = set(tls_entry["main_veh_links"])
     cross_idx = set(tls_entry["cross_veh_links"])
     ped_idx = set(tls_entry["ped_links"])
+    nb_thru = set(tls_entry.get("nb_thru_links", []))
+    sb_thru = set(tls_entry.get("sb_thru_links", []))
+    abd_thru = set(tls_entry.get("abd_nb_links", [])) | set(tls_entry.get("abd_sb_links", []))
+    dedicated_abd = abd_thru - (nb_thru | sb_thru)
     n_links = tls_entry["num_links"]
 
-    # Deduplicate verified green states from netconvert output
     seen = set()
     green_states: list[str] = []
     for ph in tls_entry["default_phases"]:
@@ -59,7 +67,6 @@ def _select_minimal_stages(tls_entry: dict) -> list[dict]:
     if not green_states:
         return [{"kind": "main", "state": "G" * n_links}]
 
-    # Greedy set-cover helper
     def cover_links(target: set[int], avoid_kind_idx: set[int] | None = None, max_stages: int = 2) -> list[str]:
         uncovered = set(target)
         chosen: list[str] = []
@@ -73,8 +80,7 @@ def _select_minimal_stages(tls_entry: dict) -> list[dict]:
                 cov = len(uncovered & g)
                 if cov == 0:
                     continue
-                # Prefer pure phases (more target links, also bonus for covering ped_links alongside)
-                bonus = len((g & ped_idx)) if avoid_kind_idx else len(g & target)
+                bonus = len(g & ped_idx) if avoid_kind_idx else len(g & target)
                 score = (cov, bonus)
                 if score > best_score:
                     best_score = score
@@ -86,30 +92,47 @@ def _select_minimal_stages(tls_entry: dict) -> list[dict]:
         return chosen
 
     main_stages = cover_links(main_idx, max_stages=2)
-    # On divided-median boulevards (e.g. S05, S08), netconvert may place non-conflicting NB straight
-    # and SB straight carriageways in two separate phases. Combine ONLY the non-conflicting straight-through
-    # carriageways (nb_thru | sb_thru) into a single simultaneous arterial green stage (all cross-street,
-    # left-turn, and pedestrian links strictly 'r') so zero mutual conflicts occur.
-    nb_thru = set(tls_entry.get("nb_thru_links", []))
-    sb_thru = set(tls_entry.get("sb_thru_links", []))
-    if len(main_stages) > 1 and nb_thru and sb_thru:
+    if (len(main_stages) > 1 and nb_thru and sb_thru) or dedicated_abd:
+        # Build strictly non-conflicting arterial straight stage (no conflicting turn-ins onto ABD lanes)
         combined = ["r"] * n_links
         for idx in (nb_thru | sb_thru):
             if idx < n_links:
                 combined[idx] = "G"
+        if not (nb_thru | sb_thru) and main_stages:
+            combined = list(main_stages[0])
+
+        if not deprioritize_abd:
+            # Protect Corredor ABD: dedicated median trolleybus links get FULL green alongside parallel avenue
+            for idx in dedicated_abd:
+                if idx < n_links:
+                    combined[idx] = "G"
+        else:
+            # Negative control (EXP-01): strip dedicated ABD median green from the main car-only stage
+            for idx in dedicated_abd:
+                if idx < n_links:
+                    combined[idx] = "r"
+
         main_stages = ["".join(combined)]
 
-    # Remove already-covered cross/ped links before selecting cross stages; keep clean arterial 2-stage cross max
+    # If EXP-01 stripped dedicated ABD median links, give them only a starved short separate stage
+    abd_starved_stages: list[str] = []
+    if deprioritize_abd and dedicated_abd:
+        st_abd = ["r"] * n_links
+        for idx in dedicated_abd:
+            if idx < n_links:
+                st_abd[idx] = "G"
+        abd_starved_stages = ["".join(st_abd)]
+
     covered_by_main = set().union(*(_green_indices(s) for s in main_stages)) if main_stages else set()
     rem_cross = (cross_idx | ped_idx) - covered_by_main
     cross_stages = cover_links(rem_cross, avoid_kind_idx=main_idx, max_stages=2) if rem_cross else []
-
-    # Remove any cross stage identical to a main stage
     cross_stages = [s for s in cross_stages if s not in main_stages]
 
-    stages = [{"kind": "main", "state": s} for s in main_stages] + [
-        {"kind": "cross", "state": s} for s in cross_stages
-    ]
+    stages = (
+        [{"kind": "main", "state": s} for s in main_stages]
+        + [{"kind": "abd_starved", "state": s} for s in abd_starved_stages]
+        + [{"kind": "cross", "state": s} for s in cross_stages]
+    )
     return stages
 
 
@@ -117,16 +140,17 @@ def build_clean_cycle_phases(
     tls_entry: dict,
     target_cycle_s: float = CYCLE_S,
     main_delta_s: float = 0.0,
+    deprioritize_abd: bool = False,
 ) -> list[dict]:
     """
     Build an exact 90.0s arterial signal cycle with clean yellow (3s) + all-red (1s) transitions.
-    Baseline split: ~58% of available green to main corridor, ~42% to cross-streets/pedestrians.
-    EXP-01 (main_delta_s=+15s): steals +15s from cross-street green and adds to main corridor green.
+    Baseline split: ~56% of available green to main corridor + Corredor ABD, ~44% to cross-streets/pedestrians.
+    EXP-01 (main_delta_s=+15s, deprioritize_abd=True): steals +15s for car lanes from cross-streets
+    and starves dedicated Corredor ABD median trolleybus signals to a short 14s window.
     """
-    stages = _select_minimal_stages(tls_entry)
+    stages = _select_minimal_stages(tls_entry, deprioritize_abd=deprioritize_abd)
     n_stages = len(stages)
 
-    # Single-stage signal (e.g., S10 with 0 cross links): full cycle green
     if n_stages == 1:
         return [{"duration": target_cycle_s, "state": stages[0]["state"], "kind": stages[0]["kind"]}]
 
@@ -134,15 +158,25 @@ def build_clean_cycle_phases(
     avail_green = target_cycle_s - n_stages * trans_per_stage
 
     main_stages = [s for s in stages if s["kind"] == "main"]
+    abd_starved = [s for s in stages if s["kind"] == "abd_starved"]
     cross_stages = [s for s in stages if s["kind"] == "cross"]
+
+    # Reserve starved 16s window for deprioritized ABD median signals in EXP-01
+    abd_reserved = 0.0
+    if abd_starved:
+        for s in abd_starved:
+            s["duration"] = 16.0
+            abd_reserved += 16.0
+
+    rem_green = max(16.0, avail_green - abd_reserved)
 
     if main_stages and cross_stages:
         base_main_share = 0.56
-        main_total = round(avail_green * base_main_share, 1) + main_delta_s
+        main_total = round(rem_green * base_main_share, 1) + main_delta_s
         min_main = len(main_stages) * MIN_GREEN_S
         min_cross = len(cross_stages) * 6.0
-        main_total = max(min_main, min(avail_green - min_cross, main_total))
-        cross_total = round(avail_green - main_total, 1)
+        main_total = max(min_main, min(rem_green - min_cross, main_total))
+        cross_total = round(rem_green - main_total, 1)
 
         per_main = round(main_total / len(main_stages), 1)
         per_cross = round(cross_total / len(cross_stages), 1)
@@ -150,12 +184,15 @@ def build_clean_cycle_phases(
             s["duration"] = per_main
         for s in cross_stages:
             s["duration"] = per_cross
+    elif main_stages:
+        per_main = round(rem_green / len(main_stages), 1)
+        for s in main_stages:
+            s["duration"] = per_main
     else:
-        per_s = round(avail_green / n_stages, 1)
-        for s in stages:
+        per_s = round(rem_green / max(1, len(cross_stages)), 1)
+        for s in cross_stages:
             s["duration"] = per_s
 
-    # Expand into full phase sequence with yellow + all-red transitions
     all_red = "r" * tls_entry["num_links"]
     phases: list[dict] = []
     for i, st in enumerate(stages):
@@ -164,7 +201,6 @@ def build_clean_cycle_phases(
         phases.append({"duration": YELLOW_S, "state": _make_yellow(st["state"], nxt["state"]), "kind": "yellow"})
         phases.append({"duration": ALLRED_S, "state": all_red, "kind": "allred"})
 
-    # Adjust first green phase by <=0.5s rounding residual so cycle == target_cycle_s exactly
     total = round(sum(p["duration"] for p in phases), 1)
     diff = round(target_cycle_s - total, 1)
     if abs(diff) >= 0.1:
@@ -178,29 +214,31 @@ def build_tls_additional_file(
     out_path: Path,
     program_id: str,
     main_delta_s: float = 0.0,
+    deprioritize_abd: bool = False,
     green_wave_speed_kmh: float | None = None,
     wave_direction: str = "NB",
 ) -> dict[str, dict]:
     """
     Write a SUMO <additional> XML file defining clean 90.0s traffic light programs
-    for all corridor signals and return phase metadata for TraCI TSP control.
+    for all corridor signals and return phase + lane metadata for TraCI ABD-TSP control.
     """
     root = ET.Element("additional")
     tls_meta: dict[str, dict] = {}
     max_dist = max((t["cum_dist_m"] for t in topo["corridor_tls"]), default=0.0)
 
     for t in topo["corridor_tls"]:
-        phases = build_clean_cycle_phases(t, target_cycle_s=CYCLE_S, main_delta_s=main_delta_s)
+        phases = build_clean_cycle_phases(
+            t,
+            target_cycle_s=CYCLE_S,
+            main_delta_s=main_delta_s,
+            deprioritize_abd=deprioritize_abd,
+        )
         main_phase_indices = [i for i, p in enumerate(phases) if p["kind"] == "main"]
         cross_phase_indices = [i for i, p in enumerate(phases) if p["kind"] == "cross"]
 
         if green_wave_speed_kmh and green_wave_speed_kmh > 0:
             v_ms = green_wave_speed_kmh / 3.6
             prog_dist = (max_dist - t["cum_dist_m"]) if wave_direction == "NB" else t["cum_dist_m"]
-            # Main green starts at phase 0 (t=0 inside local cycle).
-            # In SUMO, tlLogic offset shifts the local clock forward by `offset`:
-            # local_t = (sim_t + offset) % cycle. To make main green start at sim_t = travel_t,
-            # we need (travel_t + offset) % cycle == 0  ==>  offset = (-travel_t) % cycle.
             travel_t = prog_dist / v_ms
             offset_s = round((-travel_t) % CYCLE_S, 1)
         else:
@@ -229,6 +267,11 @@ def build_tls_additional_file(
             "phases": phases,
             "main_incoming_lanes": t["main_incoming_lanes"],
             "main_outgoing_lanes": t["main_outgoing_lanes"],
+            "abd_incoming_lanes": t.get("abd_incoming_lanes", []),
+            "abd_outgoing_lanes": t.get("abd_outgoing_lanes", []),
+            "abd_detect_lanes": t.get("abd_detect_lanes", []),
+            "main_detect_lanes": t.get("main_detect_lanes", []),
+            "downstream_guard_lanes": t.get("downstream_guard_lanes", t["main_outgoing_lanes"]),
         }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

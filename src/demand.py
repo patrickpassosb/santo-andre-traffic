@@ -1,11 +1,16 @@
 """
-Deterministic rush-hour demand generator for Av. Pereira Barreto (Santo André, SP).
+Deterministic rush-hour demand generator for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
+
+v0.2 Corredor ABD Trolleybus Edition:
+  - Separates real ARTESP Corredor ABD trunk trolleybus routes (285, 286, 287, 287PIR, 287UBUS)
+    onto the actual dedicated median Corredor ABD roadway (`vType="trolleybus"`, 18.5 m articulated,
+    110 pax conservative peak occupancy, overhead-catenary lane-locked `lcStrategic=0`).
+  - Keeps non-trunk metropolitan routes (366, 196, 151, 027EX1) on mixed Av. Pereira Barreto lanes
+    (`vType="bus"`, 12.0 m, 45 pax).
 
 Epistemic labeling:
-  - Bus schedules (07:00-08:00 weekday departures): OBSERVED from ARTESP GTFS (updated 2026-12-03).
-  - Car and pedestrian volumes: ASSUMPTION (Pending DET e-SIC counts from Santo André's 51 PlanMob stations).
-    Calibrated so EXP-00 produces realistic rush-hour speeds near PlanMob Santo André benchmarks
-    (municipal bus 14.76 km/h, intermunicipal 13.13 km/h, Corredor ABD 18.30 km/h) with zero gridlock teleports.
+  - Bus & trolleybus schedules (07:00-08:00 weekday departures): OBSERVED from ARTESP GTFS (2026-12-03).
+  - Car and pedestrian volumes: ASSUMPTION (Pending DET e-SIC protocol 12001820269, due 2027-01-26).
 """
 from __future__ import annotations
 
@@ -18,13 +23,17 @@ from pathlib import Path
 # Only EXP-05 scales car demand by 1.25x as an explicit oversaturation stress test.
 BASE_NB_CARS = 640          # Morning peak direction (toward Centro / Santo André)
 BASE_SB_CARS = 540          # Counter-peak direction (toward São Bernardo / Av. Lauro Gomes)
-BASE_CROSS_CARS = 760       # Distributed across clean cross-street approaches (spillover test)
+BASE_CROSS_CARS = 760       # Distributed across verified cross-street approaches (spillover test)
 BASE_PEDESTRIANS = 240      # Pedestrians crossing Av. Pereira Barreto at signalized junctions
 SIM_DEPART_WINDOW_S = 3600  # 1-hour rush hour (07:00-08:00)
 
-# Person-occupancy weights (standard Brazilian urban mobility / PlanMob assumptions)
+# Real Corredor ABD trunk lines operated by Next Mobilidade (trolleybus / articulated BRT trunk)
+ABD_TROLLEYBUS_ROUTES = {"285", "286", "287", "287PIR", "287UBUS"}
+
+# Person-occupancy weights (standard urban mobility / Corredor ABD peak load assumptions)
 CAR_OCCUPANCY = 1.3
 BUS_OCCUPANCY = 45.0
+TROLLEYBUS_OCCUPANCY = 110.0  # Conservative peak load (rated articulated ABD capacity: 110-154 pax)
 PED_OCCUPANCY = 1.0
 
 
@@ -58,7 +67,6 @@ def _apply_stagger(times: list[float], fraction: float = 0.15, shift_s: float = 
     if n_shift <= 0 or not peak_indices:
         return out
 
-    # Deterministically pick evenly spaced trips inside the peak surge
     step = max(1, len(peak_indices) / n_shift)
     chosen = []
     for k in range(n_shift):
@@ -86,7 +94,8 @@ def generate_routes_file(
     Write deterministic SUMO routes file (.rou.xml) containing:
       - Cars on Av. Pereira Barreto NB & SB spines
       - Cars on verified cross-street approaches (measuring spillover directly)
-      - Real ARTESP 07:00-08:00 weekday buses along Av. Pereira Barreto NB & SB (with 4 realistic stops each)
+      - Real ARTESP Corredor ABD trolleybuses (18.5 m, overhead-wire lane-locked, 110 pax) on dedicated median ABD roadway
+      - Real ARTESP mixed-traffic buses (12.0 m, 45 pax) on Av. Pereira Barreto
       - Pedestrians walking across Av. Pereira Barreto at signalized crossings
     """
     rng = random.Random(seed)
@@ -106,32 +115,49 @@ def generate_routes_file(
     ET.SubElement(
         root, "vType", id="bus", vClass="bus",
         accel="1.2", decel="3.5", sigma="0.30", length="12.0",
-        minGap="3.0", maxSpeed="13.89", color="24,28,34",
+        minGap="3.0", maxSpeed="13.89", color="51,65,85",
+    )
+    # Articulated electric trolleybus: 18.5m, smooth electric accel/decel, wire-locked (no overtaking/weaving)
+    ET.SubElement(
+        root, "vType", id="trolleybus", vClass="bus",
+        accel="1.05", decel="3.0", sigma="0.25", length="18.5",
+        minGap="3.5", tau="1.2", maxSpeed="13.89",
+        lcStrategic="1.0", lcCooperative="0.5", lcSpeedGain="0.0", lcKeepRight="0.0",
+        color="24,28,34",
     )
 
     sb_edges = topo["sb_spine_edges"]
     nb_edges = topo["nb_spine_edges"]
+    abd_nb_edges = topo.get("abd_nb_spine_edges") or nb_edges
+    abd_sb_edges = topo.get("abd_sb_spine_edges") or sb_edges
+
     ET.SubElement(root, "route", id="r_pb_sb", edges=" ".join(sb_edges))
     ET.SubElement(root, "route", id="r_pb_nb", edges=" ".join(nb_edges))
+    ET.SubElement(root, "route", id="r_abd_nb", edges=" ".join(abd_nb_edges))
+    ET.SubElement(root, "route", id="r_abd_sb", edges=" ".join(abd_sb_edges))
 
-    # Pick 4 evenly spaced long edges (>= 50m) on each spine for clean 18s bus boarding dwells
-    edge_len = {e["id"]: e["length_m"] for e in topo["pb_edges"]}
+    edge_len = topo.get("corridor_edge_lengths") or {e["id"]: e["length_m"] for e in topo["pb_edges"]}
+    bus_stop_lanes = topo.get("corridor_bus_stop_lanes") or {}
 
-    def bus_stop_edges(spine: list[str]) -> list[str]:
-        long_edges = [(idx, eid) for idx, eid in enumerate(spine) if edge_len.get(eid, 0.0) >= 50.0 and 1 <= idx <= len(spine) - 2]
+    def stop_edges_for(spine: list[str], min_len: float = 55.0) -> list[str]:
+        long_edges = [
+            (idx, eid) for idx, eid in enumerate(spine)
+            if edge_len.get(eid, 0.0) >= min_len and 1 <= idx <= len(spine) - 2
+        ]
         if len(long_edges) < 4:
             return [eid for _, eid in long_edges]
         picks = [long_edges[int(len(long_edges) * f)][1] for f in (0.15, 0.40, 0.65, 0.88)]
         return list(dict.fromkeys(picks))
 
-    sb_stops = bus_stop_edges(sb_edges)
-    nb_stops = bus_stop_edges(nb_edges)
+    sb_stops = stop_edges_for(sb_edges, 85.0)
+    nb_stops = stop_edges_for(nb_edges, 85.0)
+    abd_nb_stops = stop_edges_for(abd_nb_edges, 60.0)
+    abd_sb_stops = stop_edges_for(abd_sb_edges, 85.0)
 
     cross_routes = topo["cross_routes"]
     for cr in cross_routes:
         ET.SubElement(root, "route", id=cr["id"], edges=" ".join(cr["edges"]))
 
-    # Scale car counts only (demand_scale=1.0 for EXP-00..04; 1.25 for EXP-05)
     n_nb = int(round(BASE_NB_CARS * demand_scale))
     n_sb = int(round(BASE_SB_CARS * demand_scale))
     n_cross = int(round(BASE_CROSS_CARS * demand_scale))
@@ -144,13 +170,12 @@ def generate_routes_file(
         nb_times = _apply_stagger(nb_times, fraction=stagger_fraction)
         sb_times = _apply_stagger(sb_times, fraction=stagger_fraction)
 
-    # Real ARTESP GTFS weekday buses departing between 07:00 and 08:00 (offset 0..3599s)
+    # Real ARTESP GTFS weekday buses departing between 07:00 and 08:00
     gtfs_hour_buses = [
         b for b in gtfs["weekday_peak_departures"]
         if 0 <= b["dep_offset_sec_from_0700"] < SIM_DEPART_WINDOW_S
     ]
 
-    # Collect all trips (vehicles + persons) and sort strictly by departure time (required by SUMO)
     events: list[tuple[float, str, ET.Element]] = []
 
     for i, t in enumerate(nb_times):
@@ -167,7 +192,6 @@ def generate_routes_file(
         )
         events.append((t, v.attrib["id"], v))
 
-    # Distribute cross-street cars evenly across verified cross-street routes
     for i, t in enumerate(cross_times):
         cr = cross_routes[i % len(cross_routes)]
         v = ET.Element(
@@ -176,26 +200,43 @@ def generate_routes_file(
         )
         events.append((t, v.attrib["id"], v))
 
-    # Real ARTESP buses with realistic 15s boarding dwell at 4 stops along corridor
+    n_trolleys = 0
+    n_mixed_buses = 0
     for i, b in enumerate(gtfs_hour_buses):
         t = round(max(10.0, float(b["dep_offset_sec_from_0700"])), 1)
         is_nb = b["direction"] == "NB"
-        route_id = "r_pb_nb" if is_nb else "r_pb_sb"
-        stop_edges = nb_stops if is_nb else sb_stops
+        rshort = b["route_short_name"]
+        is_trolley = rshort in ABD_TROLLEYBUS_ROUTES
+
+        if is_trolley:
+            n_trolleys += 1
+            vtype = "trolleybus"
+            vid = f"trolley_{b['direction'].lower()}_{rshort}_{i:03d}"
+            route_id = "r_abd_nb" if is_nb else "r_abd_sb"
+            stop_edges = abd_nb_stops if is_nb else abd_sb_stops
+            dwell_s = "22.0"  # Higher passenger boarding dwell for 110-154 pax articulated trolleybus
+        else:
+            n_mixed_buses += 1
+            vtype = "bus"
+            vid = f"bus_{b['direction'].lower()}_{rshort}_{i:03d}"
+            route_id = "r_pb_nb" if is_nb else "r_pb_sb"
+            stop_edges = nb_stops if is_nb else sb_stops
+            dwell_s = "18.0"
+
         v = ET.Element(
             "vehicle",
-            id=f"bus_{b['direction'].lower()}_{b['route_short_name']}_{i:03d}",
-            type="bus",
+            id=vid,
+            type=vtype,
             route=route_id,
             depart=f"{t:.1f}",
             departLane="best",
             departSpeed="max",
         )
         for se in stop_edges:
-            ET.SubElement(v, "stop", lane=f"{se}_0", endPos="-10.0", duration="18.0", friendlyPos="true")
-        events.append((t, v.attrib["id"], v))
+            stop_lane = bus_stop_lanes.get(se, f"{se}_0")
+            ET.SubElement(v, "stop", lane=stop_lane, endPos="-22.0", duration=dwell_s, friendlyPos="true")
+        events.append((t, vid, v))
 
-    # Pedestrians crossing at signalized corridor intersections
     ped_routes = topo["ped_routes"]
     ped_times = _peak_weighted_departures(rng, BASE_PEDESTRIANS)
     n_peds_written = 0
@@ -223,7 +264,9 @@ def generate_routes_file(
         "car_sb_trips": n_sb,
         "car_cross_trips": n_cross,
         "car_total_trips": n_nb + n_sb + n_cross,
-        "bus_trips": len(gtfs_hour_buses),
+        "trolleybus_trips": n_trolleys,
+        "mixed_bus_trips": n_mixed_buses,
+        "bus_trips": n_trolleys + n_mixed_buses,
         "ped_trips": n_peds_written,
-        "total_trips": n_nb + n_sb + n_cross + len(gtfs_hour_buses) + n_peds_written,
+        "total_trips": n_nb + n_sb + n_cross + n_trolleys + n_mixed_buses + n_peds_written,
     }

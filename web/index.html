@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Santo André Traffic Lab · Av. Pereira Barreto (Tokens4Humanity)</title>
+<title>Santo André Traffic Lab · Av. Pereira Barreto &amp; Corredor ABD</title>
 <style>
   :root {
     --bg: #f7f8fa;
@@ -15,8 +15,10 @@
     --muted: #56616e;
     --teal: #0d7a6f;
     --teal-soft: #e6f4f2;
+    --teal-deep: #095951;
     --warn: #c84b31;
     --warn-soft: #fbeae6;
+    --slate: #64748b;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
   }
@@ -30,29 +32,64 @@
     line-height: 1.5;
   }
   .wrap {
-    max-width: 1120px;
+    max-width: 1160px;
     margin: 0 auto;
-    padding: 24px 20px 44px;
+    padding: 22px 20px 44px;
+  }
+
+  /* Header + Bilingual Toggle */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
   }
   .eyebrow {
     font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.055em;
     text-transform: uppercase;
     color: var(--teal);
     font-weight: 700;
-    margin: 0 0 6px;
+    margin: 0;
   }
+  .lang-toggle {
+    display: inline-flex;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .lang-btn.active {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
   h1 {
     margin: 0 0 8px;
-    font-size: 26px;
+    font-size: 25px;
     line-height: 1.18;
     letter-spacing: -0.025em;
   }
   .subtitle {
     margin: 0 0 14px;
     color: var(--muted);
-    max-width: 78ch;
+    max-width: 82ch;
+    font-size: 13.5px;
   }
 
   /* Epistemic honesty bar */
@@ -60,7 +97,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .ep-card {
     background: var(--paper);
@@ -68,11 +105,12 @@
     border-radius: 8px;
     padding: 10px 12px;
     font-size: 12px;
+    line-height: 1.45;
   }
   .ep-tag {
     display: inline-block;
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
     padding: 2px 6px;
@@ -116,10 +154,10 @@
     color: #ffffff;
   }
 
-  /* KPI cards */
+  /* 6-card KPI grid (3x2 desktop, 2x3 mobile) */
   .kpis {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
     margin-bottom: 14px;
   }
@@ -129,9 +167,48 @@
     border-radius: 10px;
     padding: 12px 14px;
   }
-  .kpi.alert { border-color: var(--warn); background: #fffaf8; }
-  .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-  .kpi-val { font-family: var(--mono); font-size: 21px; font-weight: 700; margin: 4px 0 2px; }
+  .kpi.hero {
+    border-color: var(--teal);
+    background: #f5fbfa;
+  }
+  .kpi.alert {
+    border-color: var(--warn);
+    background: #fff9f7;
+  }
+  .kpi-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .kpi-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .abd-pill {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--teal-soft);
+    color: var(--teal-deep);
+    text-transform: uppercase;
+  }
+  .kpi.alert .abd-pill {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .kpi-val {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    margin: 4px 0 2px;
+    letter-spacing: -0.02em;
+  }
   .kpi-sub { font-size: 11.5px; font-weight: 600; color: var(--muted); }
   .good { color: var(--teal); }
   .bad { color: var(--warn); }
@@ -142,17 +219,18 @@
     border-left: 4px solid var(--teal);
     border-radius: 8px;
     padding: 11px 14px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     font-size: 13px;
+    line-height: 1.48;
   }
-  .banner.warn { border-left-color: var(--warn); background: #fffaf8; }
+  .banner.warn { border-left-color: var(--warn); background: #fff9f7; }
 
-  /* Two-column charts */
+  /* Two-column chart grids */
   .grid2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .card {
     background: var(--paper);
@@ -162,38 +240,39 @@
   }
   .card h2 {
     margin: 0 0 4px;
-    font-size: 15px;
+    font-size: 14.5px;
     letter-spacing: -0.015em;
   }
   .card .hint {
-    margin: 0 0 12px;
+    margin: 0 0 11px;
     font-size: 12px;
     color: var(--muted);
   }
 
   /* Bar chart rows */
-  .bar-row { margin-bottom: 9px; }
+  .bar-row { margin-bottom: 8px; }
   .bar-row:last-child { margin-bottom: 0; }
   .bar-top {
     display: flex;
     justify-content: space-between;
+    gap: 8px;
     font-size: 12px;
     margin-bottom: 3px;
   }
   .bar-name { font-weight: 600; }
-  .bar-num { font-family: var(--mono); font-size: 11.5px; }
+  .bar-num { font-family: var(--mono); font-size: 11.2px; text-align: right; }
   .bar-track {
-    height: 11px;
+    height: 10px;
     background: var(--panel);
-    border-radius: 6px;
+    border-radius: 5px;
     overflow: hidden;
   }
   .bar-fill {
     height: 100%;
-    border-radius: 6px;
+    border-radius: 5px;
     background: var(--teal);
   }
-  .bar-fill.base { background: #64748b; }
+  .bar-fill.base { background: var(--slate); }
   .bar-fill.warn { background: var(--warn); }
 
   /* Corridor Signal Schematic */
@@ -210,10 +289,19 @@
     padding: 8px 10px;
     font-size: 11.5px;
   }
+  .sig-node.abd-node { border-color: #9ed3cc; background: #f8fcfb; }
   .sig-node.fixed-bug { border-color: var(--warn); }
-  .sig-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--teal); }
-  .sig-lbl { font-weight: 600; margin-top: 2px; line-height: 1.3; }
-  .sig-meta { color: var(--muted); font-size: 10.5px; margin-top: 3px; font-family: var(--mono); }
+  .sig-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .sig-lbl { font-weight: 600; margin-top: 3px; line-height: 1.28; }
+  .sig-meta { color: var(--muted); font-size: 10.2px; margin-top: 3px; font-family: var(--mono); }
 
   /* Ledger table */
   .tbl-wrap {
@@ -223,37 +311,37 @@
     background: var(--paper);
     margin-top: 14px;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
   th {
     text-align: left;
-    padding: 9px 10px;
+    padding: 8px 9px;
     background: var(--panel);
     border-bottom: 1px solid var(--line);
-    font-size: 11px;
+    font-size: 10.5px;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     white-space: nowrap;
   }
   td {
-    padding: 8px 10px;
+    padding: 7px 9px;
     border-bottom: 1px solid var(--line-soft);
     vertical-align: top;
   }
   tr:last-child td { border-bottom: none; }
   tr.selected { background: var(--teal-soft); }
   tr.selected.negrow { background: var(--warn-soft); }
-  .num { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+  .num { font-family: var(--mono); font-size: 11.2px; white-space: nowrap; }
 
   footer {
-    margin-top: 18px;
-    font-size: 12px;
+    margin-top: 16px;
+    font-size: 11.5px;
     color: var(--muted);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
     border-top: 1px solid var(--line);
-    padding-top: 12px;
+    padding-top: 10px;
   }
 
   @media (max-width: 900px) {
@@ -261,88 +349,77 @@
     .epistemic, .grid2 { grid-template-columns: 1fr; }
     .corridor-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 480px) {
+  @media (max-width: 520px) {
     .wrap { padding: 14px 12px 28px; }
-    h1 { font-size: 20px; }
+    h1 { font-size: 19px; }
+    .subtitle { font-size: 12.5px; }
     .kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi { padding: 10px 10px; }
     .kpi-val { font-size: 17px; }
+    .kpi-lbl { font-size: 10px; }
     .corridor-strip { grid-template-columns: 1fr; }
+    .exp-btn { padding: 7px 10px; font-size: 11.5px; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">Tokens4Humanity · Discussion #2 Seed · Eclipse SUMO 1.29</p>
-  <h1>Av. Pereira Barreto (Santo André, SP): Can signal timing &amp; bus priority cut jams without moving them?</h1>
-  <p class="subtitle">
-    Reproducible microscopic simulation of a real 2.3–2.4 km corridor (Rua Caminho do Pilar to Av. Lauro Gomes, 10 signalized intersections + 2-block cross-street buffer). Exact same road network and identical trip count across EXP-00 through EXP-04; 3 seeds each, 0 teleports, 0 collisions.
-  </p>
-
-  <div class="epistemic">
-    <div class="ep-card">
-      <span class="ep-tag">Observed · Geometry &amp; Buses</span><br />
-      Real OpenStreetMap lanes/signals (2,625 edges, 10 corridor lights) + <b>9 real ARTESP GTFS metropolitan routes</b> (weekday 07:00–08:00, updated 2026-12-03).
-    </div>
-    <div class="ep-card">
-      <span class="ep-tag assumption">Assumption · Pending e-SIC</span><br />
-      Car (1,940/h) &amp; pedestrian (240/h) counts are calibrated assumptions pending DET's 51 PlanMob stations. Baseline bus speed (<b>18.8 km/h</b>) matches PlanMob ABD (<b>18.3 km/h</b>).
-    </div>
-    <div class="ep-card">
-      <span class="ep-tag">Demonstrated · 18 SUMO Runs</span><br />
-      Every scenario logs main cars, <b>45-pax buses</b>, <b>cross-street queues</b>, <b>pedestrian waits</b>, and <b>negative results</b> (EXP-01 spillover &amp; EXP-05 saturation).
+  <div class="topbar">
+    <p class="eyebrow" id="eyebrow"></p>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button class="lang-btn" id="btnPt" data-lang="pt">PT-BR</button>
+      <button class="lang-btn" id="btnEn" data-lang="en">EN</button>
     </div>
   </div>
 
+  <h1 id="title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+
+  <div class="epistemic" id="epistemic"></div>
   <div class="picker" id="picker"></div>
-
   <div class="kpis" id="kpis"></div>
-
   <div class="banner" id="banner"></div>
 
   <div class="grid2">
     <div class="card">
-      <h2>Total Person-Hours Lost (Whole Grid, Lower = Better)</h2>
-      <p class="hint">Weighted by people: car × 1.3 + bus × 45 + pedestrian × 1.0 (mean of seeds 42, 43, 44).</p>
-      <div id="chartPax"></div>
+      <h2 id="hTrolley"></h2>
+      <p class="hint" id="hintTrolley"></p>
+      <div id="chartTrolley"></div>
     </div>
     <div class="card">
-      <h2>Spillover Audit: Cross-Street Max Queue &amp; Delay</h2>
-      <p class="hint">Did the jam disappear, or move onto neighboring streets? EXP-01 (Naive Green Steal) exposes the trap.</p>
+      <h2 id="hPax"></h2>
+      <p class="hint" id="hintPax"></p>
+      <div id="chartPax"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2 id="hSpill"></h2>
+      <p class="hint" id="hintSpill"></p>
       <div id="chartSpill"></div>
+    </div>
+    <div class="card">
+      <h2 id="hStops"></h2>
+      <p class="hint" id="hintStops"></p>
+      <div id="chartStops"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>Real Signalized Corridor Topology (Av. Pereira Barreto · North → South)</h2>
-    <p class="hint">10 joined OSM signalized intersections along 2.4 km. Note S08: raw OSM netconvert generated a broken 252s cycle; normalized to 90s fixed arterial cycles across all runs.</p>
+    <h2 id="hTopo"></h2>
+    <p class="hint" id="hintTopo"></p>
     <div class="corridor-strip" id="corridorStrip"></div>
   </div>
 
   <div class="tbl-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>Experiment</th>
-          <th>Trips</th>
-          <th>Person-Hr Lost</th>
-          <th>Car Trip (s)</th>
-          <th>Car Stops</th>
-          <th>Bus Speed</th>
-          <th>Cross Max Q</th>
-          <th>Cross Delay</th>
-          <th>Ped Wait</th>
-          <th>TSP (OK/Blk)</th>
-          <th>Teleports</th>
-        </tr>
-      </thead>
+      <thead id="ledgerHead"></thead>
       <tbody id="ledgerBody"></tbody>
     </table>
   </div>
 
-  <footer>
-    <span>Apache-2.0 · OpenStreetMap (ODbL) · ARTESP GTFS (2026-12-03) · PlanMob Santo André</span>
-    <span>Reproduce locally: <code>uv run python -m src.run_experiments &amp;&amp; uv run pytest -q</code></span>
-  </footer>
+  <footer id="footer"></footer>
 </div>
 
 <script src="data.js"></script>
@@ -354,159 +431,369 @@
     return await res.json();
   }
 
-  const descriptions = {
-    "EXP-00": "Baseline (Unsynced 90s): Fixed 90s cycles with 0s offset across all 10 signals. Baseline bus commercial speed (18.7 km/h) aligns closely with PlanMob Santo André's observed Corredor ABD speed (18.3 km/h).",
-    "EXP-01": "NEGATIVE CONTROL (Spillover Trap): Stealing +15s from cross-streets makes Av. Pereira Barreto look faster, but explodes cross-street max queues (+44.8%), cross-street delay (+76.3%), and pedestrian waiting time (+62.0%). The jam moved onto neighbors.",
-    "EXP-02": "Coordinated Green Wave (40 km/h NB offset): Exact same fair green splits as EXP-00 — zero green stolen from cross-streets. Cuts person-hours lost by 22.3% AND lowers cross-street max queues (-32.7%) with flat pedestrian wait.",
-    "EXP-03": "Green Wave + Cycle-Preserving Queue-Guarded Bus Priority (TSP): Extends/advances green up to 8s for approaching ARTESP buses ONLY when downstream lane occupancy < 0.85, repaying debt inside the same 90s cycle. Cuts person-hours -33.2%, car stops -45.1%, boosts buses to 21.7 km/h.",
-    "EXP-04": "Staggered Peak (±15 min for 15% of corridor cars) + GW + TSP: Exact same total trips over the rush hour. Achieves the lowest person-hours lost (-38.4%), fastest cars (-33.6%), fewest stops (-62.5%), and fastest buses (21.9 km/h) while keeping cross-street queues below baseline.",
-    "EXP-05": "NEGATIVE CONTROL (Physics Ceiling): Raising car demand +25% under the best Green Wave + Bus Priority controller pushes person-hours lost to 524.3 (+15.9% WORSE than unsynced baseline). Signal code cannot erase oversaturated demand."
+  const I18N = {
+    pt: {
+      eyebrow: "Santo André Traffic Lab · v0.2 Edição Trólebus Corredor ABD · Eclipse SUMO 1.29",
+      title: "Av. Pereira Barreto & Corredor ABD: Semáforos sincronizados aceleram o trólebus sem travar as transversais?",
+      subtitle: "Simulação microscópica reprodutível de 2,4 km reais da Av. Pereira Barreto (Av. Ramiro Colleoni à Av. Lauro Gomes, 10 semáforos + 7 focos exclusivos do Corredor ABD + buffer de 2 quarteirões). Mesma malha viária e exatamente 2.285 viagens em EXP-00..04; 3 sementes cada, 0 teleports, 0 colisões.",
+      ep: [
+        { tag: "Observado · Via & Trólebus ABD", cls: "", html: "Geometria real OpenStreetMap (2.625 trechos, <b>25 trechos contínuos exclusivos do Corredor ABD</b>) + <b>9 linhas reais ARTESP GTFS</b> (07h–08h útil: 86 trólebus ABD + 19 ônibus mistos)." },
+        { tag: "Estimativa · Protocolo e-SIC 12001820269", cls: "assumption", html: "Volumes de carros (1.940/h), pedestres (240/h) e lotação (110 pass./trólebus) são estimativas calibradas aguardando as 51 estações do PlanMob via LAI (prazo <b>26/01/2027</b>)." },
+        { tag: "Demonstrado · 18 Simulações SUMO", cls: "", html: "Mede velocidade e paradas do <b>trólebus ABD</b>, fila na canaleta exclusiva, <b>filas nas transversais</b>, espera de pedestres e <b>controles negativos</b> (EXP-01 e EXP-05)." }
+      ],
+      shortLabels: {
+        "EXP-00": "Atual (Sem Sinc.)",
+        "EXP-01": "Só Carros (Erro)",
+        "EXP-02": "Onda Verde ABD",
+        "EXP-03": "Onda + Pri. ABD",
+        "EXP-04": "Escalon. + ABD",
+        "EXP-05": "Estresse +25%"
+      },
+      expNames: {
+        "EXP-00": "Cenário Base (Ciclo fixo 90s sem sincronização)",
+        "EXP-01": "Controle Negativo — Só Carros (+15s carros / −15s transversais / reduz verde do Corredor ABD)",
+        "EXP-02": "Onda Verde Segura para o Corredor ABD (40 km/h sentido Centro, tempos justos)",
+        "EXP-03": "Onda Verde + Prioridade ao Trólebus com Relógio Travado e Guarda de Fila (ABD-TSP)",
+        "EXP-04": "Horário Escalonado (±15 min em 15% dos carros) + Onda Verde + Prioridade ABD-TSP",
+        "EXP-05": "Teste de Estresse (+25% Carros com Onda Verde + ABD-TSP)"
+      },
+      descriptions: {
+        "EXP-00": "Semáforos em ciclos de 90s sem defasagem (offset = 0s). Trólebus do Corredor ABD sofrem 5,6 paradas/viagem (21,6 km/h; referência PlanMob: 18,3 km/h) e carros levam 5,9 min.",
+        "EXP-01": "CONTROLE NEGATIVO (O risco de otimizar só carros): Roubar +15s para carros e espremer os semáforos do Corredor ABD derruba o trólebus na canaleta exclusiva para 15,9 km/h (−29,5%), dobra as paradas (8,8/viagem), explode a fila nas transversais (+104,9%) e piora as pessoas-horas perdidas em +49,2%!",
+        "EXP-02": "Onda Verde de 40 km/h mantendo exatamente o mesmo tempo justo para transversais e pedestres. Acelera o trólebus para 23,5 km/h (+8,7%), corta paradas do trólebus em −33,0%, reduz pessoas-horas perdidas em −23,8% e ainda derruba a fila máxima nas transversais em −33,3%.",
+        "EXP-03": "100% executável pela Prefeitura/DET via software semafórico: estende ou antecipa o verde em até 7,5s para trólebus/ônibus em movimento (ignorando embarque em ponto), só quando a quadra à frente está <85% cheia, devolvendo o tempo no mesmo ciclo de 90s. Eleva o trólebus para 23,8 km/h (+10,0%), corta atraso do trólebus em −32,9%, reduz pessoas-horas em −28,8% e mantém transversais −30,9% abaixo da base.",
+        "EXP-04": "Mesmo número exato de 2.285 viagens na hora-pico, deslocando 15% dos carros em ±15 min (empresas/escolas). Melhor resultado geral: −30,3% de pessoas-horas perdidas, trólebus a 23,9 km/h (−34,8% paradas) e carros −15,1% mais rápidos sem travar ruas vizinhas.",
+        "EXP-05": "LIMITE FÍSICO + PROVA DA CANALETA EXCLUSIVA: Aumentar carros em +25% estoura o atraso dos automóveis (+66,5%, 10,1 paradas) e transversais (+30,9%). PORÉM o trólebus na canaleta exclusiva sentido Centro permanece blindado a 23,8 km/h (3,5 paradas), enquanto ônibus no tráfego misto caem para 19,8 km/h."
+      },
+      kpi: {
+        trolleySpd: "Velocidade Trólebus ABD",
+        trolleyStops: "Paradas do Trólebus",
+        abdQueue: "Fila Canaleta ABD",
+        paxHr: "Pessoas-Horas Perdidas",
+        carTrip: "Viagem Carro (Av. Principal)",
+        spill: "Transversais & Pedestres",
+        baseRef: "referência base",
+        vsBase: "vs EXP-00",
+        nbTag: "NB exclusivo",
+        stopsUnit: "paradas",
+        vehUnit: "veíc.",
+        trolUnit: "tról.",
+        delayWord: "atraso",
+        avgWord: "média",
+        pedWord: "Ped."
+      },
+      charts: {
+        hTrolley: "Eficiência do Trólebus Corredor ABD (km/h · Maior = Melhor)",
+        hintTrolley: "Articulados 18,5m (110 pass., linhas 285/286/287). PlanMob oficial ABD: 18,3 km/h. EXP-01 prova queda drástica se só carros tiverem foco.",
+        hPax: "Pessoas-Horas Perdidas na Malha Toda (Menor = Melhor)",
+        hintPax: "Ponderado por pessoas: carro×1,3 + ônibus×45 + trólebus ABD×110 + pedestre×1,0 (média de 3 sementes).",
+        hSpill: "Auditoria de Transbordamento: Fila Máxima nas Transversais",
+        hintSpill: "O congestionamento sumiu ou foi empurrado para os bairros vizinhos? EXP-01 expõe a armadilha (+104,9%).",
+        hStops: "Paradas em Sinal Vermelho do Trólebus & Fila na Canaleta ABD",
+        hintStops: "Menos paradas = menos 'efeito comboio', menor consumo elétrico e viagem previsível (P95).",
+        hTopo: "Topologia Real dos 10 Semáforos (Av. Pereira Barreto · Norte → Sul)",
+        hintTopo: "7 de 10 cruzamentos possuem focos semafóricos dedicados para a canaleta exclusiva do Corredor ABD (selo ABD). S08 tinha ciclo quebrado de 252s no OSM, normalizado para 90s.",
+        abdBadge: "Foco ABD",
+        refShort: "ref"
+      },
+      tableCols: ["Experimento", "Viagens", "Pessoas-Hr", "Trólebus ABD (NB)", "Paradas ABD", "Fila ABD", "Carro (s)", "Fila Transv.", "Ped. (s)", "TSP (OK/Blq)", "Telep."],
+      footerLeft: "Apache-2.0 · OpenStreetMap (ODbL) · ARTESP GTFS (2026-12-03) · PlanMob Santo André · e-SIC nº 12001820269",
+      footerRight: "Reproduzir: <code>uv run python -m src.run_experiments &amp;&amp; uv run pytest -q</code>"
+    },
+    en: {
+      eyebrow: "Tokens4Humanity · v0.2 Corredor ABD Trolleybus Edition · Eclipse SUMO 1.29",
+      title: "Av. Pereira Barreto & Corredor ABD (Santo André): Can synced signals speed up trolleybuses without jamming side streets?",
+      subtitle: "Reproducible microscopic simulation of 2.4 km of Av. Pereira Barreto (Av. Ramiro Colleoni to Av. Lauro Gomes, 10 corridor signals + 7 dedicated Corredor ABD median signal heads + 2-block cross-street buffer). Identical road network & 2,285 trips across EXP-00..04; 3 seeds each, 0 teleports, 0 collisions.",
+      ep: [
+        { tag: "Observed · Roads & ABD Trolleybuses", cls: "", html: "Real OpenStreetMap geometry (2,625 edges, <b>25 continuous pure Corredor ABD busway edges</b>) + <b>9 real ARTESP GTFS routes</b> (weekday 07:00–08:00: 86 ABD trolleybuses + 19 mixed buses)." },
+        { tag: "Assumption · e-SIC Protocol 12001820269", cls: "assumption", html: "Car (1,940/h), pedestrian (240/h) volumes & 110 pax/trolleybus are calibrated assumptions pending DET's 51 PlanMob count stations (LAI response due <b>2027-01-26</b>)." },
+        { tag: "Demonstrated · 18 SUMO Runs", cls: "", html: "Tracks <b>Corredor ABD trolleybus speed &amp; stops</b>, median queue length, <b>cross-street spillover</b>, pedestrian waits, and <b>negative controls</b> (EXP-01 &amp; EXP-05)." }
+      ],
+      shortLabels: {
+        "EXP-00": "Baseline (Unsync)",
+        "EXP-01": "Car-Only (Trap)",
+        "EXP-02": "ABD Green Wave",
+        "EXP-03": "GW + ABD TSP",
+        "EXP-04": "Stagger + TSP",
+        "EXP-05": "1.25× Stress"
+      },
+      expNames: {
+        "EXP-00": "Baseline (Unsynced 90s fixed cycles)",
+        "EXP-01": "Negative Control — Car-Only Steal (+15s cars / −15s cross / starves Corredor ABD median)",
+        "EXP-02": "ABD-Safe Coordinated Green Wave (40 km/h NB offset, fair splits)",
+        "EXP-03": "Green Wave + Master-Clock Queue-Guarded Trolleybus Priority (ABD-TSP)",
+        "EXP-04": "Staggered Peak (±15 min, 15% cars) + Green Wave + ABD-TSP",
+        "EXP-05": "Saturation Stress Test (1.25× Car Demand, GW + ABD-TSP)"
+      },
+      descriptions: {
+        "EXP-00": "Fixed 90s cycles with 0s offset across all 10 signals. Corredor ABD trolleybuses endure 5.6 stops/trip (21.6 km/h; PlanMob ABD reference: 18.3 km/h) and corridor cars average 5.9 min.",
+        "EXP-01": "NEGATIVE CONTROL (Mayor Gilvan's exact warning): Stealing +15s for cars and starving dedicated Corredor ABD signals cuts NB trolleybus speed to 15.9 km/h (−29.5%), doubles stops (8.8/trip), explodes cross-street queues (+104.9%), and makes total person-hours +49.2% WORSE!",
+        "EXP-02": "Coordinated 40 km/h NB Green Wave with the exact same fair cross-street green splits as EXP-00. Boosts trolleybuses to 23.5 km/h (+8.7%), cuts trolleybus stops −33.0%, lowers total person-hours −23.8%, and drops cross-street max queues −33.3%.",
+        "EXP-03": "100% municipal software-deployable: master-clock cycle-locked ABD-TSP grants up to 7.5s early/extended green to moving transit (ignoring boarding stops), ONLY when downstream receiving lanes are <85% full, repaying inside the same 90s cycle. Lifts trolleybuses to 23.8 km/h (+10.0%), cuts trolleybus delay −32.9%, cuts person-hours −28.8%, and keeps cross-streets −30.9% below baseline.",
+        "EXP-04": "Exact same 2,285 peak trips, shifting 15% of corridor cars by ±15 min. Best overall result: −30.3% person-hours lost, trolleybuses at 23.9 km/h (−34.8% stops), and −15.1% car delay with zero spillover.",
+        "EXP-05": "PHYSICS CEILING + BRT INSULATION PROOF: Raising car demand +25% overwhelms car lanes (+66.5% car delay, 10.1 stops) and cross-streets (+30.9% queue). YET segregated NB Corredor ABD trolleybuses stay 100% insulated at 23.8 km/h (3.5 stops), while mixed-lane buses drop to 19.8 km/h."
+      },
+      kpi: {
+        trolleySpd: "Corredor ABD Speed",
+        trolleyStops: "Trolleybus Stops",
+        abdQueue: "ABD Median Queue",
+        paxHr: "Person-Hours Lost",
+        carTrip: "Main Car Trip",
+        spill: "Cross-Street & Ped",
+        baseRef: "baseline ref",
+        vsBase: "vs EXP-00",
+        nbTag: "NB pure ABD",
+        stopsUnit: "stops",
+        vehUnit: "veh",
+        trolUnit: "trolleys",
+        delayWord: "delay",
+        avgWord: "avg",
+        pedWord: "Ped"
+      },
+      charts: {
+        hTrolley: "Corredor ABD Trolleybus Speed (km/h · Higher = Better)",
+        hintTrolley: "18.5m articulated trolleybuses (110 pax, routes 285/286/287). PlanMob ABD ref: 18.3 km/h. EXP-01 proves car-only steal hurts transit.",
+        hPax: "Total Person-Hours Lost (Whole Grid · Lower = Better)",
+        hintPax: "People-weighted: car×1.3 + mixed bus×45 + ABD trolleybus×110 + pedestrian×1.0 (3-seed mean).",
+        hSpill: "Spillover Audit: Cross-Street Max Queue & Delay",
+        hintSpill: "Did the jam disappear or shift onto neighboring streets? EXP-01 exposes the +104.9% spillover trap.",
+        hStops: "Trolleybus Red-Light Stops & Median Halting Queue",
+        hintStops: "Fewer red-light stops prevent bus bunching, cut power draw, and tighten P95 travel reliability.",
+        hTopo: "Real 10-Signal Corridor Topology (Av. Pereira Barreto · North → South)",
+        hintTopo: "7 of 10 intersections control dedicated Corredor ABD median signal heads (ABD badge). S08 had a broken 252s raw OSM cycle, normalized to 90s.",
+        abdBadge: "ABD Signal",
+        refShort: "ref"
+      },
+      tableCols: ["Experiment", "Trips", "Person-Hr", "ABD Speed (NB)", "ABD Stops", "ABD Max Q", "Car (s)", "Cross Max Q", "Ped (s)", "TSP (OK/Blk)", "Telep."],
+      footerLeft: "Apache-2.0 · OpenStreetMap (ODbL) · ARTESP GTFS (2026-12-03) · PlanMob Santo André · e-SIC #12001820269",
+      footerRight: "Reproduce: <code>uv run python -m src.run_experiments &amp;&amp; uv run pytest -q</code>"
+    }
   };
+
+  function detectInitialLang() {
+    const qs = new URLSearchParams(window.location.search).get("lang");
+    if (qs === "pt" || qs === "en") return qs;
+    const nav = (navigator.language || "en").toLowerCase();
+    return nav.startsWith("pt") ? "pt" : "en";
+  }
 
   loadSummary().then((data) => {
     const exps = data.experiments;
     const base = exps.find(e => e.exp_id === "EXP-00");
-    let selectedId = "EXP-04";
+    let lang = detectInitialLang();
+    let selectedId = "EXP-03";
 
-    const picker = document.getElementById("picker");
-    const kpis = document.getElementById("kpis");
-    const banner = document.getElementById("banner");
-    const chartPax = document.getElementById("chartPax");
-    const chartSpill = document.getElementById("chartSpill");
-    const strip = document.getElementById("corridorStrip");
-    const tbody = document.getElementById("ledgerBody");
+    const el = (id) => document.getElementById(id);
 
     function renderAll() {
+      const T = I18N[lang];
+      document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+      el("btnPt").classList.toggle("active", lang === "pt");
+      el("btnEn").classList.toggle("active", lang === "en");
+
+      el("eyebrow").textContent = T.eyebrow;
+      el("title").textContent = T.title;
+      el("subtitle").textContent = T.subtitle;
+
+      el("epistemic").innerHTML = T.ep.map(c =>
+        `<div class="ep-card"><span class="ep-tag ${c.cls}">${c.tag}</span><br />${c.html}</div>`
+      ).join("");
+
       const cur = exps.find(e => e.exp_id === selectedId) || exps[0];
       const isNeg = cur.role.startsWith("negative");
 
-      // Picker buttons
-      picker.innerHTML = exps.map(e => {
+      // Scenario picker
+      el("picker").innerHTML = exps.map(e => {
         const cls = ["exp-btn", e.role.startsWith("negative") ? "neg" : "", e.exp_id === selectedId ? "active" : ""].join(" ");
-        return `<button class="${cls}" data-id="${e.exp_id}">${e.exp_id} · ${e.short_label}</button>`;
+        return `<button class="${cls}" data-id="${e.exp_id}">${e.exp_id} · ${T.shortLabels[e.exp_id] || e.short_label}</button>`;
       }).join("");
 
-      // KPI cards (compute deltas directly from means so no key mismatch or NaN can occur)
-      const pctDelta = (v, b) => (b > 0 ? ((v - b) / b) * 100 : 0);
-      const dPax = pctDelta(cur.person_hours_lost_mean, base.person_hours_lost_mean);
-      const dCrossQ = pctDelta(cur.cross_max_queue_veh_mean, base.cross_max_queue_veh_mean);
-      const dPed = pctDelta(cur.ped_mean_wait_s_mean, base.ped_mean_wait_s_mean);
-      const dBus = pctDelta(cur.bus_speed_kmh_mean, base.bus_speed_kmh_mean);
-      const dCar = pctDelta(cur.car_main_mean_time_s_mean, base.car_main_mean_time_s_mean);
+      const pct = (v, b) => (b > 0 ? ((v - b) / b) * 100 : 0);
+      const dTrSpd = pct(cur.trolley_speed_kmh_mean, base.trolley_speed_kmh_mean);
+      const dTrStops = pct(cur.trolley_stops_per_trip_mean, base.trolley_stops_per_trip_mean);
+      const dTrDelay = pct(cur.trolley_mean_delay_s_mean, base.trolley_mean_delay_s_mean);
+      const dAbdQ = pct(cur.abd_max_halting_trolleys_mean, base.abd_max_halting_trolleys_mean);
+      const dPax = pct(cur.person_hours_lost_mean, base.person_hours_lost_mean);
+      const dCar = pct(cur.car_main_mean_delay_s_mean, base.car_main_mean_delay_s_mean);
+      const dCrossQ = pct(cur.cross_max_queue_veh_mean, base.cross_max_queue_veh_mean);
 
-      const fmtPct = (v, goodWhenLower) => {
-        if (cur.exp_id === "EXP-00") return `<span class="kpi-sub">baseline reference</span>`;
-        const n = Number(v);
-        const sign = n > 0 ? "+" : "";
-        const isGood = goodWhenLower ? n <= -3 : n >= 3;
-        const isBad = goodWhenLower ? n >= 15 : n <= -3;
+      const fmtDelta = (v, goodWhenLower) => {
+        if (cur.exp_id === "EXP-00") return `<span class="kpi-sub">${T.kpi.baseRef}</span>`;
+        const sign = v > 0 ? "+" : "";
+        const isGood = goodWhenLower ? v <= -3 : v >= 3;
+        const isBad = goodWhenLower ? v >= 12 : v <= -3;
         const c = isGood ? "good" : (isBad ? "bad" : "");
-        return `<span class="kpi-sub ${c}">${sign}${n.toFixed(1)}% vs EXP-00</span>`;
+        return `<span class="kpi-sub ${c}">${sign}${v.toFixed(1)}% ${T.kpi.vsBase}</span>`;
       };
 
-      const spillAlert = (cur.exp_id === "EXP-01" || cur.cross_max_queue_veh_mean > base.cross_max_queue_veh_mean * 1.15);
-      kpis.innerHTML = `
-        <div class="kpi ${cur.exp_id === 'EXP-05' ? 'alert' : ''}">
-          <div class="kpi-lbl">Person-Hours Lost</div>
+      const trBad = dTrSpd <= -3;
+      const spillBad = dCrossQ >= 15;
+      const paxBad = dPax >= 2;
+
+      el("kpis").innerHTML = `
+        <div class="kpi ${trBad ? 'alert' : 'hero'}">
+          <div class="kpi-head"><span class="kpi-lbl">${T.kpi.trolleySpd}</span><span class="abd-pill">ABD</span></div>
+          <div class="kpi-val">${cur.trolley_speed_kmh_mean.toFixed(1)} km/h</div>
+          ${fmtDelta(dTrSpd, false)} <span class="kpi-sub">· ${T.kpi.nbTag} ${cur.trolley_nb_speed_kmh_mean.toFixed(1)}</span>
+        </div>
+        <div class="kpi ${dTrStops >= 10 ? 'alert' : 'hero'}">
+          <div class="kpi-head"><span class="kpi-lbl">${T.kpi.trolleyStops}</span><span class="abd-pill">ABD</span></div>
+          <div class="kpi-val">${cur.trolley_stops_per_trip_mean.toFixed(1)} ${T.kpi.stopsUnit}</div>
+          ${fmtDelta(dTrStops, true)} <span class="kpi-sub">· ${dTrDelay > 0 ? '+' : ''}${dTrDelay.toFixed(0)}% ${T.kpi.delayWord}</span>
+        </div>
+        <div class="kpi ${dAbdQ >= 15 ? 'alert' : ''}">
+          <div class="kpi-head"><span class="kpi-lbl">${T.kpi.abdQueue}</span><span class="abd-pill">ABD</span></div>
+          <div class="kpi-val">${cur.abd_max_halting_trolleys_mean.toFixed(1)} ${T.kpi.trolUnit}</div>
+          ${fmtDelta(dAbdQ, true)} <span class="kpi-sub">· ${T.kpi.avgWord} ${cur.abd_mean_halting_trolleys_mean.toFixed(2)}</span>
+        </div>
+        <div class="kpi ${paxBad ? 'alert' : ''}">
+          <div class="kpi-lbl">${T.kpi.paxHr}</div>
           <div class="kpi-val">${cur.person_hours_lost_mean.toFixed(1)} h</div>
-          ${fmtPct(dPax, true)}
+          ${fmtDelta(dPax, true)}
         </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Bus Speed (ARTESP)</div>
-          <div class="kpi-val">${cur.bus_speed_kmh_mean.toFixed(1)} km/h</div>
-          ${fmtPct(dBus, false)}
-        </div>
-        <div class="kpi">
-          <div class="kpi-lbl">Main Car Trip</div>
+        <div class="kpi ${cur.exp_id === 'EXP-05' ? 'alert' : ''}">
+          <div class="kpi-lbl">${T.kpi.carTrip}</div>
           <div class="kpi-val">${(cur.car_main_mean_time_s_mean / 60).toFixed(1)} min</div>
-          ${fmtPct(dCar, true)} · ${cur.car_stops_per_trip_mean.toFixed(1)} stops
+          ${fmtDelta(dCar, true)} <span class="kpi-sub">· ${cur.car_stops_per_trip_mean.toFixed(1)} ${T.kpi.stopsUnit}</span>
         </div>
-        <div class="kpi ${spillAlert ? 'alert' : ''}">
-          <div class="kpi-lbl">Cross-Street Max Q</div>
-          <div class="kpi-val">${cur.cross_max_queue_veh_mean.toFixed(1)} veh</div>
-          ${fmtPct(dCrossQ, true)} · ${cur.cross_mean_delay_s_mean.toFixed(0)}s delay
-        </div>
-        <div class="kpi ${dPed >= 20 ? 'alert' : ''}">
-          <div class="kpi-lbl">Pedestrian Wait</div>
-          <div class="kpi-val">${cur.ped_mean_wait_s_mean.toFixed(1)} s</div>
-          ${fmtPct(dPed, true)}
+        <div class="kpi ${spillBad ? 'alert' : ''}">
+          <div class="kpi-lbl">${T.kpi.spill}</div>
+          <div class="kpi-val">${cur.cross_max_queue_veh_mean.toFixed(1)} ${T.kpi.vehUnit}</div>
+          ${fmtDelta(dCrossQ, true)} <span class="kpi-sub">· ${T.kpi.pedWord} ${cur.ped_mean_wait_s_mean.toFixed(1)}s</span>
         </div>
       `;
 
+      const banner = el("banner");
       banner.className = "banner" + (isNeg ? " warn" : "");
-      banner.innerHTML = `<b>${cur.exp_id} — ${cur.name}:</b> ${descriptions[cur.exp_id] || ""}`;
+      banner.innerHTML = `<b>${cur.exp_id} — ${T.expNames[cur.exp_id] || cur.name}:</b> ${T.descriptions[cur.exp_id] || ""}`;
 
-      // Chart A: Person-Hours Lost
-      const maxPax = Math.max(...exps.map(e => e.person_hours_lost_mean));
-      chartPax.innerHTML = exps.map(e => {
-        const pct = (e.person_hours_lost_mean / maxPax * 100).toFixed(1);
-        const cls = e.exp_id === "EXP-00" ? "base" : (e.role.startsWith("negative") ? "warn" : "");
-        const delta = e.exp_id === "EXP-00" ? "ref" : `${e.delta_pct_person_hours_lost > 0 ? "+" : ""}${e.delta_pct_person_hours_lost.toFixed(1)}%`;
+      // Chart titles
+      el("hTrolley").textContent = T.charts.hTrolley;
+      el("hintTrolley").textContent = T.charts.hintTrolley;
+      el("hPax").textContent = T.charts.hPax;
+      el("hintPax").textContent = T.charts.hintPax;
+      el("hSpill").textContent = T.charts.hSpill;
+      el("hintSpill").textContent = T.charts.hintSpill;
+      el("hStops").textContent = T.charts.hStops;
+      el("hintStops").textContent = T.charts.hintStops;
+      el("hTopo").textContent = T.charts.hTopo;
+      el("hintTopo").textContent = T.charts.hintTopo;
+
+      // Chart 1: Corredor ABD Trolleybus Speed (Higher = Better)
+      const maxSpd = Math.max(...exps.map(e => e.trolley_speed_kmh_mean), 26);
+      el("chartTrolley").innerHTML = exps.map(e => {
+        const w = (e.trolley_speed_kmh_mean / maxSpd * 100).toFixed(1);
+        const cls = e.exp_id === "EXP-00" ? "base" : (e.trolley_speed_kmh_mean < base.trolley_speed_kmh_mean ? "warn" : "");
+        const d = e.exp_id === "EXP-00" ? T.charts.refShort : `${e.delta_pct_trolley_speed_kmh > 0 ? "+" : ""}${e.delta_pct_trolley_speed_kmh.toFixed(1)}%`;
         return `
           <div class="bar-row">
             <div class="bar-top">
-              <span class="bar-name">${e.exp_id} · ${e.short_label}</span>
-              <span class="bar-num">${e.person_hours_lost_mean.toFixed(1)} ± ${e.person_hours_lost_std.toFixed(1)} h (${delta})</span>
+              <span class="bar-name">${e.exp_id} · ${T.shortLabels[e.exp_id]}</span>
+              <span class="bar-num">${e.trolley_speed_kmh_mean.toFixed(1)} km/h (NB ${e.trolley_nb_speed_kmh_mean.toFixed(1)}) · ${d}</span>
             </div>
-            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${w}%"></div></div>
           </div>`;
       }).join("");
 
-      // Chart B: Cross-Street Spillover (Max Queue)
-      const maxQ = Math.max(...exps.map(e => e.cross_max_queue_veh_mean));
-      chartSpill.innerHTML = exps.map(e => {
-        const pct = (e.cross_max_queue_veh_mean / maxQ * 100).toFixed(1);
-        const cls = e.exp_id === "EXP-00" ? "base" : (e.cross_max_queue_veh_mean > base.cross_max_queue_veh_mean ? "warn" : "");
-        const delta = e.exp_id === "EXP-00" ? "ref" : `${e.delta_pct_cross_max_queue_veh > 0 ? "+" : ""}${e.delta_pct_cross_max_queue_veh.toFixed(1)}%`;
+      // Chart 2: Total Person-Hours Lost
+      const maxPax = Math.max(...exps.map(e => e.person_hours_lost_mean));
+      el("chartPax").innerHTML = exps.map(e => {
+        const w = (e.person_hours_lost_mean / maxPax * 100).toFixed(1);
+        const cls = e.exp_id === "EXP-00" ? "base" : (e.role.startsWith("negative") ? "warn" : "");
+        const d = e.exp_id === "EXP-00" ? T.charts.refShort : `${e.delta_pct_person_hours_lost > 0 ? "+" : ""}${e.delta_pct_person_hours_lost.toFixed(1)}%`;
         return `
           <div class="bar-row">
             <div class="bar-top">
-              <span class="bar-name">${e.exp_id} · ${e.short_label}</span>
-              <span class="bar-num">${e.cross_max_queue_veh_mean.toFixed(1)} veh (${delta}) · ${e.cross_mean_delay_s_mean.toFixed(1)}s delay</span>
+              <span class="bar-name">${e.exp_id} · ${T.shortLabels[e.exp_id]}</span>
+              <span class="bar-num">${e.person_hours_lost_mean.toFixed(1)} ± ${e.person_hours_lost_std.toFixed(1)} h (${d})</span>
             </div>
-            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${w}%"></div></div>
+          </div>`;
+      }).join("");
+
+      // Chart 3: Cross-Street Spillover
+      const maxQ = Math.max(...exps.map(e => e.cross_max_queue_veh_mean));
+      el("chartSpill").innerHTML = exps.map(e => {
+        const w = (e.cross_max_queue_veh_mean / maxQ * 100).toFixed(1);
+        const cls = e.exp_id === "EXP-00" ? "base" : (e.cross_max_queue_veh_mean > base.cross_max_queue_veh_mean ? "warn" : "");
+        const d = e.exp_id === "EXP-00" ? T.charts.refShort : `${e.delta_pct_cross_max_queue_veh > 0 ? "+" : ""}${e.delta_pct_cross_max_queue_veh.toFixed(1)}%`;
+        return `
+          <div class="bar-row">
+            <div class="bar-top">
+              <span class="bar-name">${e.exp_id} · ${T.shortLabels[e.exp_id]}</span>
+              <span class="bar-num">${e.cross_max_queue_veh_mean.toFixed(1)} ${T.kpi.vehUnit} (${d}) · ${e.cross_mean_delay_s_mean.toFixed(0)}s</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${w}%"></div></div>
+          </div>`;
+      }).join("");
+
+      // Chart 4: Trolleybus Stops & Median Queue
+      const maxSt = Math.max(...exps.map(e => e.trolley_stops_per_trip_mean));
+      el("chartStops").innerHTML = exps.map(e => {
+        const w = (e.trolley_stops_per_trip_mean / maxSt * 100).toFixed(1);
+        const cls = e.exp_id === "EXP-00" ? "base" : (e.trolley_stops_per_trip_mean > base.trolley_stops_per_trip_mean ? "warn" : "");
+        const d = e.exp_id === "EXP-00" ? T.charts.refShort : `${e.delta_pct_trolley_stops_per_trip > 0 ? "+" : ""}${e.delta_pct_trolley_stops_per_trip.toFixed(1)}%`;
+        return `
+          <div class="bar-row">
+            <div class="bar-top">
+              <span class="bar-name">${e.exp_id} · ${T.shortLabels[e.exp_id]}</span>
+              <span class="bar-num">${e.trolley_stops_per_trip_mean.toFixed(2)} (${d}) · Q ${e.abd_max_halting_trolleys_mean.toFixed(1)} (${T.kpi.avgWord} ${e.abd_mean_halting_trolleys_mean.toFixed(2)})</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${w}%"></div></div>
           </div>`;
       }).join("");
 
       // Corridor topology schematic
       const maxD = Math.max(...data.intersections.map(s => s.cum_dist_m));
-      strip.innerHTML = data.intersections.map(s => {
+      el("corridorStrip").innerHTML = data.intersections.map(s => {
         const nbOffset = Math.round(((-((maxD - s.cum_dist_m) / (40 / 3.6))) % 90 + 90) % 90);
         const bugFix = s.raw_cycle_s > 100;
+        const abdCls = s.has_dedicated_abd_signal ? "abd-node" : "";
         return `
-          <div class="sig-node ${bugFix ? 'fixed-bug' : ''}">
-            <div class="sig-top"><span>S${String(s.index).padStart(2, "0")}</span><span>${Math.round(s.cum_dist_m)} m</span></div>
+          <div class="sig-node ${abdCls} ${bugFix ? 'fixed-bug' : ''}">
+            <div class="sig-top">
+              <span>S${String(s.index).padStart(2, "0")} · ${Math.round(s.cum_dist_m)}m</span>
+              ${s.has_dedicated_abd_signal ? `<span class="abd-pill">${T.charts.abdBadge}</span>` : ""}
+            </div>
             <div class="sig-lbl">${s.label}</div>
-            <div class="sig-meta">GW offset: ${nbOffset}s${bugFix ? " · raw 252s→90s" : ""}</div>
+            <div class="sig-meta">offset: ${nbOffset}s${bugFix ? " · 252s→90s" : ""}</div>
           </div>`;
       }).join("");
 
       // Ledger table
-      tbody.innerHTML = exps.map(e => {
+      el("ledgerHead").innerHTML = `<tr>${T.tableCols.map(c => `<th>${c}</th>`).join("")}</tr>`;
+      el("ledgerBody").innerHTML = exps.map(e => {
         const sel = e.exp_id === selectedId ? ("selected" + (e.role.startsWith("negative") ? " negrow" : "")) : "";
+        const trCls = e.trolley_speed_kmh_mean < base.trolley_speed_kmh_mean ? "bad" : (e.exp_id === "EXP-00" ? "" : "good");
+        const qCls = e.cross_max_queue_veh_mean > base.cross_max_queue_veh_mean ? "bad" : (e.exp_id === "EXP-00" ? "" : "good");
         return `
           <tr class="${sel}">
-            <td><b>${e.exp_id}</b> · ${e.short_label}</td>
+            <td><b>${e.exp_id}</b> · ${T.shortLabels[e.exp_id]}</td>
             <td class="num">${e.total_trips}</td>
             <td class="num">${e.person_hours_lost_mean.toFixed(1)} ± ${e.person_hours_lost_std.toFixed(1)}</td>
+            <td class="num ${trCls}">${e.trolley_speed_kmh_mean.toFixed(1)} (${e.trolley_nb_speed_kmh_mean.toFixed(1)})</td>
+            <td class="num">${e.trolley_stops_per_trip_mean.toFixed(2)}</td>
+            <td class="num">${e.abd_max_halting_trolleys_mean.toFixed(1)} (${e.abd_mean_halting_trolleys_mean.toFixed(2)})</td>
             <td class="num">${e.car_main_mean_time_s_mean.toFixed(0)}s</td>
-            <td class="num">${e.car_stops_per_trip_mean.toFixed(2)}</td>
-            <td class="num">${e.bus_speed_kmh_mean.toFixed(1)} km/h</td>
-            <td class="num ${e.cross_max_queue_veh_mean > base.cross_max_queue_veh_mean ? 'bad' : 'good'}">${e.cross_max_queue_veh_mean.toFixed(1)}</td>
-            <td class="num">${e.cross_mean_delay_s_mean.toFixed(1)}s</td>
+            <td class="num ${qCls}">${e.cross_max_queue_veh_mean.toFixed(1)}</td>
             <td class="num">${e.ped_mean_wait_s_mean.toFixed(1)}s</td>
             <td class="num">${Math.round(e.tsp_granted_mean)} / ${Math.round(e.tsp_denied_occ_guard_mean)}</td>
             <td class="num">${Math.round(e.teleports_mean)}</td>
           </tr>`;
       }).join("");
+
+      el("footer").innerHTML = `<span>${T.footerLeft}</span><span>${T.footerRight}</span>`;
     }
 
-    picker.addEventListener("click", (ev) => {
+    el("picker").addEventListener("click", (ev) => {
       const btn = ev.target.closest("button[data-id]");
       if (!btn) return;
       selectedId = btn.dataset.id;
       renderAll();
     });
+
+    el("btnPt").addEventListener("click", () => { lang = "pt"; renderAll(); });
+    el("btnEn").addEventListener("click", () => { lang = "en"; renderAll(); });
 
     renderAll();
   });

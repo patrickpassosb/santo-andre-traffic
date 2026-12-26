@@ -64,13 +64,21 @@ def main() -> int:
         if r["exp_id"] != "EXP-05" and int(r["teleports"]) != 0:
             fail(f"Teleport detected in {r['exp_id']} seed={r['seed']}: {r['teleports']}")
 
-    # Spillover & physics ceiling proofs
+    # Spillover, trolleybus efficiency, & physics ceiling proofs
     if by_id["EXP-01"]["cross_max_queue_veh_mean"] <= by_id["EXP-00"]["cross_max_queue_veh_mean"]:
         fail("EXP-01 failed to show cross-street spillover queue increase")
+    if by_id["EXP-01"]["trolley_speed_kmh_mean"] >= by_id["EXP-00"]["trolley_speed_kmh_mean"]:
+        fail("EXP-01 failed to show trolleybus efficiency loss when car-only steal starves Corredor ABD")
     if by_id["EXP-03"]["person_hours_lost_mean"] >= by_id["EXP-00"]["person_hours_lost_mean"]:
         fail("EXP-03 failed to reduce person-hours lost vs EXP-00")
+    if by_id["EXP-03"]["trolley_speed_kmh_mean"] <= by_id["EXP-00"]["trolley_speed_kmh_mean"]:
+        fail("EXP-03 failed to improve Corredor ABD trolleybus speed vs EXP-00")
+    if by_id["EXP-04"]["trolley_stops_per_trip_mean"] >= by_id["EXP-00"]["trolley_stops_per_trip_mean"]:
+        fail("EXP-04 failed to cut trolleybus stops/trip vs EXP-00")
     if by_id["EXP-05"]["person_hours_lost_mean"] <= by_id["EXP-03"]["person_hours_lost_mean"]:
         fail("EXP-05 failed to show saturation penalty vs EXP-03")
+    if by_id["EXP-05"]["trolley_nb_speed_kmh_mean"] <= by_id["EXP-00"]["trolley_nb_speed_kmh_mean"]:
+        fail("EXP-05 failed to show segregated NB Corredor ABD insulation under 1.25x car stress")
 
     # 2. Web viewer + screenshots check (strict once --require-web or once web/ exists)
     web_idx = ROOT / "web" / "index.html"
@@ -104,12 +112,13 @@ def main() -> int:
             if secret_pat.search(txt):
                 fail(f"Potential secret token pattern found in {path.relative_to(ROOT)}")
 
-    print("VERIFY PASS: All data, 18 SUMO runs (3 seeds × 6 experiments), spillover/ceiling physics checks, web screenshots, docs, and secret scans passed.")
+    print("VERIFY PASS: All data, 18 SUMO v0.2 Trolleybus runs (3 seeds × 6 experiments), ABD efficiency/spillover/ceiling proofs, web screenshots, docs, and secret scans passed.")
     for eid in ("EXP-00", "EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05"):
         e = by_id[eid]
         print(
-            f"  {eid} ({e['short_label']:13s}) | pax_h={e['person_hours_lost_mean']:6.2f}±{e['person_hours_lost_std']:4.2f} "
-            f"({e['delta_pct_person_hours_lost']:+5.1f}%) | bus={e['bus_speed_kmh_mean']:4.1f}km/h "
+            f"  {eid} ({e['short_label']:14s}) | pax_h={e['person_hours_lost_mean']:6.2f}±{e['person_hours_lost_std']:4.2f} "
+            f"({e['delta_pct_person_hours_lost']:+5.1f}%) | ABD={e['trolley_speed_kmh_mean']:4.1f}km/h "
+            f"(NB {e['trolley_nb_speed_kmh_mean']:4.1f}, {e['trolley_stops_per_trip_mean']:3.1f}st) "
             f"| cross_q={e['cross_max_queue_veh_mean']:4.1f} | ped_w={e['ped_mean_wait_s_mean']:4.1f}s "
             f"| tele={e['teleports_mean']:.0f}"
         )

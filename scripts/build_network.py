@@ -153,6 +153,40 @@ def extract_topology() -> dict:
     nb_spine = longest_pb_chain("NB")
     spine_set = set(sb_spine) | set(nb_spine)
 
+    # Extract real Corredor ABD trolleybus spines (100% pure bus-only median roadway for NB)
+    def pure_abd_bfs(start_id: str, end_id: str) -> list[str]:
+        if start_id not in abd_edge_ids or end_id not in abd_edge_ids:
+            return []
+        from collections import deque
+
+        q = deque([[start_id]])
+        seen = {start_id}
+        while q:
+            path = q.popleft()
+            cur = path[-1]
+            if cur == end_id:
+                return path
+            for nxt in net.getEdge(cur).getOutgoing():
+                nid = nxt.getID()
+                if nid in abd_edge_ids and nid not in seen:
+                    seen.add(nid)
+                    q.append(path + [nid])
+        return []
+
+    def build_abd_spine(start_id: str, end_id: str) -> list[str]:
+        if not net.hasEdge(start_id) or not net.hasEdge(end_id):
+            return []
+        path, _ = net.getShortestPath(net.getEdge(start_id), net.getEdge(end_id), vClass="bus")
+        return [pe.getID() for pe in path] if path else []
+
+    # NB: Av. Lauro Gomes (286526565#1) -> Av. Ramiro Colleoni (730913826#1) 100% on pure Corredor ABD median
+    abd_nb_spine = pure_abd_bfs("286526565#1", "730913826#1")
+    if not abd_nb_spine:
+        abd_nb_spine = build_abd_spine("286526565#1", "730913826#1")
+    # SB: OSM maps the central Corredor ABD median as one-way NB north of S08 (Rua Caminho do Pilar);
+    # keep SB trolleybuses cleanly on the continuous SB corridor spine without artificial U-turns at S09.
+    abd_sb_spine = list(sb_spine)
+
     # Identify signalized intersections touching the active NB/SB spines
     corridor_tls = []
     cross_approach_edges: dict[str, dict] = {}
@@ -352,33 +386,121 @@ def extract_topology() -> dict:
             else f"Corridor Signal #{idx + 1}"
         )
 
-    # Identify main corridor approach/outgoing lanes + explicit NB/SB through links per TLS
+    # Identify main corridor & Corredor ABD incoming/outgoing lanes + explicit NB/SB/ABD through links per TLS
     nb_set = set(nb_spine)
     sb_set = set(sb_spine)
+    abd_nb_set = set(abd_nb_spine)
+    abd_sb_set = set(abd_sb_spine)
+    # Helper: walk upstream/downstream along ordered spines to build multi-edge 160m detection & 120m spillover guard zones
+    def spine_neighbors(edge_id: str, spines: list[list[str]], max_dist_m: float, direction: str) -> list[tuple[str, float]]:
+        out: dict[str, float] = {}
+        for sp in spines:
+            if edge_id not in sp:
+                continue
+            idx = sp.index(edge_id)
+            cum = 0.0
+            cur_i = idx
+            while True:
+                eid = sp[cur_i]
+                if eid not in out or cum < out[eid]:
+                    out[eid] = round(cum, 1)
+                cum += net.getEdge(eid).getLength()
+                if cum >= max_dist_m:
+                    break
+                cur_i = cur_i - 1 if direction == "up" else cur_i + 1
+                if cur_i < 0 or cur_i >= len(sp):
+                    break
+        return sorted(out.items(), key=lambda kv: kv[1])
+
     for t in corridor_tls:
         tls = net.getTLSSecure(t["tls_id"])
         in_main_lanes, out_main_lanes = set(), set()
+        in_abd_lanes, out_abd_lanes = set(), set()
+        in_abd_edges, in_main_edges = set(), set()
+        out_abd_edges, out_main_edges = set(), set()
         nb_thru_links, sb_thru_links = set(), set()
+        abd_nb_links, abd_sb_links = set(), set()
         for il, ol, li in tls.getConnections():
+            if not (il.allows("bus") or il.allows("passenger")):
+                continue
             ie_id, oe_id = il.getEdge().getID(), ol.getEdge().getID()
             if ie_id in pb_edge_ids or ie_id in abd_edge_ids:
                 in_main_lanes.add(il.getID())
+                in_main_edges.add(ie_id)
             if oe_id in pb_edge_ids or oe_id in abd_edge_ids:
                 out_main_lanes.add(ol.getID())
+                out_main_edges.add(oe_id)
+            if ie_id in abd_edge_ids and il.allows("bus"):
+                in_abd_lanes.add(il.getID())
+                in_abd_edges.add(ie_id)
+            if oe_id in abd_edge_ids and ol.allows("bus"):
+                out_abd_lanes.add(ol.getID())
+                out_abd_edges.add(oe_id)
             if ie_id in nb_set and oe_id in nb_set:
                 nb_thru_links.add(li)
             if ie_id in sb_set and oe_id in sb_set:
                 sb_thru_links.add(li)
+            if ie_id in abd_nb_set and oe_id in abd_nb_set:
+                abd_nb_links.add(li)
+            if ie_id in abd_sb_set and oe_id in abd_sb_set:
+                abd_sb_links.add(li)
+
+        # Build multi-edge upstream detection lanes (up to 160m upstream so 3m stubs at S08 never blind TSP)
+        abd_det: dict[str, float] = {}
+        for ie_id in in_abd_edges:
+            for eid, extra_d in spine_neighbors(ie_id, [abd_nb_spine], 160.0, "up"):
+                for ln in net.getEdge(eid).getLanes():
+                    if ln.allows("bus") and (ln.getID() not in abd_det or extra_d < abd_det[ln.getID()]):
+                        abd_det[ln.getID()] = extra_d
+
+        main_det: dict[str, float] = {}
+        for ie_id in in_main_edges:
+            for eid, extra_d in spine_neighbors(ie_id, [nb_spine, sb_spine], 160.0, "up"):
+                for ln in net.getEdge(eid).getLanes():
+                    if ln.allows("bus") and (ln.getID() not in main_det or extra_d < main_det[ln.getID()]):
+                        main_det[ln.getID()] = extra_d
+
+        # Build multi-edge downstream spillover guard lanes (up to 120m downstream receiving block)
+        down_guard: set[str] = set(out_main_lanes) | set(out_abd_lanes)
+        for oe_id in out_main_edges | out_abd_edges:
+            for eid, _ in spine_neighbors(oe_id, [abd_nb_spine, nb_spine, sb_spine], 120.0, "down"):
+                for ln in net.getEdge(eid).getLanes():
+                    if ln.allows("bus") or ln.allows("passenger"):
+                        down_guard.add(ln.getID())
+
         t["main_incoming_lanes"] = sorted(in_main_lanes)
         t["main_outgoing_lanes"] = sorted(out_main_lanes)
+        t["abd_incoming_lanes"] = sorted(in_abd_lanes)
+        t["abd_outgoing_lanes"] = sorted(out_abd_lanes)
+        t["abd_detect_lanes"] = [{"lane": k, "extra_dist_m": v} for k, v in sorted(abd_det.items(), key=lambda x: (x[1], x[0]))]
+        t["main_detect_lanes"] = [{"lane": k, "extra_dist_m": v} for k, v in sorted(main_det.items(), key=lambda x: (x[1], x[0]))]
+        t["downstream_guard_lanes"] = sorted(down_guard)
         t["nb_thru_links"] = sorted(nb_thru_links)
         t["sb_thru_links"] = sorted(sb_thru_links)
+        t["abd_nb_links"] = sorted(abd_nb_links)
+        t["abd_sb_links"] = sorted(abd_sb_links)
 
     sb_len_m = round(sum(net.getEdge(eid).getLength() for eid in sb_spine), 1)
     nb_len_m = round(sum(net.getEdge(eid).getLength() for eid in nb_spine), 1)
+    abd_nb_len_m = round(sum(net.getEdge(eid).getLength() for eid in abd_nb_spine), 1)
+    abd_sb_len_m = round(sum(net.getEdge(eid).getLength() for eid in abd_sb_spine), 1)
+    abd_nb_pure = sum(1 for eid in abd_nb_spine if eid in abd_edge_ids)
     ped_crossings = [
         e.getID() for e in net.getEdges() if e.isSpecial() and e.getFunction() == "crossing"
     ]
+
+    # Collect edge lengths and rightmost valid bus-allowed lane IDs for both PB and ABD edges
+    corridor_edge_set = pb_edge_ids | abd_edge_ids | abd_nb_set | abd_sb_set
+    all_corridor_edge_lengths: dict[str, float] = {}
+    corridor_bus_stop_lanes: dict[str, str] = {}
+    for e in net.getEdges():
+        if e.isSpecial() or e.getID() not in corridor_edge_set:
+            continue
+        all_corridor_edge_lengths[e.getID()] = round(e.getLength(), 1)
+        for ln in e.getLanes():
+            if ln.allows("bus"):
+                corridor_bus_stop_lanes[e.getID()] = ln.getID()
+                break
 
     topo = {
         "epistemic_label": "Observed (OpenStreetMap + SUMO netconvert)",
@@ -394,13 +516,21 @@ def extract_topology() -> dict:
         "pedestrian_crossing_count": len(ped_crossings),
         "sb_spine_length_m": sb_len_m,
         "nb_spine_length_m": nb_len_m,
+        "abd_nb_spine_length_m": abd_nb_len_m,
+        "abd_sb_spine_length_m": abd_sb_len_m,
+        "abd_nb_pure_busway_edges": abd_nb_pure,
         "sb_spine_edges": sb_spine,
         "nb_spine_edges": nb_spine,
+        "abd_nb_spine_edges": abd_nb_spine,
+        "abd_sb_spine_edges": abd_sb_spine,
+        "corridor_edge_lengths": all_corridor_edge_lengths,
+        "corridor_bus_stop_lanes": corridor_bus_stop_lanes,
         "corridor_tls": corridor_tls,
         "cross_approach_edges": list(cross_approach_edges.values()),
         "cross_routes": cross_routes,
         "ped_routes": ped_routes,
         "pb_edges": pb_edges,
+        "abd_edges": abd_edges,
     }
     TOPO_FILE.write_text(json.dumps(topo, indent=2, ensure_ascii=False), encoding="utf-8")
     return topo

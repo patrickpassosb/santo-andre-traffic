@@ -14,7 +14,7 @@ WEB_INDEX = ROOT / "web" / "index.html"
 FIG_DIR = ROOT / "docs" / "figures"
 
 
-def shot(out_path: Path, width: int, height: int) -> None:
+def shot(out_path: Path, width: int, height: int, query: str = "") -> None:
     cmd = [
         "/usr/bin/chromium",
         "--headless=new",
@@ -24,7 +24,7 @@ def shot(out_path: Path, width: int, height: int) -> None:
         f"--window-size={width},{height}",
         "--virtual-time-budget=3000",
         f"--screenshot={out_path}",
-        f"file://{WEB_INDEX}",
+        f"file://{WEB_INDEX}{query}",
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0 or not out_path.exists() or out_path.stat().st_size < 10_000:
@@ -35,8 +35,8 @@ def shot(out_path: Path, width: int, height: int) -> None:
 
 def main() -> int:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    shot(FIG_DIR / "web-desktop.png", 1280, 1540)
-    shot(FIG_DIR / "web-mobile.png", 390, 960)
+    shot(FIG_DIR / "web-desktop.png", 1280, 2060, "?lang=en")
+    shot(FIG_DIR / "web-mobile.png", 390, 1080, "?lang=pt")
     return 0
 
 

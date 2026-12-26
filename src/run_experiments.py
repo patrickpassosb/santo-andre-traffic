@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """
-Reproducible TraCI experiment runner for Av. Pereira Barreto (Santo André, SP).
+Reproducible TraCI experiment runner for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
+
+v0.2 Corredor ABD Trolleybus Edition:
+  Models real Next Mobilidade Corredor ABD articulated trolleybuses (18.5 m, overhead-wire locked,
+  110 pax) separately on the dedicated median Corredor ABD roadway alongside mixed buses (45 pax),
+  cars (1.3 pax), cross-streets, and pedestrians.
 
 Experiments (identical road network; identical total trips for EXP-00..04):
-  EXP-00 : Baseline (Normalized 90s fixed cycle, offset=0s unsynced)
-  EXP-01 : Naive Green Steal (+15s main / -15s cross-street; negative control spillover trap)
-  EXP-02 : Coordinated Green Wave (fair 90s splits preserved, progressive NB offset at 40 km/h)
-  EXP-03 : Green Wave + Queue-Guarded Bus Signal Priority (TraCI TSP, downstream occupancy < 0.85)
-  EXP-04 : Staggered Peak (±15 min shift for 15% of corridor cars, exact same total trips) + GW + TSP
-  EXP-05 : Saturation Stress Test (1.25x car demand under EXP-03 GW + TSP; honest physics ceiling)
+  EXP-00 : Baseline (Normalized 90s fixed cycle, offset=0s unsynced; ABD protected concurrently)
+  EXP-01 : Naive Car-Only Steal (+15s cars / -15s cross / starves dedicated ABD median to 14s; negative control)
+  EXP-02 : ABD-Safe Coordinated Green Wave (fair 90s splits, 40 km/h NB offset synced for cars + ABD)
+  EXP-03 : Green Wave + Queue-Guarded Trolleybus & Bus Priority (Cycle-preserving ABD-TSP, occ < 0.85)
+  EXP-04 : Staggered Peak (±15 min shift for 15% of corridor cars, exact same total trips) + GW + ABD-TSP
+  EXP-05 : Saturation Stress Test (1.25x car demand under EXP-03 GW + ABD-TSP; proves ABD stays insulated!)
 """
 from __future__ import annotations
 
@@ -25,7 +30,13 @@ from pathlib import Path
 
 import traci
 
-from src.demand import BUS_OCCUPANCY, CAR_OCCUPANCY, PED_OCCUPANCY, generate_routes_file
+from src.demand import (
+    BUS_OCCUPANCY,
+    CAR_OCCUPANCY,
+    PED_OCCUPANCY,
+    TROLLEYBUS_OCCUPANCY,
+    generate_routes_file,
+)
 from src.signals import build_tls_additional_file
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,12 +50,12 @@ DEFAULT_SEEDS = [42, 43, 44]
 SIM_END_S = 4500          # 3600s rush hour departures + 900s clean drain
 QUEUE_POLL_INTERVAL_S = 5
 
-# Cycle-preserving TSP safety & spillover guard parameters
-TSP_DETECT_DIST_M = 140.0
+# Cycle-preserving ABD-TSP safety & spillover guard parameters
+TSP_DETECT_DIST_M = 160.0
 TSP_DOWNSTREAM_OCC_LIMIT = 0.85
-TSP_MAX_EXTEND_S = 8.0
-TSP_MIN_CROSS_GREEN_S = 14.0
-TSP_COOLDOWN_S = 90.0
+TSP_MAX_EXTEND_S = 7.5
+TSP_MIN_CROSS_GREEN_S = 12.5
+TSP_COOLDOWN_S = 120.0
 
 
 @dataclass(frozen=True)
@@ -54,6 +65,7 @@ class ExperimentSpec:
     short_label: str
     role: str
     main_delta_s: float = 0.0
+    deprioritize_abd: bool = False
     green_wave_speed_kmh: float | None = None
     wave_direction: str = "NB"
     tsp_enabled: bool = False
@@ -70,14 +82,15 @@ EXPERIMENTS: list[ExperimentSpec] = [
     ),
     ExperimentSpec(
         exp_id="EXP-01",
-        name="Naive Green Steal (+15s Main / -15s Cross)",
-        short_label="Naive Steal",
+        name="Naive Car-Only Steal (+15s Cars / −15s Cross / Starves ABD)",
+        short_label="Car-Only Steal",
         role="negative_control_spillover",
         main_delta_s=15.0,
+        deprioritize_abd=True,
     ),
     ExperimentSpec(
         exp_id="EXP-02",
-        name="Coordinated Green Wave (40 km/h NB Offset)",
+        name="ABD-Safe Coordinated Green Wave (40 km/h NB Offset)",
         short_label="Green Wave",
         role="intervention",
         green_wave_speed_kmh=40.0,
@@ -85,8 +98,8 @@ EXPERIMENTS: list[ExperimentSpec] = [
     ),
     ExperimentSpec(
         exp_id="EXP-03",
-        name="Green Wave + Queue-Guarded Bus Priority (TSP)",
-        short_label="GW + Bus TSP",
+        name="Green Wave + Queue-Guarded Trolleybus Priority (ABD-TSP)",
+        short_label="GW + ABD TSP",
         role="intervention",
         green_wave_speed_kmh=40.0,
         wave_direction="NB",
@@ -94,7 +107,7 @@ EXPERIMENTS: list[ExperimentSpec] = [
     ),
     ExperimentSpec(
         exp_id="EXP-04",
-        name="Staggered Peak (±15 min, 15% Cars) + GW + TSP",
+        name="Staggered Peak (±15 min, 15% Cars) + GW + ABD-TSP",
         short_label="Stagger + TSP",
         role="intervention",
         green_wave_speed_kmh=40.0,
@@ -104,7 +117,7 @@ EXPERIMENTS: list[ExperimentSpec] = [
     ),
     ExperimentSpec(
         exp_id="EXP-05",
-        name="Saturation Stress Test (1.25× Demand, GW + TSP)",
+        name="Saturation Stress Test (1.25× Car Demand, GW + ABD-TSP)",
         short_label="1.25× Stress",
         role="negative_control_saturation",
         green_wave_speed_kmh=40.0,
@@ -132,9 +145,12 @@ def parse_tripinfo_and_stats(tripinfo_path: Path, stats_path: Path) -> dict:
     root = tree.getroot()
 
     car_main_dur, car_main_loss, car_main_stops = [], [], []
-    car_cross_dur, car_cross_loss, car_cross_stops = [], [], []
-    bus_dur, bus_loss, bus_dist, bus_stops = [], [], [], []
-    ped_wait, ped_dur = [], []
+    car_cross_dur, car_cross_loss = [], []
+    trolley_dur, trolley_loss, trolley_dist, trolley_stops = [], [], [], []
+    trolley_nb_dur, trolley_nb_dist, trolley_nb_stops, trolley_nb_loss = [], [], [], []
+    trolley_nb_arrivals: list[float] = []
+    mixed_bus_dur, mixed_bus_loss, mixed_bus_dist, mixed_bus_stops = [], [], [], []
+    ped_wait = []
 
     for elem in root:
         if elem.tag == "tripinfo":
@@ -143,30 +159,35 @@ def parse_tripinfo_and_stats(tripinfo_path: Path, stats_path: Path) -> dict:
             loss = float(elem.attrib["timeLoss"])
             dist = float(elem.attrib["routeLength"])
             stops = int(elem.attrib.get("waitingCount", "0"))
-            if vid.startswith("bus_"):
-                bus_dur.append(dur)
-                bus_loss.append(loss)
-                bus_dist.append(dist)
-                bus_stops.append(stops)
+            arr = float(elem.attrib.get("arrival", "0"))
+            if vid.startswith("trolley_"):
+                trolley_dur.append(dur)
+                trolley_loss.append(loss)
+                trolley_dist.append(dist)
+                trolley_stops.append(stops)
+                if vid.startswith("trolley_nb_"):
+                    trolley_nb_dur.append(dur)
+                    trolley_nb_dist.append(dist)
+                    trolley_nb_stops.append(stops)
+                    trolley_nb_loss.append(loss)
+                    if arr > 0:
+                        trolley_nb_arrivals.append(arr)
+            elif vid.startswith("bus_"):
+                mixed_bus_dur.append(dur)
+                mixed_bus_loss.append(loss)
+                mixed_bus_dist.append(dist)
+                mixed_bus_stops.append(stops)
             elif vid.startswith("cross_"):
                 car_cross_dur.append(dur)
                 car_cross_loss.append(loss)
-                car_cross_stops.append(stops)
             else:
                 car_main_dur.append(dur)
                 car_main_loss.append(loss)
                 car_main_stops.append(stops)
         elif elem.tag == "personinfo":
-            # Sum waitingTime across walking stages
-            w = 0.0
-            d = 0.0
-            for st in elem:
-                w += float(st.attrib.get("waitingTime", "0.0"))
-                d += float(st.attrib.get("duration", "0.0"))
+            w = sum(float(st.attrib.get("waitingTime", "0.0")) for st in elem)
             ped_wait.append(w)
-            ped_dur.append(d)
 
-    # Parse exact SUMO teleports & safety counts from statistic-output XML
     teleports = 0
     collisions = 0
     st_root = ET.parse(stats_path).getroot()
@@ -178,21 +199,45 @@ def parse_tripinfo_and_stats(tripinfo_path: Path, stats_path: Path) -> dict:
         collisions = int(sf.attrib.get("collisions", "0"))
 
     all_car_loss = car_main_loss + car_cross_loss
-    total_bus_time_h = sum(bus_dur) / 3600.0 if bus_dur else 1e-9
-    total_bus_dist_km = sum(bus_dist) / 1000.0
-    bus_speed_kmh = total_bus_dist_km / total_bus_time_h if bus_dur else 0.0
 
-    # Person-hours lost across the whole grid (main cars + cross-street cars + buses + pedestrians)
+    trolley_speed_kmh = (
+        (sum(trolley_dist) / 1000.0) / (sum(trolley_dur) / 3600.0) if trolley_dur else 0.0
+    )
+    trolley_nb_speed_kmh = (
+        (sum(trolley_nb_dist) / 1000.0) / (sum(trolley_nb_dur) / 3600.0) if trolley_nb_dur else 0.0
+    )
+    all_transit_dist = sum(trolley_dist) + sum(mixed_bus_dist)
+    all_transit_dur = sum(trolley_dur) + sum(mixed_bus_dur)
+    bus_speed_kmh = (all_transit_dist / 1000.0) / (all_transit_dur / 3600.0) if all_transit_dur > 0 else 0.0
+    mixed_bus_speed_kmh = (
+        (sum(mixed_bus_dist) / 1000.0) / (sum(mixed_bus_dur) / 3600.0) if mixed_bus_dur else 0.0
+    )
+
+    # Trolleybus headway regularity (Coefficient of Variation of consecutive NB arrival gaps)
+    trolley_nb_arrivals.sort()
+    headways = [
+        trolley_nb_arrivals[i] - trolley_nb_arrivals[i - 1]
+        for i in range(1, len(trolley_nb_arrivals))
+    ]
+    if len(headways) >= 3 and statistics.mean(headways) > 0:
+        trolley_headway_cv = statistics.stdev(headways) / statistics.mean(headways)
+    else:
+        trolley_headway_cv = 0.0
+
+    # Person-hours lost across the entire grid:
+    # cars (1.3 pax) + mixed buses (45 pax) + Corredor ABD trolleybuses (110 pax) + pedestrians (1.0 pax)
     person_hours_lost = (
         sum(all_car_loss) * CAR_OCCUPANCY
-        + sum(bus_loss) * BUS_OCCUPANCY
+        + sum(mixed_bus_loss) * BUS_OCCUPANCY
+        + sum(trolley_loss) * TROLLEYBUS_OCCUPANCY
         + sum(ped_wait) * PED_OCCUPANCY
     ) / 3600.0
 
     return {
         "completed_main_cars": len(car_main_dur),
         "completed_cross_cars": len(car_cross_dur),
-        "completed_buses": len(bus_dur),
+        "completed_trolleys": len(trolley_dur),
+        "completed_mixed_buses": len(mixed_bus_dur),
         "completed_peds": len(ped_wait),
         "car_main_mean_time_s": round(statistics.mean(car_main_dur), 2) if car_main_dur else 0.0,
         "car_main_p95_time_s": round(percentile(car_main_dur, 95), 2),
@@ -200,9 +245,18 @@ def parse_tripinfo_and_stats(tripinfo_path: Path, stats_path: Path) -> dict:
         "car_stops_per_trip": round(statistics.mean(car_main_stops), 3) if car_main_stops else 0.0,
         "cross_mean_delay_s": round(statistics.mean(car_cross_loss), 2) if car_cross_loss else 0.0,
         "cross_p95_delay_s": round(percentile(car_cross_loss, 95), 2),
-        "bus_mean_time_s": round(statistics.mean(bus_dur), 2) if bus_dur else 0.0,
-        "bus_p95_time_s": round(percentile(bus_dur, 95), 2),
-        "bus_mean_delay_s": round(statistics.mean(bus_loss), 2) if bus_loss else 0.0,
+        "trolley_mean_time_s": round(statistics.mean(trolley_dur), 2) if trolley_dur else 0.0,
+        "trolley_p95_time_s": round(percentile(trolley_dur, 95), 2),
+        "trolley_mean_delay_s": round(statistics.mean(trolley_loss), 2) if trolley_loss else 0.0,
+        "trolley_stops_per_trip": round(statistics.mean(trolley_stops), 3) if trolley_stops else 0.0,
+        "trolley_speed_kmh": round(trolley_speed_kmh, 2),
+        "trolley_nb_speed_kmh": round(trolley_nb_speed_kmh, 2),
+        "trolley_nb_stops_per_trip": round(statistics.mean(trolley_nb_stops), 3) if trolley_nb_stops else 0.0,
+        "trolley_nb_mean_delay_s": round(statistics.mean(trolley_nb_loss), 2) if trolley_nb_loss else 0.0,
+        "trolley_headway_cv": round(trolley_headway_cv, 3),
+        "mixed_bus_speed_kmh": round(mixed_bus_speed_kmh, 2),
+        "bus_mean_time_s": round(statistics.mean(trolley_dur + mixed_bus_dur), 2) if (trolley_dur or mixed_bus_dur) else 0.0,
+        "bus_mean_delay_s": round(statistics.mean(trolley_loss + mixed_bus_loss), 2) if (trolley_loss or mixed_bus_loss) else 0.0,
         "bus_speed_kmh": round(bus_speed_kmh, 2),
         "ped_mean_wait_s": round(statistics.mean(ped_wait), 2) if ped_wait else 0.0,
         "ped_p95_wait_s": round(percentile(ped_wait, 95), 2),
@@ -234,6 +288,7 @@ def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict) -> dict:
         out_path=tls_path,
         program_id=spec.exp_id.lower().replace("-", "_"),
         main_delta_s=spec.main_delta_s,
+        deprioritize_abd=spec.deprioritize_abd,
         green_wave_speed_kmh=spec.green_wave_speed_kmh,
         wave_direction=spec.wave_direction,
     )
@@ -255,130 +310,183 @@ def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict) -> dict:
     ]
 
     cross_edges = [e["id"] for e in topo["cross_approach_edges"]]
+    abd_queue_lanes = sorted(
+        {
+            d["lane"]
+            for meta in tls_meta.values()
+            for d in meta.get("abd_detect_lanes", [])
+        }
+        or {lid for meta in tls_meta.values() for lid in meta.get("abd_incoming_lanes", [])}
+    )
     cross_queue_samples: list[int] = []
-    per_tls_cross_max: dict[str, int] = {t["tls_id"]: 0 for t in topo["corridor_tls"]}
-    cross_edge_to_tls = {e["id"]: e["tls_id"] for e in topo["cross_approach_edges"]}
+    abd_queue_samples: list[int] = []
 
-    # TSP runtime trackers (cycle-preserving debt keeps Green Wave offsets locked!)
     tsp_granted = 0
     tsp_denied_occ = 0
     tsp_last_action: dict[str, float] = {}
     phase_enter_t: dict[str, tuple[int, float]] = {}
-    cycle_debt_s: dict[str, float] = {}  # +d => shorten next cross green by d; -d => extend next main green by d
+    # Master-clock anchor (mod 90s) when phase 0 naturally begins -> guarantees ZERO cycle drift!
+    anchor_p0_mod: dict[str, float] = {}
+    pending_repay: dict[str, str] = {}
 
     traci.start(sumo_cmd)
     try:
-        # Build lane length map once for fast bus distance-to-stopline detection
         lane_lengths: dict[str, float] = {}
         if spec.tsp_enabled:
             for meta in tls_meta.values():
-                for lid in meta["main_incoming_lanes"]:
-                    lane_lengths[lid] = traci.lane.getLength(lid)
+                for d in meta.get("abd_detect_lanes", []) + meta.get("main_detect_lanes", []):
+                    lane_lengths[d["lane"]] = traci.lane.getLength(d["lane"])
 
         step = 0
         while step < SIM_END_S and traci.simulation.getMinExpectedNumber() > 0:
             traci.simulationStep()
             step += 1
 
-            # Poll cross-street queues every QUEUE_POLL_INTERVAL_S during the 1-hour rush window
+            # Poll cross-street queues & Corredor ABD median halting count every 5s during rush hour
             if step <= 3600 and step % QUEUE_POLL_INTERVAL_S == 0:
-                total_halting = 0
-                tls_halting: dict[str, int] = {}
-                for eid in cross_edges:
-                    h = traci.edge.getLastStepHaltingNumber(eid)
-                    total_halting += h
-                    tid = cross_edge_to_tls[eid]
-                    tls_halting[tid] = tls_halting.get(tid, 0) + h
+                total_halting = sum(traci.edge.getLastStepHaltingNumber(eid) for eid in cross_edges)
                 cross_queue_samples.append(total_halting)
-                for tid, h in tls_halting.items():
-                    if h > per_tls_cross_max[tid]:
-                        per_tls_cross_max[tid] = h
+                abd_halting = sum(traci.lane.getLastStepHaltingNumber(lid) for lid in abd_queue_lanes)
+                abd_queue_samples.append(abd_halting)
 
-            # Cycle-Preserving, Queue-Guarded Bus Signal Priority (EXP-03, EXP-04, EXP-05)
+            # Master-Clock Cycle-Locked, Queue-Guarded Trolleybus & Bus Priority (ABD-TSP)
             if spec.tsp_enabled and step <= 3900:
                 for tid, meta in tls_meta.items():
                     if not meta["main_phase_indices"] or not meta["cross_phase_indices"]:
                         continue
+                    cyc = meta["cycle_s"]
+                    main_dur = meta["phases"][0]["duration"]
                     cur_ph = traci.trafficlight.getPhase(tid)
                     prev_ph, entered_t = phase_enter_t.get(tid, (-1, 0.0))
-                    phase_just_changed = cur_ph != prev_ph
-                    if phase_just_changed:
+
+                    if cur_ph != prev_ph:
                         phase_enter_t[tid] = (cur_ph, float(step))
                         entered_t = float(step)
 
-                        # Pay back cycle-length debt immediately when the compensating phase begins
-                        debt = cycle_debt_s.get(tid, 0.0)
-                        if abs(debt) >= 0.5:
-                            rem_now = traci.trafficlight.getNextSwitch(tid) - step
-                            if debt > 0 and cur_ph in meta["cross_phase_indices"]:
-                                # Shorten cross green to restore exact 90s Green Wave sync (respecting safe min)
-                                max_trim = max(0.0, rem_now - TSP_MIN_CROSS_GREEN_S)
-                                trim = min(debt, max_trim)
-                                if trim >= 0.5:
-                                    traci.trafficlight.setPhaseDuration(tid, rem_now - trim)
-                                    cycle_debt_s[tid] = round(debt - trim, 2)
-                            elif debt < 0 and cur_ph in meta["main_phase_indices"]:
-                                # Lengthen main green to restore exact 90s Green Wave sync after early green
-                                add_s = abs(debt)
-                                traci.trafficlight.setPhaseDuration(tid, rem_now + add_s)
-                                cycle_debt_s[tid] = 0.0
+                        # Record exact master-clock anchor on first clean Phase 0 transition
+                        if cur_ph == 0 and tid not in anchor_p0_mod and prev_ph != -1:
+                            anchor_p0_mod[tid] = float(step) % cyc
 
+                        # Exact master-clock resync (ZERO cumulative drift across the entire rush hour)
+                        if tid in anchor_p0_mod and tid in pending_repay:
+                            kind = pending_repay[tid]
+                            rem_now = traci.trafficlight.getNextSwitch(tid) - step
+                            if kind == "early" and cur_ph == 0:
+                                # Main started early -> end main at exact master-clock main_end timestamp
+                                next_p0 = step - ((step - anchor_p0_mod[tid]) % cyc)
+                                # Find master main_end closest ahead of step
+                                cand_end = next_p0 + main_dur
+                                while cand_end <= step + 5.0:
+                                    cand_end += cyc
+                                target_rem = max(main_dur, min(main_dur + TSP_MAX_EXTEND_S + 2.0, cand_end - step))
+                                traci.trafficlight.setPhaseDuration(tid, target_rem)
+                                del pending_repay[tid]
+                            elif kind == "extend" and cur_ph in meta["cross_phase_indices"]:
+                                # Main ran late -> trim cross stage(s) so next Phase 0 lands back on master clock
+                                # Remaining nominal duration after THIS cross phase until Phase 0:
+                                tail_after = sum(
+                                    meta["phases"][pi]["duration"]
+                                    for pi in range(cur_ph + 1, len(meta["phases"]))
+                                )
+                                next_p0 = step + rem_now + tail_after
+                                # Compute how far past master anchor next_p0 currently sits
+                                drift = ((next_p0 - anchor_p0_mod[tid] + cyc / 2.0) % cyc) - cyc / 2.0
+                                if drift > 0.5:
+                                    max_trim = max(0.0, rem_now - TSP_MIN_CROSS_GREEN_S)
+                                    trim = min(drift, max_trim)
+                                    if trim >= 0.5:
+                                        traci.trafficlight.setPhaseDuration(tid, rem_now - trim)
+                                    if drift - trim <= 0.5 or cur_ph == meta["cross_phase_indices"][-1]:
+                                        del pending_repay[tid]
+                                else:
+                                    del pending_repay[tid]
+
+                    if tid not in anchor_p0_mod or tid in pending_repay:
+                        continue
                     if step - tsp_last_action.get(tid, -999.0) < TSP_COOLDOWN_S:
                         continue
-                    if abs(cycle_debt_s.get(tid, 0.0)) >= 0.5:
-                        continue
 
-                    # Detect approaching bus within TSP_DETECT_DIST_M on main incoming lanes
-                    bus_near = False
-                    for lid in meta["main_incoming_lanes"]:
+                    # Detect approaching/waiting Corredor ABD trolleybus or bus (IGNORE vehicles parked at boarding stops!)
+                    best_eta: float | None = None
+                    best_waiting = False
+                    detect_entries = meta.get("abd_detect_lanes", []) + meta.get("main_detect_lanes", [])
+                    seen_lanes: set[str] = set()
+                    for entry in detect_entries:
+                        lid = entry["lane"]
+                        if lid in seen_lanes:
+                            continue
+                        seen_lanes.add(lid)
+                        extra_d = entry["extra_dist_m"]
                         vids = traci.lane.getLastStepVehicleIDs(lid)
                         if not vids:
                             continue
                         llen = lane_lengths[lid]
                         for vid in vids:
-                            if vid.startswith("bus_"):
-                                dist_to_stop = llen - traci.vehicle.getLanePosition(vid)
-                                if 0.0 <= dist_to_stop <= TSP_DETECT_DIST_M:
-                                    bus_near = True
-                                    break
-                        if bus_near:
+                            if not (vid.startswith("trolley_") or vid.startswith("bus_")):
+                                continue
+                            if traci.vehicle.isStopped(vid):
+                                continue
+                            dist_to_stop = (llen - traci.vehicle.getLanePosition(vid)) + extra_d
+                            if not (0.0 <= dist_to_stop <= TSP_DETECT_DIST_M):
+                                continue
+                            spd = traci.vehicle.getSpeed(vid)
+                            if spd < 1.0 and dist_to_stop <= 110.0:
+                                best_waiting = True
+                                best_eta = 0.0
+                                break
+                            eta = dist_to_stop / max(spd, 6.5)
+                            if best_eta is None or eta < best_eta:
+                                best_eta = eta
+                        if best_waiting:
                             break
-                    if not bus_near:
+                    if best_eta is None:
                         continue
 
-                    # Queue-overriding spillover guard: check downstream occupancy < 0.85
-                    max_occ = 0.0
-                    for olid in meta["main_outgoing_lanes"]:
-                        occ = traci.lane.getLastStepOccupancy(olid)
-                        if occ > max_occ:
-                            max_occ = occ
+                    rem_s = traci.trafficlight.getNextSwitch(tid) - step
+                    cross_room = sum(
+                        max(0.0, meta["phases"][ci]["duration"] - TSP_MIN_CROSS_GREEN_S)
+                        for ci in meta["cross_phase_indices"]
+                    )
+
+                    action_kind: str | None = None
+                    action_sec = 0.0
+                    if (
+                        cur_ph in meta["main_phase_indices"]
+                        and 0.0 < rem_s <= 10.0
+                        and cross_room >= 3.0
+                        and not best_waiting
+                        and (rem_s - 1.0) < best_eta <= (rem_s + min(TSP_MAX_EXTEND_S, cross_room))
+                    ):
+                        action_kind = "extend"
+                        action_sec = min(TSP_MAX_EXTEND_S, cross_room, max(3.0, math.ceil(best_eta - rem_s + 2.0)))
+                    elif (
+                        cur_ph in meta["cross_phase_indices"]
+                        and (step - entered_t) >= TSP_MIN_CROSS_GREEN_S
+                        and rem_s >= 3.0
+                        and (best_waiting or best_eta <= rem_s + 4.0)
+                    ):
+                        action_kind = "early"
+                        action_sec = min(TSP_MAX_EXTEND_S, rem_s - 1.0)
+
+                    if not action_kind or action_sec < 2.0:
+                        continue
+
+                    # Downstream spillover guard (< 0.85 occupancy) across receiving block prevents locking junctions
+                    out_lanes = meta.get("downstream_guard_lanes") or meta["main_outgoing_lanes"]
+                    max_occ = max((traci.lane.getLastStepOccupancy(olid) for olid in out_lanes), default=0.0)
                     if max_occ >= TSP_DOWNSTREAM_OCC_LIMIT:
                         tsp_denied_occ += 1
                         tsp_last_action[tid] = float(step)
                         continue
 
-                    # Grant cycle-preserving priority safely:
-                    rem_s = traci.trafficlight.getNextSwitch(tid) - step
-                    # (a) Green extension if in main green near end — only if next cross phase has room to repay
-                    cross_room = sum(
-                        max(0.0, meta["phases"][ci]["duration"] - TSP_MIN_CROSS_GREEN_S)
-                        for ci in meta["cross_phase_indices"]
-                    )
-                    if cur_ph in meta["main_phase_indices"] and 0 < rem_s <= 8.0 and cross_room >= 4.0:
-                        ext = min(TSP_MAX_EXTEND_S, cross_room)
-                        traci.trafficlight.setPhaseDuration(tid, rem_s + ext)
-                        cycle_debt_s[tid] = ext
+                    if action_kind == "extend":
+                        traci.trafficlight.setPhaseDuration(tid, rem_s + action_sec)
+                        pending_repay[tid] = "extend"
                         tsp_granted += 1
                         tsp_last_action[tid] = float(step)
-                    # (b) Early green (truncate cross green after safe minimum, add time to next main green)
-                    elif (
-                        cur_ph in meta["cross_phase_indices"]
-                        and (step - entered_t) >= TSP_MIN_CROSS_GREEN_S
-                        and rem_s >= 5.0
-                    ):
-                        cut = min(TSP_MAX_EXTEND_S, rem_s - 2.0)
-                        traci.trafficlight.setPhaseDuration(tid, rem_s - cut)
-                        cycle_debt_s[tid] = -cut
+                    elif action_kind == "early":
+                        traci.trafficlight.setPhaseDuration(tid, rem_s - action_sec)
+                        pending_repay[tid] = "early"
                         tsp_granted += 1
                         tsp_last_action[tid] = float(step)
     finally:
@@ -393,10 +501,14 @@ def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict) -> dict:
             "seed": seed,
             "total_trips": demand_meta["total_trips"],
             "car_total_trips": demand_meta["car_total_trips"],
+            "trolleybus_trips": demand_meta["trolleybus_trips"],
+            "mixed_bus_trips": demand_meta["mixed_bus_trips"],
             "bus_trips": demand_meta["bus_trips"],
             "ped_trips": demand_meta["ped_trips"],
             "cross_mean_queue_veh": round(statistics.mean(cross_queue_samples), 2) if cross_queue_samples else 0.0,
             "cross_max_queue_veh": max(cross_queue_samples) if cross_queue_samples else 0,
+            "abd_max_halting_trolleys": max(abd_queue_samples) if abd_queue_samples else 0,
+            "abd_mean_halting_trolleys": round(statistics.mean(abd_queue_samples), 2) if abd_queue_samples else 0.0,
             "tsp_granted": tsp_granted,
             "tsp_denied_occ_guard": tsp_denied_occ,
         }
@@ -418,6 +530,18 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
         "cross_mean_delay_s",
         "cross_mean_queue_veh",
         "cross_max_queue_veh",
+        "trolley_mean_time_s",
+        "trolley_p95_time_s",
+        "trolley_mean_delay_s",
+        "trolley_stops_per_trip",
+        "trolley_speed_kmh",
+        "trolley_nb_speed_kmh",
+        "trolley_nb_stops_per_trip",
+        "trolley_nb_mean_delay_s",
+        "trolley_headway_cv",
+        "abd_max_halting_trolleys",
+        "abd_mean_halting_trolleys",
+        "mixed_bus_speed_kmh",
         "bus_mean_time_s",
         "bus_mean_delay_s",
         "bus_speed_kmh",
@@ -441,6 +565,8 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
             "seeds": [r["seed"] for r in runs],
             "total_trips": runs[0]["total_trips"],
             "car_total_trips": runs[0]["car_total_trips"],
+            "trolleybus_trips": runs[0]["trolleybus_trips"],
+            "mixed_bus_trips": runs[0]["mixed_bus_trips"],
             "bus_trips": runs[0]["bus_trips"],
             "ped_trips": runs[0]["ped_trips"],
         }
@@ -450,22 +576,38 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
             row[f"{f}_std"] = round(statistics.stdev(vals), 2) if len(vals) > 1 else 0.0
         summary_rows.append(row)
 
-    # Add percentage deltas relative to EXP-00 baseline
     base = next((r for r in summary_rows if r["exp_id"] == "EXP-00"), None)
     if base:
+        delta_keys = (
+            "person_hours_lost_mean",
+            "trolley_speed_kmh_mean",
+            "trolley_nb_speed_kmh_mean",
+            "trolley_mean_delay_s_mean",
+            "trolley_stops_per_trip_mean",
+            "trolley_p95_time_s_mean",
+            "abd_max_halting_trolleys_mean",
+            "bus_mean_delay_s_mean",
+            "car_main_mean_delay_s_mean",
+            "cross_max_queue_veh_mean",
+            "cross_mean_queue_veh_mean",
+            "ped_mean_wait_s_mean",
+        )
         for r in summary_rows:
-            for k in ("person_hours_lost_mean", "bus_mean_delay_s_mean", "car_main_mean_delay_s_mean", "cross_max_queue_veh_mean", "cross_mean_queue_veh_mean", "ped_mean_wait_s_mean"):
+            for k in delta_keys:
                 bval = base[k]
                 r[f"delta_pct_{k.removesuffix('_mean')}"] = (
                     round((r[k] - bval) / bval * 100.0, 1) if bval > 0 else 0.0
                 )
 
     return {
-        "corridor": "Av. Pereira Barreto (Rua Caminho do Pilar to Av. Lauro Gomes), Santo André, SP",
+        "version": "0.2-corredor-abd-trolleybus",
+        "corridor": "Av. Pereira Barreto & Corredor ABD (Av. Ramiro Colleoni to Av. Lauro Gomes), Santo André, SP",
+        "esic_protocol": {"number": "12001820269", "filed": "2026-12-26", "deadline": "2027-01-26"},
         "epistemic_notes": {
-            "road_network": "Observed (OpenStreetMap Overpass -> SUMO netconvert)",
-            "bus_schedules": "Observed (ARTESP GTFS weekday 07:00-08:00, updated 2026-12-03)",
-            "car_and_ped_volumes": "ASSUMPTION (Pending DET e-SIC counts from Santo André 51 PlanMob stations)",
+            "road_network": "Observed (OpenStreetMap Overpass -> SUMO netconvert, incl. 43 dedicated Corredor ABD median edges)",
+            "bus_schedules": "Observed (ARTESP GTFS weekday 07:00-08:00, updated 2026-12-03: 5 ABD trolleybus lines + 4 mixed lines)",
+            "car_and_ped_volumes": "ASSUMPTION (Pending DET e-SIC protocol 12001820269 from Santo André 51 PlanMob stations)",
+            "trolleybus_occupancy": "ASSUMPTION (110 pax conservative peak load; Next Mobilidade rated articulated capacity 110-154 pax)",
             "planmob_reference_speeds_kmh": {
                 "municipal_bus": 14.76,
                 "intermunicipal_bus": 13.13,
@@ -478,6 +620,8 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
             "corridor_signals": topo["corridor_tls_count"],
             "sb_spine_length_m": topo["sb_spine_length_m"],
             "nb_spine_length_m": topo["nb_spine_length_m"],
+            "abd_nb_spine_length_m": topo.get("abd_nb_spine_length_m", 0),
+            "abd_nb_pure_busway_edges": topo.get("abd_nb_pure_busway_edges", 0),
             "cross_approaches": topo["cross_approach_edge_count"],
             "artesp_routes_count": gtfs["corridor_route_count"],
             "artesp_07_08_bus_trips": sum(
@@ -486,7 +630,8 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
         },
         "occupancy_weights": {
             "car": CAR_OCCUPANCY,
-            "bus": BUS_OCCUPANCY,
+            "mixed_bus": BUS_OCCUPANCY,
+            "trolleybus": TROLLEYBUS_OCCUPANCY,
             "pedestrian": PED_OCCUPANCY,
         },
         "intersections": [
@@ -498,6 +643,10 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
                 "lat": t["lat"],
                 "lon": t["lon"],
                 "raw_cycle_s": t["raw_cycle_s"],
+                "has_dedicated_abd_signal": bool(
+                    (set(t.get("abd_nb_links", [])) | set(t.get("abd_sb_links", [])))
+                    - (set(t.get("nb_thru_links", [])) | set(t.get("sb_thru_links", [])))
+                ),
             }
             for i, t in enumerate(topo["corridor_tls"])
         ],
@@ -509,7 +658,6 @@ def main() -> int:
     topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
     gtfs = json.loads(GTFS_FILE.read_text(encoding="utf-8"))
 
-    # Optional CLI filter: --only EXP-00 --seeds 42
     only_ids = None
     seeds = list(DEFAULT_SEEDS)
     args = sys.argv[1:]
@@ -525,35 +673,30 @@ def main() -> int:
 
     jobs = [(spec, seed) for spec in selected for seed in seeds]
     workers = min(len(jobs), max(1, (os.cpu_count() or 4) - 1), 6)
-    print(f"Running {len(jobs)} SUMO simulations across {workers} parallel workers...", flush=True)
+    print(f"Running {len(jobs)} SUMO v0.2 Trolleybus simulations across {workers} parallel workers...", flush=True)
 
     all_runs: list[dict] = []
     if workers <= 1:
         for spec, seed in jobs:
-            res = run_single(spec, seed, topo, gtfs)
-            all_runs.append(res)
+            all_runs.append(run_single(spec, seed, topo, gtfs))
     else:
         with ProcessPoolExecutor(max_workers=workers) as pool:
             fut_map = {pool.submit(run_single, spec, seed, topo, gtfs): (spec, seed) for spec, seed in jobs}
             for fut in as_completed(fut_map):
-                spec, seed = fut_map[fut]
-                res = fut.result()
-                all_runs.append(res)
+                all_runs.append(fut.result())
 
-    # Sort deterministically by experiment order then seed
     exp_order = {e.exp_id: i for i, e in enumerate(EXPERIMENTS)}
     all_runs.sort(key=lambda r: (exp_order.get(r["exp_id"], 99), r["seed"]))
     for res in all_runs:
         print(
-            f"{res['exp_id']} seed={res['seed']} | pax_h={res['person_hours_lost']:6.2f} "
-            f"| car_t={res['car_main_mean_time_s']:5.1f}s | stops={res['car_stops_per_trip']:4.2f} "
-            f"| bus_v={res['bus_speed_kmh']:4.1f}km/h | cross_q_max={res['cross_max_queue_veh']:3d} "
-            f"| cross_d={res['cross_mean_delay_s']:5.1f}s | ped_w={res['ped_mean_wait_s']:4.1f}s "
+            f"{res['exp_id']} s={res['seed']} | pax_h={res['person_hours_lost']:6.1f} "
+            f"| ABD_v={res['trolley_speed_kmh']:4.1f}km/h ABD_stops={res['trolley_stops_per_trip']:4.1f} "
+            f"ABD_cv={res['trolley_headway_cv']:.2f} | car_t={res['car_main_mean_time_s']:5.1f}s "
+            f"| cross_q={res['cross_max_queue_veh']:2d} ped_w={res['ped_mean_wait_s']:4.1f}s "
             f"| tele={res['teleports']} coll={res['collisions']} | tsp={res['tsp_granted']}/{res['tsp_denied_occ_guard']}",
             flush=True,
         )
 
-    # Save per-run CSV ledger
     csv_path = RESULTS_DIR / "runs.csv"
     fieldnames = list(all_runs[0].keys())
     with csv_path.open("w", newline="", encoding="utf-8") as f:

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/*.zip
+data/raw/gtfs_extract/
+results/raw_runs/
+*.tmp
+.DS_Store

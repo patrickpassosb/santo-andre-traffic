@@ -1,0 +1,572 @@
+#!/usr/bin/env python3
+"""
+Reproducible TraCI experiment runner for Av. Pereira Barreto (Santo André, SP).
+
+Experiments (identical road network; identical total trips for EXP-00..04):
+  EXP-00 : Baseline (Normalized 90s fixed cycle, offset=0s unsynced)
+  EXP-01 : Naive Green Steal (+15s main / -15s cross-street; negative control spillover trap)
+  EXP-02 : Coordinated Green Wave (fair 90s splits preserved, progressive NB offset at 40 km/h)
+  EXP-03 : Green Wave + Queue-Guarded Bus Signal Priority (TraCI TSP, downstream occupancy < 0.85)
+  EXP-04 : Staggered Peak (±15 min shift for 15% of corridor cars, exact same total trips) + GW + TSP
+  EXP-05 : Saturation Stress Test (1.25x car demand under EXP-03 GW + TSP; honest physics ceiling)
+"""
+from __future__ import annotations
+
+import csv
+import json
+import math
+import os
+import statistics
+import sys
+import xml.etree.ElementTree as ET
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import dataclass
+from pathlib import Path
+
+import traci
+
+from src.demand import BUS_OCCUPANCY, CAR_OCCUPANCY, PED_OCCUPANCY, generate_routes_file
+from src.signals import build_tls_additional_file
+
+ROOT = Path(__file__).resolve().parent.parent
+NET_FILE = ROOT / "net" / "pereira_barreto.net.xml"
+TOPO_FILE = ROOT / "data" / "processed" / "corridor_topology.json"
+GTFS_FILE = ROOT / "data" / "processed" / "artesp_corridor_buses.json"
+RESULTS_DIR = ROOT / "results"
+RAW_RUNS_DIR = RESULTS_DIR / "raw_runs"
+
+DEFAULT_SEEDS = [42, 43, 44]
+SIM_END_S = 4500          # 3600s rush hour departures + 900s clean drain
+QUEUE_POLL_INTERVAL_S = 5
+
+# Cycle-preserving TSP safety & spillover guard parameters
+TSP_DETECT_DIST_M = 140.0
+TSP_DOWNSTREAM_OCC_LIMIT = 0.85
+TSP_MAX_EXTEND_S = 8.0
+TSP_MIN_CROSS_GREEN_S = 14.0
+TSP_COOLDOWN_S = 90.0
+
+
+@dataclass(frozen=True)
+class ExperimentSpec:
+    exp_id: str
+    name: str
+    short_label: str
+    role: str
+    main_delta_s: float = 0.0
+    green_wave_speed_kmh: float | None = None
+    wave_direction: str = "NB"
+    tsp_enabled: bool = False
+    stagger_fraction: float = 0.0
+    demand_scale: float = 1.0
+
+
+EXPERIMENTS: list[ExperimentSpec] = [
+    ExperimentSpec(
+        exp_id="EXP-00",
+        name="Baseline (Unsynced 90s)",
+        short_label="Baseline",
+        role="control",
+    ),
+    ExperimentSpec(
+        exp_id="EXP-01",
+        name="Naive Green Steal (+15s Main / -15s Cross)",
+        short_label="Naive Steal",
+        role="negative_control_spillover",
+        main_delta_s=15.0,
+    ),
+    ExperimentSpec(
+        exp_id="EXP-02",
+        name="Coordinated Green Wave (40 km/h NB Offset)",
+        short_label="Green Wave",
+        role="intervention",
+        green_wave_speed_kmh=40.0,
+        wave_direction="NB",
+    ),
+    ExperimentSpec(
+        exp_id="EXP-03",
+        name="Green Wave + Queue-Guarded Bus Priority (TSP)",
+        short_label="GW + Bus TSP",
+        role="intervention",
+        green_wave_speed_kmh=40.0,
+        wave_direction="NB",
+        tsp_enabled=True,
+    ),
+    ExperimentSpec(
+        exp_id="EXP-04",
+        name="Staggered Peak (±15 min, 15% Cars) + GW + TSP",
+        short_label="Stagger + TSP",
+        role="intervention",
+        green_wave_speed_kmh=40.0,
+        wave_direction="NB",
+        tsp_enabled=True,
+        stagger_fraction=0.15,
+    ),
+    ExperimentSpec(
+        exp_id="EXP-05",
+        name="Saturation Stress Test (1.25× Demand, GW + TSP)",
+        short_label="1.25× Stress",
+        role="negative_control_saturation",
+        green_wave_speed_kmh=40.0,
+        wave_direction="NB",
+        tsp_enabled=True,
+        demand_scale=1.25,
+    ),
+]
+
+
+def percentile(values: list[float], p: float) -> float:
+    if not values:
+        return 0.0
+    sv = sorted(values)
+    k = (len(sv) - 1) * (p / 100.0)
+    f = math.floor(k)
+    c = math.ceil(k)
+    if f == c:
+        return sv[int(k)]
+    return sv[f] * (c - k) + sv[c] * (k - f)
+
+
+def parse_tripinfo_and_stats(tripinfo_path: Path, stats_path: Path) -> dict:
+    tree = ET.parse(tripinfo_path)
+    root = tree.getroot()
+
+    car_main_dur, car_main_loss, car_main_stops = [], [], []
+    car_cross_dur, car_cross_loss, car_cross_stops = [], [], []
+    bus_dur, bus_loss, bus_dist, bus_stops = [], [], [], []
+    ped_wait, ped_dur = [], []
+
+    for elem in root:
+        if elem.tag == "tripinfo":
+            vid = elem.attrib["id"]
+            dur = float(elem.attrib["duration"])
+            loss = float(elem.attrib["timeLoss"])
+            dist = float(elem.attrib["routeLength"])
+            stops = int(elem.attrib.get("waitingCount", "0"))
+            if vid.startswith("bus_"):
+                bus_dur.append(dur)
+                bus_loss.append(loss)
+                bus_dist.append(dist)
+                bus_stops.append(stops)
+            elif vid.startswith("cross_"):
+                car_cross_dur.append(dur)
+                car_cross_loss.append(loss)
+                car_cross_stops.append(stops)
+            else:
+                car_main_dur.append(dur)
+                car_main_loss.append(loss)
+                car_main_stops.append(stops)
+        elif elem.tag == "personinfo":
+            # Sum waitingTime across walking stages
+            w = 0.0
+            d = 0.0
+            for st in elem:
+                w += float(st.attrib.get("waitingTime", "0.0"))
+                d += float(st.attrib.get("duration", "0.0"))
+            ped_wait.append(w)
+            ped_dur.append(d)
+
+    # Parse exact SUMO teleports & safety counts from statistic-output XML
+    teleports = 0
+    collisions = 0
+    st_root = ET.parse(stats_path).getroot()
+    tp = st_root.find("teleports")
+    if tp is not None:
+        teleports = int(tp.attrib.get("total", "0"))
+    sf = st_root.find("safety")
+    if sf is not None:
+        collisions = int(sf.attrib.get("collisions", "0"))
+
+    all_car_loss = car_main_loss + car_cross_loss
+    total_bus_time_h = sum(bus_dur) / 3600.0 if bus_dur else 1e-9
+    total_bus_dist_km = sum(bus_dist) / 1000.0
+    bus_speed_kmh = total_bus_dist_km / total_bus_time_h if bus_dur else 0.0
+
+    # Person-hours lost across the whole grid (main cars + cross-street cars + buses + pedestrians)
+    person_hours_lost = (
+        sum(all_car_loss) * CAR_OCCUPANCY
+        + sum(bus_loss) * BUS_OCCUPANCY
+        + sum(ped_wait) * PED_OCCUPANCY
+    ) / 3600.0
+
+    return {
+        "completed_main_cars": len(car_main_dur),
+        "completed_cross_cars": len(car_cross_dur),
+        "completed_buses": len(bus_dur),
+        "completed_peds": len(ped_wait),
+        "car_main_mean_time_s": round(statistics.mean(car_main_dur), 2) if car_main_dur else 0.0,
+        "car_main_p95_time_s": round(percentile(car_main_dur, 95), 2),
+        "car_main_mean_delay_s": round(statistics.mean(car_main_loss), 2) if car_main_loss else 0.0,
+        "car_stops_per_trip": round(statistics.mean(car_main_stops), 3) if car_main_stops else 0.0,
+        "cross_mean_delay_s": round(statistics.mean(car_cross_loss), 2) if car_cross_loss else 0.0,
+        "cross_p95_delay_s": round(percentile(car_cross_loss, 95), 2),
+        "bus_mean_time_s": round(statistics.mean(bus_dur), 2) if bus_dur else 0.0,
+        "bus_p95_time_s": round(percentile(bus_dur, 95), 2),
+        "bus_mean_delay_s": round(statistics.mean(bus_loss), 2) if bus_loss else 0.0,
+        "bus_speed_kmh": round(bus_speed_kmh, 2),
+        "ped_mean_wait_s": round(statistics.mean(ped_wait), 2) if ped_wait else 0.0,
+        "ped_p95_wait_s": round(percentile(ped_wait, 95), 2),
+        "person_hours_lost": round(person_hours_lost, 2),
+        "teleports": teleports,
+        "collisions": collisions,
+    }
+
+
+def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict) -> dict:
+    run_dir = RAW_RUNS_DIR / f"{spec.exp_id}_seed{seed}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    rou_path = run_dir / "demand.rou.xml"
+    tls_path = run_dir / "tls.add.xml"
+    tripinfo_path = run_dir / "tripinfo.xml"
+    stats_path = run_dir / "stats.xml"
+
+    demand_meta = generate_routes_file(
+        topo=topo,
+        gtfs=gtfs,
+        out_rou=rou_path,
+        seed=seed,
+        demand_scale=spec.demand_scale,
+        stagger_fraction=spec.stagger_fraction,
+    )
+    tls_meta = build_tls_additional_file(
+        topo=topo,
+        out_path=tls_path,
+        program_id=spec.exp_id.lower().replace("-", "_"),
+        main_delta_s=spec.main_delta_s,
+        green_wave_speed_kmh=spec.green_wave_speed_kmh,
+        wave_direction=spec.wave_direction,
+    )
+
+    sumo_cmd = [
+        "sumo",
+        "--net-file", str(NET_FILE),
+        "--route-files", str(rou_path),
+        "--additional-files", str(tls_path),
+        "--begin", "0",
+        "--end", str(SIM_END_S),
+        "--seed", str(seed),
+        "--time-to-teleport", "300",
+        "--no-step-log", "true",
+        "--no-warnings", "true",
+        "--tripinfo-output", str(tripinfo_path),
+        "--tripinfo-output.write-unfinished", "true",
+        "--statistic-output", str(stats_path),
+    ]
+
+    cross_edges = [e["id"] for e in topo["cross_approach_edges"]]
+    cross_queue_samples: list[int] = []
+    per_tls_cross_max: dict[str, int] = {t["tls_id"]: 0 for t in topo["corridor_tls"]}
+    cross_edge_to_tls = {e["id"]: e["tls_id"] for e in topo["cross_approach_edges"]}
+
+    # TSP runtime trackers (cycle-preserving debt keeps Green Wave offsets locked!)
+    tsp_granted = 0
+    tsp_denied_occ = 0
+    tsp_last_action: dict[str, float] = {}
+    phase_enter_t: dict[str, tuple[int, float]] = {}
+    cycle_debt_s: dict[str, float] = {}  # +d => shorten next cross green by d; -d => extend next main green by d
+
+    traci.start(sumo_cmd)
+    try:
+        # Build lane length map once for fast bus distance-to-stopline detection
+        lane_lengths: dict[str, float] = {}
+        if spec.tsp_enabled:
+            for meta in tls_meta.values():
+                for lid in meta["main_incoming_lanes"]:
+                    lane_lengths[lid] = traci.lane.getLength(lid)
+
+        step = 0
+        while step < SIM_END_S and traci.simulation.getMinExpectedNumber() > 0:
+            traci.simulationStep()
+            step += 1
+
+            # Poll cross-street queues every QUEUE_POLL_INTERVAL_S during the 1-hour rush window
+            if step <= 3600 and step % QUEUE_POLL_INTERVAL_S == 0:
+                total_halting = 0
+                tls_halting: dict[str, int] = {}
+                for eid in cross_edges:
+                    h = traci.edge.getLastStepHaltingNumber(eid)
+                    total_halting += h
+                    tid = cross_edge_to_tls[eid]
+                    tls_halting[tid] = tls_halting.get(tid, 0) + h
+                cross_queue_samples.append(total_halting)
+                for tid, h in tls_halting.items():
+                    if h > per_tls_cross_max[tid]:
+                        per_tls_cross_max[tid] = h
+
+            # Cycle-Preserving, Queue-Guarded Bus Signal Priority (EXP-03, EXP-04, EXP-05)
+            if spec.tsp_enabled and step <= 3900:
+                for tid, meta in tls_meta.items():
+                    if not meta["main_phase_indices"] or not meta["cross_phase_indices"]:
+                        continue
+                    cur_ph = traci.trafficlight.getPhase(tid)
+                    prev_ph, entered_t = phase_enter_t.get(tid, (-1, 0.0))
+                    phase_just_changed = cur_ph != prev_ph
+                    if phase_just_changed:
+                        phase_enter_t[tid] = (cur_ph, float(step))
+                        entered_t = float(step)
+
+                        # Pay back cycle-length debt immediately when the compensating phase begins
+                        debt = cycle_debt_s.get(tid, 0.0)
+                        if abs(debt) >= 0.5:
+                            rem_now = traci.trafficlight.getNextSwitch(tid) - step
+                            if debt > 0 and cur_ph in meta["cross_phase_indices"]:
+                                # Shorten cross green to restore exact 90s Green Wave sync (respecting safe min)
+                                max_trim = max(0.0, rem_now - TSP_MIN_CROSS_GREEN_S)
+                                trim = min(debt, max_trim)
+                                if trim >= 0.5:
+                                    traci.trafficlight.setPhaseDuration(tid, rem_now - trim)
+                                    cycle_debt_s[tid] = round(debt - trim, 2)
+                            elif debt < 0 and cur_ph in meta["main_phase_indices"]:
+                                # Lengthen main green to restore exact 90s Green Wave sync after early green
+                                add_s = abs(debt)
+                                traci.trafficlight.setPhaseDuration(tid, rem_now + add_s)
+                                cycle_debt_s[tid] = 0.0
+
+                    if step - tsp_last_action.get(tid, -999.0) < TSP_COOLDOWN_S:
+                        continue
+                    if abs(cycle_debt_s.get(tid, 0.0)) >= 0.5:
+                        continue
+
+                    # Detect approaching bus within TSP_DETECT_DIST_M on main incoming lanes
+                    bus_near = False
+                    for lid in meta["main_incoming_lanes"]:
+                        vids = traci.lane.getLastStepVehicleIDs(lid)
+                        if not vids:
+                            continue
+                        llen = lane_lengths[lid]
+                        for vid in vids:
+                            if vid.startswith("bus_"):
+                                dist_to_stop = llen - traci.vehicle.getLanePosition(vid)
+                                if 0.0 <= dist_to_stop <= TSP_DETECT_DIST_M:
+                                    bus_near = True
+                                    break
+                        if bus_near:
+                            break
+                    if not bus_near:
+                        continue
+
+                    # Queue-overriding spillover guard: check downstream occupancy < 0.85
+                    max_occ = 0.0
+                    for olid in meta["main_outgoing_lanes"]:
+                        occ = traci.lane.getLastStepOccupancy(olid)
+                        if occ > max_occ:
+                            max_occ = occ
+                    if max_occ >= TSP_DOWNSTREAM_OCC_LIMIT:
+                        tsp_denied_occ += 1
+                        tsp_last_action[tid] = float(step)
+                        continue
+
+                    # Grant cycle-preserving priority safely:
+                    rem_s = traci.trafficlight.getNextSwitch(tid) - step
+                    # (a) Green extension if in main green near end — only if next cross phase has room to repay
+                    cross_room = sum(
+                        max(0.0, meta["phases"][ci]["duration"] - TSP_MIN_CROSS_GREEN_S)
+                        for ci in meta["cross_phase_indices"]
+                    )
+                    if cur_ph in meta["main_phase_indices"] and 0 < rem_s <= 8.0 and cross_room >= 4.0:
+                        ext = min(TSP_MAX_EXTEND_S, cross_room)
+                        traci.trafficlight.setPhaseDuration(tid, rem_s + ext)
+                        cycle_debt_s[tid] = ext
+                        tsp_granted += 1
+                        tsp_last_action[tid] = float(step)
+                    # (b) Early green (truncate cross green after safe minimum, add time to next main green)
+                    elif (
+                        cur_ph in meta["cross_phase_indices"]
+                        and (step - entered_t) >= TSP_MIN_CROSS_GREEN_S
+                        and rem_s >= 5.0
+                    ):
+                        cut = min(TSP_MAX_EXTEND_S, rem_s - 2.0)
+                        traci.trafficlight.setPhaseDuration(tid, rem_s - cut)
+                        cycle_debt_s[tid] = -cut
+                        tsp_granted += 1
+                        tsp_last_action[tid] = float(step)
+    finally:
+        traci.close()
+
+    metrics = parse_tripinfo_and_stats(tripinfo_path, stats_path)
+    metrics.update(
+        {
+            "exp_id": spec.exp_id,
+            "exp_name": spec.name,
+            "role": spec.role,
+            "seed": seed,
+            "total_trips": demand_meta["total_trips"],
+            "car_total_trips": demand_meta["car_total_trips"],
+            "bus_trips": demand_meta["bus_trips"],
+            "ped_trips": demand_meta["ped_trips"],
+            "cross_mean_queue_veh": round(statistics.mean(cross_queue_samples), 2) if cross_queue_samples else 0.0,
+            "cross_max_queue_veh": max(cross_queue_samples) if cross_queue_samples else 0,
+            "tsp_granted": tsp_granted,
+            "tsp_denied_occ_guard": tsp_denied_occ,
+        }
+    )
+    return metrics
+
+
+def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
+    by_exp: dict[str, list[dict]] = {}
+    for r in all_runs:
+        by_exp.setdefault(r["exp_id"], []).append(r)
+
+    numeric_fields = [
+        "person_hours_lost",
+        "car_main_mean_time_s",
+        "car_main_p95_time_s",
+        "car_main_mean_delay_s",
+        "car_stops_per_trip",
+        "cross_mean_delay_s",
+        "cross_mean_queue_veh",
+        "cross_max_queue_veh",
+        "bus_mean_time_s",
+        "bus_mean_delay_s",
+        "bus_speed_kmh",
+        "ped_mean_wait_s",
+        "teleports",
+        "tsp_granted",
+        "tsp_denied_occ_guard",
+    ]
+
+    summary_rows = []
+    for spec in EXPERIMENTS:
+        runs = by_exp.get(spec.exp_id, [])
+        if not runs:
+            continue
+        row = {
+            "exp_id": spec.exp_id,
+            "name": spec.name,
+            "short_label": spec.short_label,
+            "role": spec.role,
+            "epistemic_label": "Demonstrated (Simulated)",
+            "seeds": [r["seed"] for r in runs],
+            "total_trips": runs[0]["total_trips"],
+            "car_total_trips": runs[0]["car_total_trips"],
+            "bus_trips": runs[0]["bus_trips"],
+            "ped_trips": runs[0]["ped_trips"],
+        }
+        for f in numeric_fields:
+            vals = [float(r[f]) for r in runs]
+            row[f"{f}_mean"] = round(statistics.mean(vals), 2)
+            row[f"{f}_std"] = round(statistics.stdev(vals), 2) if len(vals) > 1 else 0.0
+        summary_rows.append(row)
+
+    # Add percentage deltas relative to EXP-00 baseline
+    base = next((r for r in summary_rows if r["exp_id"] == "EXP-00"), None)
+    if base:
+        for r in summary_rows:
+            for k in ("person_hours_lost_mean", "bus_mean_delay_s_mean", "car_main_mean_delay_s_mean", "cross_max_queue_veh_mean", "cross_mean_queue_veh_mean", "ped_mean_wait_s_mean"):
+                bval = base[k]
+                r[f"delta_pct_{k.removesuffix('_mean')}"] = (
+                    round((r[k] - bval) / bval * 100.0, 1) if bval > 0 else 0.0
+                )
+
+    return {
+        "corridor": "Av. Pereira Barreto (Rua Caminho do Pilar to Av. Lauro Gomes), Santo André, SP",
+        "epistemic_notes": {
+            "road_network": "Observed (OpenStreetMap Overpass -> SUMO netconvert)",
+            "bus_schedules": "Observed (ARTESP GTFS weekday 07:00-08:00, updated 2026-12-03)",
+            "car_and_ped_volumes": "ASSUMPTION (Pending DET e-SIC counts from Santo André 51 PlanMob stations)",
+            "planmob_reference_speeds_kmh": {
+                "municipal_bus": 14.76,
+                "intermunicipal_bus": 13.13,
+                "corredor_abd": 18.30,
+                "peak_auto_citywide": 33.84,
+            },
+        },
+        "network_stats": {
+            "total_edges": topo["total_net_edges"],
+            "corridor_signals": topo["corridor_tls_count"],
+            "sb_spine_length_m": topo["sb_spine_length_m"],
+            "nb_spine_length_m": topo["nb_spine_length_m"],
+            "cross_approaches": topo["cross_approach_edge_count"],
+            "artesp_routes_count": gtfs["corridor_route_count"],
+            "artesp_07_08_bus_trips": sum(
+                1 for b in gtfs["weekday_peak_departures"] if 0 <= b["dep_offset_sec_from_0700"] < 3600
+            ),
+        },
+        "occupancy_weights": {
+            "car": CAR_OCCUPANCY,
+            "bus": BUS_OCCUPANCY,
+            "pedestrian": PED_OCCUPANCY,
+        },
+        "intersections": [
+            {
+                "index": i + 1,
+                "tls_id": t["tls_id"],
+                "label": t["label"],
+                "cum_dist_m": t["cum_dist_m"],
+                "lat": t["lat"],
+                "lon": t["lon"],
+                "raw_cycle_s": t["raw_cycle_s"],
+            }
+            for i, t in enumerate(topo["corridor_tls"])
+        ],
+        "experiments": summary_rows,
+    }
+
+
+def main() -> int:
+    topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
+    gtfs = json.loads(GTFS_FILE.read_text(encoding="utf-8"))
+
+    # Optional CLI filter: --only EXP-00 --seeds 42
+    only_ids = None
+    seeds = list(DEFAULT_SEEDS)
+    args = sys.argv[1:]
+    if "--only" in args:
+        idx = args.index("--only")
+        only_ids = set(args[idx + 1].split(","))
+    if "--seeds" in args:
+        idx = args.index("--seeds")
+        seeds = [int(s) for s in args[idx + 1].split(",")]
+
+    selected = [e for e in EXPERIMENTS if only_ids is None or e.exp_id in only_ids]
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    jobs = [(spec, seed) for spec in selected for seed in seeds]
+    workers = min(len(jobs), max(1, (os.cpu_count() or 4) - 1), 6)
+    print(f"Running {len(jobs)} SUMO simulations across {workers} parallel workers...", flush=True)
+
+    all_runs: list[dict] = []
+    if workers <= 1:
+        for spec, seed in jobs:
+            res = run_single(spec, seed, topo, gtfs)
+            all_runs.append(res)
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            fut_map = {pool.submit(run_single, spec, seed, topo, gtfs): (spec, seed) for spec, seed in jobs}
+            for fut in as_completed(fut_map):
+                spec, seed = fut_map[fut]
+                res = fut.result()
+                all_runs.append(res)
+
+    # Sort deterministically by experiment order then seed
+    exp_order = {e.exp_id: i for i, e in enumerate(EXPERIMENTS)}
+    all_runs.sort(key=lambda r: (exp_order.get(r["exp_id"], 99), r["seed"]))
+    for res in all_runs:
+        print(
+            f"{res['exp_id']} seed={res['seed']} | pax_h={res['person_hours_lost']:6.2f} "
+            f"| car_t={res['car_main_mean_time_s']:5.1f}s | stops={res['car_stops_per_trip']:4.2f} "
+            f"| bus_v={res['bus_speed_kmh']:4.1f}km/h | cross_q_max={res['cross_max_queue_veh']:3d} "
+            f"| cross_d={res['cross_mean_delay_s']:5.1f}s | ped_w={res['ped_mean_wait_s']:4.1f}s "
+            f"| tele={res['teleports']} coll={res['collisions']} | tsp={res['tsp_granted']}/{res['tsp_denied_occ_guard']}",
+            flush=True,
+        )
+
+    # Save per-run CSV ledger
+    csv_path = RESULTS_DIR / "runs.csv"
+    fieldnames = list(all_runs[0].keys())
+    with csv_path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        w.writerows(all_runs)
+
+    summary = aggregate_summary(all_runs, topo, gtfs)
+    summary_path = RESULTS_DIR / "summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"\nSaved {csv_path} ({len(all_runs)} runs) and {summary_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

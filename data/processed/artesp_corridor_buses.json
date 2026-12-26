@@ -1,0 +1,2375 @@
+{
+  "epistemic_label": "Observed",
+  "source_url": "https://dadosabertos.artesp.sp.gov.br/dataset/92e8bb31-df66-4700-ad9a-42a48f04fb7f/resource/061f18c6-e294-42ca-92ce-52d3030ee12d/download/artesp_gtfs.zip",
+  "bbox_used": {
+    "south": -23.686,
+    "west": -46.5485,
+    "north": -23.6675,
+    "east": -46.5315
+  },
+  "corridor_stop_count": 47,
+  "corridor_route_count": 9,
+  "primary_weekday_service_id": "WD",
+  "weekday_0700_0900_trips": 192,
+  "weekday_0700_0900_nb_trips": 96,
+  "weekday_0700_0900_sb_trips": 96,
+  "routes": [
+    {
+      "route_id": "287",
+      "route_short_name": "287",
+      "route_long_name": "SANTO ANDRE (TERMINAL METROPOLITANO SANTO ANDRE OESTE) - DIADEMA (TERMINAL METROPOLITANO DIADEMA)",
+      "total_corridor_trips_in_feed": 689,
+      "morning_peak_trips_07_09": 94,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "Parada Metropolitana Santa Tereza",
+        "Parada Metropolitana Paraíso",
+        "Parada Metropolitana Gilda",
+        "Parada Metropolitana Estela"
+      ]
+    },
+    {
+      "route_id": "285",
+      "route_short_name": "285",
+      "route_long_name": "SAO PAULO (TERMINAL METROPOLITANO SAO MATEUS) - SAO BERNARDO DO CAMPO  (TERMINAL METROPOLITANO FERRAZOPOLIS)",
+      "total_corridor_trips_in_feed": 701,
+      "morning_peak_trips_07_09": 90,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "Parada Metropolitana Santa Tereza",
+        "Parada Metropolitana Paraíso",
+        "Parada Metropolitana Gilda",
+        "Parada Metropolitana Estela"
+      ]
+    },
+    {
+      "route_id": "286",
+      "route_short_name": "286",
+      "route_long_name": "SANTO ANDRE (TERMINAL METROPOLITANO SANTO ANDRE OESTE) - SAO BERNARDO DO CAMPO (TERMINAL METROPOLITANO FERRAZOPOLIS)",
+      "total_corridor_trips_in_feed": 338,
+      "morning_peak_trips_07_09": 47,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "Parada Metropolitana Santa Tereza",
+        "Parada Metropolitana Paraíso",
+        "Parada Metropolitana Gilda",
+        "Parada Metropolitana Estela"
+      ]
+    },
+    {
+      "route_id": "366",
+      "route_short_name": "366",
+      "route_long_name": "SAO BERNARDO DO CAMPO (PARQUE SELECTA) - SANTO ANDRE (JARDIM CRISTIANE)",
+      "total_corridor_trips_in_feed": 218,
+      "morning_peak_trips_07_09": 32,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "Estr. João Ducin, 340 - Jardim Jamaica, Santo André - SP, 09185-000, Brasil",
+        "Estr. João Ducin, 492 - Jardim Jamaica, Santo André - SP, 09185-000, Brasil",
+        "R. Oswaldo Cruz, 465 - Jardim Stella, Santo André - SP, 09185-440, Brasil",
+        "Rua Oswaldo Cruz, 74"
+      ]
+    },
+    {
+      "route_id": "196",
+      "route_short_name": "196",
+      "route_long_name": "SAO BERNARDO DO CAMPO (PARQUE SELECTA) - SANTO ANDRE (TERMINAL METROPOLITANO SANTO ANDRE-OESTE)",
+      "total_corridor_trips_in_feed": 260,
+      "morning_peak_trips_07_09": 29,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "R. Bom Jesus de Piraporã, op/20 - Baeta Neves, São Bernardo do Campo - SP, 09751-550, Brasil",
+        "R. dos Americanos, 47 - Baeta Neves, São Bernardo do Campo - SP, 09751-520, Brasil",
+        "Avenida Pereira Barreto, op/2036 - Jardim Paraiso, Santo André - SP, 09751-000, Brasil",
+        "Av. Pereira Barreto, 1705 - Jardim Stella, Santo André - SP, 09185-690, Brasil"
+      ]
+    },
+    {
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "route_long_name": "SANTO ANDRE (TERMINAL METROPOLITANO SANTO ANDRE OESTE) - DIADEMA (TERMINAL METROPOLITANO PIRAPORINHA)",
+      "total_corridor_trips_in_feed": 94,
+      "morning_peak_trips_07_09": 23,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "Parada Metropolitana Santa Tereza",
+        "Parada Metropolitana Paraíso",
+        "Parada Metropolitana Gilda",
+        "Parada Metropolitana Estela"
+      ]
+    },
+    {
+      "route_id": "151",
+      "route_short_name": "151",
+      "route_long_name": "SANTO ANDRE (JARDIM CAMBUI) - SAO PAULO (FABRICA TROL)",
+      "total_corridor_trips_in_feed": 124,
+      "morning_peak_trips_07_09": 14,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "R. Caiubi, 547 - Jardim Pilar, Santo André - SP, 09185-610, Brasil",
+        "R. Evaristo de Morais, 491 - Jardim Stella, Santo André - SP, 09185-420, Brasil",
+        "Rua Evaristo de Morais, 69 - Jardim Jamaica, Santo André - SP, 09185-420, Brasil",
+        "R. Osvaldo Cruz, 1-81 - Jardim Jamaica, Santo André - SP, 09185-440, Brasil"
+      ]
+    },
+    {
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "route_long_name": "SANTO ANDRE (TERMINAL METROPOLITANO SANTO ANDRE LESTE) - DIADEMA (PARADA CASTELO BRANCO)",
+      "total_corridor_trips_in_feed": 61,
+      "morning_peak_trips_07_09": 10,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "Parada Metropolitana Santa Tereza",
+        "Parada Metropolitana Paraíso",
+        "Parada Metropolitana Gilda",
+        "Parada Metropolitana Estela"
+      ]
+    },
+    {
+      "route_id": "027EX1",
+      "route_short_name": "027EX1",
+      "route_long_name": "SANTO ANDRE (HOSPITAL MARIO COVAS) - SAO PAULO (JARDIM TIETE)",
+      "total_corridor_trips_in_feed": 4,
+      "morning_peak_trips_07_09": 2,
+      "directions": [
+        "NB",
+        "SB"
+      ],
+      "sample_stops": [
+        "Rua Macaúba - Paraíso, Santo André - SP, 09190-560, Brasil",
+        "Rua Doutor Henrique Calderazzo, 321 - Hospital Mário Covas - Paraíso, Santo André - SP, 09190-615, Brasil"
+      ]
+    }
+  ],
+  "stops": [
+    {
+      "stop_id": "2",
+      "stop_name": "Rua Oswaldo Cruz, 74",
+      "lat": -23.680857,
+      "lon": -46.533777
+    },
+    {
+      "stop_id": "136",
+      "stop_name": "Parada Metropolitana Pilar",
+      "lat": -23.683057,
+      "lon": -46.545242
+    },
+    {
+      "stop_id": "137",
+      "stop_name": "Parada Metropolitana Estela",
+      "lat": -23.680991,
+      "lon": -46.541187
+    },
+    {
+      "stop_id": "138",
+      "stop_name": "Parada Metropolitana Gilda",
+      "lat": -23.67645,
+      "lon": -46.536669
+    },
+    {
+      "stop_id": "139",
+      "stop_name": "Parada Metropolitana Paraíso",
+      "lat": -23.670801,
+      "lon": -46.535497
+    },
+    {
+      "stop_id": "140",
+      "stop_name": "Parada Metropolitana Santa Tereza",
+      "lat": -23.667505,
+      "lon": -46.532316
+    },
+    {
+      "stop_id": "336",
+      "stop_name": "Parada Metropolitana Paraíso",
+      "lat": -23.670381,
+      "lon": -46.535271
+    },
+    {
+      "stop_id": "337",
+      "stop_name": "Parada Metropolitana Gilda",
+      "lat": -23.676083,
+      "lon": -46.536589
+    },
+    {
+      "stop_id": "338",
+      "stop_name": "Parada Metropolitana Estela",
+      "lat": -23.680702,
+      "lon": -46.540741
+    },
+    {
+      "stop_id": "339",
+      "stop_name": "Parada Metropolitana Pilar",
+      "lat": -23.682757,
+      "lon": -46.544399
+    },
+    {
+      "stop_id": "6148",
+      "stop_name": "Rua Macaúba - Paraíso, Santo André - SP, 09190-560, Brasil",
+      "lat": -23.674003,
+      "lon": -46.534288
+    },
+    {
+      "stop_id": "6150",
+      "stop_name": "Rua Doutor Henrique Calderazzo, 321 - Hospital Mário Covas - Paraíso, Santo André - SP, 09190-615, Brasil",
+      "lat": -23.671473,
+      "lon": -46.534215
+    },
+    {
+      "stop_id": "9308",
+      "stop_name": "Rua Dr. Henrique Calderazzo, 320 - Hospital Mário Covas - Paraíso, Santo André - SP, 09190-615, Brasil",
+      "lat": -23.670891,
+      "lon": -46.534206
+    },
+    {
+      "stop_id": "64295",
+      "stop_name": "R. Caiubi, 547 - Jardim Pilar, Santo André - SP, 09185-610, Brasil",
+      "lat": -23.685273,
+      "lon": -46.538772
+    },
+    {
+      "stop_id": "64298",
+      "stop_name": "Rua Evaristo de Morais, 69 - Jardim Jamaica, Santo André - SP, 09185-420, Brasil",
+      "lat": -23.68132,
+      "lon": -46.534336
+    },
+    {
+      "stop_id": "64299",
+      "stop_name": "R. Osvaldo Cruz, 1-81 - Jardim Jamaica, Santo André - SP, 09185-440, Brasil",
+      "lat": -23.679318,
+      "lon": -46.534039
+    },
+    {
+      "stop_id": "64300",
+      "stop_name": "R. Juquiá, 2 - Jardim Jamaica, Santo André - SP, 09185-410, Brasil",
+      "lat": -23.678864,
+      "lon": -46.533382
+    },
+    {
+      "stop_id": "64301",
+      "stop_name": "Rua Juquiá, 278 - Jardim Jamaica, Santo André - SP, 09185-460, Brasil",
+      "lat": -23.680319,
+      "lon": -46.532161
+    },
+    {
+      "stop_id": "64350",
+      "stop_name": "Av. Atlântica, 601 - Vila Valparaiso, Santo André - SP, 09060-000, Brasil",
+      "lat": -23.66765,
+      "lon": -46.547965
+    },
+    {
+      "stop_id": "64376",
+      "stop_name": "Rua Evaristo de Morais, 122 - Jardim Stella, Santo André - SP, 09185-420, Brasil",
+      "lat": -23.681401,
+      "lon": -46.534565
+    },
+    {
+      "stop_id": "64377",
+      "stop_name": "Rua Evaristo de Morais, 456 - Jardim Stella, Santo André - SP, 09185-420, Brasil",
+      "lat": -23.683189,
+      "lon": -46.536743
+    },
+    {
+      "stop_id": "64378",
+      "stop_name": "R. Caiubi, 456 - Jardim Cambui, Santo André - SP, 09185-610, Brasil",
+      "lat": -23.684863,
+      "lon": -46.539222
+    },
+    {
+      "stop_id": "64927",
+      "stop_name": "Avenida Pereira Barreto, 42 - Vila Boa Vista, Santo André - SP, 09040, Brasil",
+      "lat": -23.668639,
+      "lon": -46.533562
+    },
+    {
+      "stop_id": "64928",
+      "stop_name": "Av. Pereira Barreto, 444 - Vila Boa Vista, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.671267,
+      "lon": -46.535964
+    },
+    {
+      "stop_id": "64929",
+      "stop_name": "Av. Pereira Barreto, 1006 - Vila Gilda, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.675952,
+      "lon": -46.536739
+    },
+    {
+      "stop_id": "64930",
+      "stop_name": "Av. Pereira Barreto, 1286 - Vila Gilda, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.678103,
+      "lon": -46.537874
+    },
+    {
+      "stop_id": "64931",
+      "stop_name": "Av. Pereira Barreto, 1606 - Jardim Paraiso, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.679945,
+      "lon": -46.539767
+    },
+    {
+      "stop_id": "64932",
+      "stop_name": "Av. Pereira Barreto, 1890 - Paraíso, Santo André - SP, 09190-210, Brasil",
+      "lat": -23.681435,
+      "lon": -46.542126
+    },
+    {
+      "stop_id": "64935",
+      "stop_name": "Rua Thales dos Santos Freire, 904a",
+      "lat": -23.68415,
+      "lon": -46.545129
+    },
+    {
+      "stop_id": "64961",
+      "stop_name": "Av. Pereira Barreto, 1705 - Jardim Stella, Santo André - SP, 09185-690, Brasil",
+      "lat": -23.680712,
+      "lon": -46.540461
+    },
+    {
+      "stop_id": "64962",
+      "stop_name": "Av. Pereira Barreto, 1379 - Jardim Stella, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.678401,
+      "lon": -46.537803
+    },
+    {
+      "stop_id": "64963",
+      "stop_name": "Av. Pereira Barreto, 901 - Paraíso, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.675184,
+      "lon": -46.536157
+    },
+    {
+      "stop_id": "64964",
+      "stop_name": "Av. Pereira Barreto, 401 - Paraíso, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.670826,
+      "lon": -46.535338
+    },
+    {
+      "stop_id": "66586",
+      "stop_name": "Estr. João Ducin, 340 - Jardim Jamaica, Santo André - SP, 09185-000, Brasil",
+      "lat": -23.684424,
+      "lon": -46.531501
+    },
+    {
+      "stop_id": "66731",
+      "stop_name": "R. Bom Jesus de Piraporã, op/20 - Baeta Neves, São Bernardo do Campo - SP, 09751-550, Brasil",
+      "lat": -23.684905,
+      "lon": -46.544469
+    },
+    {
+      "stop_id": "88892",
+      "stop_name": "Rua Juquiá, 351 - Paraíso, Santo André - SP, 09185-235, Brasil",
+      "lat": -23.680804,
+      "lon": -46.531573
+    },
+    {
+      "stop_id": "88893",
+      "stop_name": "R. Juquiá, 163 - Jardim Cristiane, Santo André - SP, 09190-675, Brasil",
+      "lat": -23.679372,
+      "lon": -46.532786
+    },
+    {
+      "stop_id": "88894",
+      "stop_name": "Rua Oswaldo Cruz, 74-172 - Jardim Stella, Santo André - SP, 09185-440, Brasil",
+      "lat": -23.680177,
+      "lon": -46.533846
+    },
+    {
+      "stop_id": "91211",
+      "stop_name": "Avenida Pereira Barreto, op/2036 - Jardim Paraiso, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.682459,
+      "lon": -46.543286
+    },
+    {
+      "stop_id": "91236",
+      "stop_name": "Av. Pereira Barreto, 2210 - Jardim Paraiso, Santo André - SP, 09751-000, Brasil",
+      "lat": -23.682666,
+      "lon": -46.5445
+    },
+    {
+      "stop_id": "91237",
+      "stop_name": "Rua Claúdia 26 - Vila Scarpelli, Santo André - SP, 09190-090, Brasil",
+      "lat": -23.681186,
+      "lon": -46.544992
+    },
+    {
+      "stop_id": "91238",
+      "stop_name": "Av Getúlio Vargas 1959 - Baeta Neves, São Bernardo do Campo - SP, 09751-120, Brasil",
+      "lat": -23.685773,
+      "lon": -46.544907
+    },
+    {
+      "stop_id": "91296",
+      "stop_name": "Estr. João Ducin, 492 - Jardim Jamaica, Santo André - SP, 09185-000, Brasil",
+      "lat": -23.685635,
+      "lon": -46.533115
+    },
+    {
+      "stop_id": "91297",
+      "stop_name": "R. Oswaldo Cruz, 465 - Jardim Stella, Santo André - SP, 09185-440, Brasil",
+      "lat": -23.682466,
+      "lon": -46.5342
+    },
+    {
+      "stop_id": "91299",
+      "stop_name": "Rua Valter Garcia, 340 - Jardim Jamaica, Santo André - SP, 09185-240, Brasil",
+      "lat": -23.681233,
+      "lon": -46.532476
+    },
+    {
+      "stop_id": "91306",
+      "stop_name": "R. dos Americanos, 47 - Baeta Neves, São Bernardo do Campo - SP, 09751-520, Brasil",
+      "lat": -23.684417,
+      "lon": -46.544924
+    },
+    {
+      "stop_id": "94928",
+      "stop_name": "R. Evaristo de Morais, 491 - Jardim Stella, Santo André - SP, 09185-420, Brasil",
+      "lat": -23.683578,
+      "lon": -46.537264
+    }
+  ],
+  "weekday_peak_departures": [
+    {
+      "trip_id": "6865_WD_27_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:01:07",
+      "dep_offset_sec_from_0700": 67,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_17_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:01:43",
+      "dep_offset_sec_from_0700": 103,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "4_WD_19_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:02:45",
+      "dep_offset_sec_from_0700": 165,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "21_WD_15_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:03:18",
+      "dep_offset_sec_from_0700": 198,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_25_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:03:34",
+      "dep_offset_sec_from_0700": 214,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "24_WD_8_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:04:06",
+      "dep_offset_sec_from_0700": 246,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7757_WD_7_668236",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:05:00",
+      "dep_offset_sec_from_0700": 300,
+      "corridor_stops_visited": 2
+    },
+    {
+      "trip_id": "22_WD_12_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:05:53",
+      "dep_offset_sec_from_0700": 353,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_28_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:06:07",
+      "dep_offset_sec_from_0700": 367,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7762_WD_6_651563",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:06:21",
+      "dep_offset_sec_from_0700": 381,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_18_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:06:43",
+      "dep_offset_sec_from_0700": 403,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "4_WD_20_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:06:45",
+      "dep_offset_sec_from_0700": 405,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7756_WD_4_668235",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:07:18",
+      "dep_offset_sec_from_0700": 438,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "8_WD_11_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:07:50",
+      "dep_offset_sec_from_0700": 470,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_26_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:08:34",
+      "dep_offset_sec_from_0700": 514,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "1726_WD_6_668186",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:09:15",
+      "dep_offset_sec_from_0700": 555,
+      "corridor_stops_visited": 10
+    },
+    {
+      "trip_id": "21_WD_16_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:10:18",
+      "dep_offset_sec_from_0700": 618,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "1727_WD_9_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:10:24",
+      "dep_offset_sec_from_0700": 624,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "4_WD_21_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:10:45",
+      "dep_offset_sec_from_0700": 645,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_29_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:11:07",
+      "dep_offset_sec_from_0700": 667,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_19_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:11:43",
+      "dep_offset_sec_from_0700": 703,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_27_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:12:34",
+      "dep_offset_sec_from_0700": 754,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "22_WD_13_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:12:53",
+      "dep_offset_sec_from_0700": 773,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "24_WD_9_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:14:06",
+      "dep_offset_sec_from_0700": 846,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7284_WD_6_632297",
+      "route_id": "151",
+      "route_short_name": "151",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:14:11",
+      "dep_offset_sec_from_0700": 851,
+      "corridor_stops_visited": 6
+    },
+    {
+      "trip_id": "7763_WD_4_651564",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:15:44",
+      "dep_offset_sec_from_0700": 944,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "4_WD_22_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:15:45",
+      "dep_offset_sec_from_0700": 945,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_30_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:16:07",
+      "dep_offset_sec_from_0700": 967,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_28_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:16:34",
+      "dep_offset_sec_from_0700": 994,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_20_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:16:43",
+      "dep_offset_sec_from_0700": 1003,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "21_WD_17_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:17:18",
+      "dep_offset_sec_from_0700": 1038,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "8_WD_12_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:17:50",
+      "dep_offset_sec_from_0700": 1070,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_23_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:19:45",
+      "dep_offset_sec_from_0700": 1185,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "22_WD_14_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:19:53",
+      "dep_offset_sec_from_0700": 1193,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_29_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:20:34",
+      "dep_offset_sec_from_0700": 1234,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6865_WD_31_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:21:07",
+      "dep_offset_sec_from_0700": 1267,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_21_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:21:43",
+      "dep_offset_sec_from_0700": 1303,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7756_WD_5_668235",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:22:18",
+      "dep_offset_sec_from_0700": 1338,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "24_WD_10_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:24:06",
+      "dep_offset_sec_from_0700": 1446,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "21_WD_18_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:24:18",
+      "dep_offset_sec_from_0700": 1458,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_30_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:24:34",
+      "dep_offset_sec_from_0700": 1474,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_24_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:24:45",
+      "dep_offset_sec_from_0700": 1485,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7757_WD_8_668236",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:25:00",
+      "dep_offset_sec_from_0700": 1500,
+      "corridor_stops_visited": 2
+    },
+    {
+      "trip_id": "1727_WD_10_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:25:24",
+      "dep_offset_sec_from_0700": 1524,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "6865_WD_32_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:26:07",
+      "dep_offset_sec_from_0700": 1567,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7762_WD_7_651563",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:26:21",
+      "dep_offset_sec_from_0700": 1581,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_22_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:26:43",
+      "dep_offset_sec_from_0700": 1603,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "22_WD_15_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:26:53",
+      "dep_offset_sec_from_0700": 1613,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7285_WD_5_632298",
+      "route_id": "151",
+      "route_short_name": "151",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:27:30",
+      "dep_offset_sec_from_0700": 1650,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "8_WD_13_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:27:50",
+      "dep_offset_sec_from_0700": 1670,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_31_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:28:34",
+      "dep_offset_sec_from_0700": 1714,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "1726_WD_7_668186",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:29:15",
+      "dep_offset_sec_from_0700": 1755,
+      "corridor_stops_visited": 10
+    },
+    {
+      "trip_id": "4_WD_25_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:29:45",
+      "dep_offset_sec_from_0700": 1785,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "5065_WD_1_667910",
+      "route_id": "027EX1",
+      "route_short_name": "027EX1",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:31:00",
+      "dep_offset_sec_from_0700": 1860,
+      "corridor_stops_visited": 3
+    },
+    {
+      "trip_id": "6865_WD_33_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:31:07",
+      "dep_offset_sec_from_0700": 1867,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "21_WD_19_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:31:18",
+      "dep_offset_sec_from_0700": 1878,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_23_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:31:43",
+      "dep_offset_sec_from_0700": 1903,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_32_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:32:34",
+      "dep_offset_sec_from_0700": 1954,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "22_WD_16_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:33:53",
+      "dep_offset_sec_from_0700": 2033,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "24_WD_11_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:34:06",
+      "dep_offset_sec_from_0700": 2046,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "4_WD_26_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:34:45",
+      "dep_offset_sec_from_0700": 2085,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_33_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:35:34",
+      "dep_offset_sec_from_0700": 2134,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7763_WD_5_651564",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:35:44",
+      "dep_offset_sec_from_0700": 2144,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_34_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:36:07",
+      "dep_offset_sec_from_0700": 2167,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_24_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:36:43",
+      "dep_offset_sec_from_0700": 2203,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7756_WD_6_668235",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:37:18",
+      "dep_offset_sec_from_0700": 2238,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "8_WD_14_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:37:50",
+      "dep_offset_sec_from_0700": 2270,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "21_WD_20_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:38:18",
+      "dep_offset_sec_from_0700": 2298,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_34_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:39:34",
+      "dep_offset_sec_from_0700": 2374,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_27_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:39:45",
+      "dep_offset_sec_from_0700": 2385,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "1727_WD_11_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:40:24",
+      "dep_offset_sec_from_0700": 2424,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "22_WD_17_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:40:53",
+      "dep_offset_sec_from_0700": 2453,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_35_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:41:07",
+      "dep_offset_sec_from_0700": 2467,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_25_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:41:43",
+      "dep_offset_sec_from_0700": 2503,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "24_WD_12_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:44:06",
+      "dep_offset_sec_from_0700": 2646,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_35_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:44:34",
+      "dep_offset_sec_from_0700": 2674,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_28_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:44:45",
+      "dep_offset_sec_from_0700": 2685,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7757_WD_9_668236",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:45:00",
+      "dep_offset_sec_from_0700": 2700,
+      "corridor_stops_visited": 2
+    },
+    {
+      "trip_id": "21_WD_21_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:45:18",
+      "dep_offset_sec_from_0700": 2718,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6865_WD_36_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:46:07",
+      "dep_offset_sec_from_0700": 2767,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7762_WD_8_651563",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:46:21",
+      "dep_offset_sec_from_0700": 2781,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_26_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:46:43",
+      "dep_offset_sec_from_0700": 2803,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "8_WD_15_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:47:50",
+      "dep_offset_sec_from_0700": 2870,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "22_WD_18_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:47:53",
+      "dep_offset_sec_from_0700": 2873,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_36_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:48:34",
+      "dep_offset_sec_from_0700": 2914,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7284_WD_7_632297",
+      "route_id": "151",
+      "route_short_name": "151",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:49:11",
+      "dep_offset_sec_from_0700": 2951,
+      "corridor_stops_visited": 6
+    },
+    {
+      "trip_id": "1726_WD_8_668186",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:49:15",
+      "dep_offset_sec_from_0700": 2955,
+      "corridor_stops_visited": 10
+    },
+    {
+      "trip_id": "4_WD_29_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:49:45",
+      "dep_offset_sec_from_0700": 2985,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_37_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:51:07",
+      "dep_offset_sec_from_0700": 3067,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_27_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:51:43",
+      "dep_offset_sec_from_0700": 3103,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "21_WD_22_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:52:18",
+      "dep_offset_sec_from_0700": 3138,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7756_WD_7_668235",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:52:18",
+      "dep_offset_sec_from_0700": 3138,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_37_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:53:34",
+      "dep_offset_sec_from_0700": 3214,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "24_WD_13_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:54:06",
+      "dep_offset_sec_from_0700": 3246,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "4_WD_30_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:54:45",
+      "dep_offset_sec_from_0700": 3285,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "5064_WD_1_667909",
+      "route_id": "027EX1",
+      "route_short_name": "027EX1",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:55:00",
+      "dep_offset_sec_from_0700": 3300,
+      "corridor_stops_visited": 2
+    },
+    {
+      "trip_id": "1727_WD_12_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:55:24",
+      "dep_offset_sec_from_0700": 3324,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "7763_WD_6_651564",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:55:44",
+      "dep_offset_sec_from_0700": 3344,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "22_WD_19_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:55:53",
+      "dep_offset_sec_from_0700": 3353,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_38_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:56:07",
+      "dep_offset_sec_from_0700": 3367,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_28_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:56:43",
+      "dep_offset_sec_from_0700": 3403,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_38_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:57:34",
+      "dep_offset_sec_from_0700": 3454,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "8_WD_16_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:57:50",
+      "dep_offset_sec_from_0700": 3470,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_31_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "07:58:45",
+      "dep_offset_sec_from_0700": 3525,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "21_WD_23_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "07:59:18",
+      "dep_offset_sec_from_0700": 3558,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6865_WD_39_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:01:07",
+      "dep_offset_sec_from_0700": 3667,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_29_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:01:43",
+      "dep_offset_sec_from_0700": 3703,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_39_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:02:34",
+      "dep_offset_sec_from_0700": 3754,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_32_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:03:45",
+      "dep_offset_sec_from_0700": 3825,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "22_WD_20_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:03:53",
+      "dep_offset_sec_from_0700": 3833,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "24_WD_14_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:04:06",
+      "dep_offset_sec_from_0700": 3846,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7757_WD_10_668236",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:05:00",
+      "dep_offset_sec_from_0700": 3900,
+      "corridor_stops_visited": 2
+    },
+    {
+      "trip_id": "6865_WD_40_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:06:07",
+      "dep_offset_sec_from_0700": 3967,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "21_WD_24_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:06:18",
+      "dep_offset_sec_from_0700": 3978,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7762_WD_9_651563",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:06:21",
+      "dep_offset_sec_from_0700": 3981,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_40_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:06:34",
+      "dep_offset_sec_from_0700": 3994,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_30_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:06:43",
+      "dep_offset_sec_from_0700": 4003,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "8_WD_17_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:07:50",
+      "dep_offset_sec_from_0700": 4070,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_33_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:08:45",
+      "dep_offset_sec_from_0700": 4125,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "1726_WD_9_668186",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:09:15",
+      "dep_offset_sec_from_0700": 4155,
+      "corridor_stops_visited": 10
+    },
+    {
+      "trip_id": "1727_WD_13_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:10:24",
+      "dep_offset_sec_from_0700": 4224,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "22_WD_21_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:10:53",
+      "dep_offset_sec_from_0700": 4253,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_41_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:11:07",
+      "dep_offset_sec_from_0700": 4267,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_41_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:11:34",
+      "dep_offset_sec_from_0700": 4294,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_31_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:11:43",
+      "dep_offset_sec_from_0700": 4303,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7756_WD_8_668235",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:12:18",
+      "dep_offset_sec_from_0700": 4338,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "21_WD_25_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:13:18",
+      "dep_offset_sec_from_0700": 4398,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_34_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:13:45",
+      "dep_offset_sec_from_0700": 4425,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "24_WD_15_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:14:06",
+      "dep_offset_sec_from_0700": 4446,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_42_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:15:34",
+      "dep_offset_sec_from_0700": 4534,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7763_WD_7_651564",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:15:44",
+      "dep_offset_sec_from_0700": 4544,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6866_WD_32_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:16:43",
+      "dep_offset_sec_from_0700": 4603,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_42_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:17:07",
+      "dep_offset_sec_from_0700": 4627,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "8_WD_18_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:17:50",
+      "dep_offset_sec_from_0700": 4670,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "22_WD_22_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:17:53",
+      "dep_offset_sec_from_0700": 4673,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "4_WD_35_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:18:45",
+      "dep_offset_sec_from_0700": 4725,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "21_WD_26_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:20:18",
+      "dep_offset_sec_from_0700": 4818,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_43_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:20:34",
+      "dep_offset_sec_from_0700": 4834,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_33_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:21:43",
+      "dep_offset_sec_from_0700": 4903,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7285_WD_6_632298",
+      "route_id": "151",
+      "route_short_name": "151",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:22:30",
+      "dep_offset_sec_from_0700": 4950,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "6865_WD_43_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:23:07",
+      "dep_offset_sec_from_0700": 4987,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "24_WD_16_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:24:06",
+      "dep_offset_sec_from_0700": 5046,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_44_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:24:34",
+      "dep_offset_sec_from_0700": 5074,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_36_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:24:45",
+      "dep_offset_sec_from_0700": 5085,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7757_WD_11_668236",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:25:00",
+      "dep_offset_sec_from_0700": 5100,
+      "corridor_stops_visited": 2
+    },
+    {
+      "trip_id": "6866_WD_34_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:26:43",
+      "dep_offset_sec_from_0700": 5203,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "22_WD_23_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:26:53",
+      "dep_offset_sec_from_0700": 5213,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "8_WD_19_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:27:50",
+      "dep_offset_sec_from_0700": 5270,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "21_WD_27_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:28:18",
+      "dep_offset_sec_from_0700": 5298,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6865_WD_44_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:29:07",
+      "dep_offset_sec_from_0700": 5347,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "1726_WD_10_668186",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:29:15",
+      "dep_offset_sec_from_0700": 5355,
+      "corridor_stops_visited": 10
+    },
+    {
+      "trip_id": "114_WD_45_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:29:34",
+      "dep_offset_sec_from_0700": 5374,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "1727_WD_14_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:30:24",
+      "dep_offset_sec_from_0700": 5424,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "4_WD_37_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:30:45",
+      "dep_offset_sec_from_0700": 5445,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7762_WD_10_651563",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:31:21",
+      "dep_offset_sec_from_0700": 5481,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_35_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:31:43",
+      "dep_offset_sec_from_0700": 5503,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7756_WD_9_668235",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:32:18",
+      "dep_offset_sec_from_0700": 5538,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "24_WD_17_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:34:06",
+      "dep_offset_sec_from_0700": 5646,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7284_WD_8_632297",
+      "route_id": "151",
+      "route_short_name": "151",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:34:11",
+      "dep_offset_sec_from_0700": 5651,
+      "corridor_stops_visited": 6
+    },
+    {
+      "trip_id": "114_WD_46_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:34:34",
+      "dep_offset_sec_from_0700": 5674,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6865_WD_45_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:35:07",
+      "dep_offset_sec_from_0700": 5707,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "22_WD_24_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:35:53",
+      "dep_offset_sec_from_0700": 5753,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "21_WD_28_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:36:18",
+      "dep_offset_sec_from_0700": 5778,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_38_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:36:45",
+      "dep_offset_sec_from_0700": 5805,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6866_WD_36_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:37:43",
+      "dep_offset_sec_from_0700": 5863,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "8_WD_20_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:37:50",
+      "dep_offset_sec_from_0700": 5870,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_47_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:40:34",
+      "dep_offset_sec_from_0700": 6034,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6865_WD_46_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:41:07",
+      "dep_offset_sec_from_0700": 6067,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_39_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:42:45",
+      "dep_offset_sec_from_0700": 6165,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6866_WD_37_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:43:43",
+      "dep_offset_sec_from_0700": 6223,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7757_WD_12_668236",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:44:00",
+      "dep_offset_sec_from_0700": 6240,
+      "corridor_stops_visited": 2
+    },
+    {
+      "trip_id": "24_WD_18_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:44:06",
+      "dep_offset_sec_from_0700": 6246,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "1726_WD_11_668186",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:44:15",
+      "dep_offset_sec_from_0700": 6255,
+      "corridor_stops_visited": 10
+    },
+    {
+      "trip_id": "21_WD_29_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:44:18",
+      "dep_offset_sec_from_0700": 6258,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "22_WD_25_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:44:53",
+      "dep_offset_sec_from_0700": 6293,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "7763_WD_8_651564",
+      "route_id": "287UBUS",
+      "route_short_name": "287UBUS",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:45:44",
+      "dep_offset_sec_from_0700": 6344,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_48_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:46:34",
+      "dep_offset_sec_from_0700": 6394,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "8_WD_21_651561",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:47:50",
+      "dep_offset_sec_from_0700": 6470,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "4_WD_40_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:48:45",
+      "dep_offset_sec_from_0700": 6525,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_47_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:49:07",
+      "dep_offset_sec_from_0700": 6547,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "6866_WD_38_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:49:43",
+      "dep_offset_sec_from_0700": 6583,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "1727_WD_15_668185",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:50:24",
+      "dep_offset_sec_from_0700": 6624,
+      "corridor_stops_visited": 7
+    },
+    {
+      "trip_id": "21_WD_30_651545",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:52:18",
+      "dep_offset_sec_from_0700": 6738,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "7756_WD_10_668235",
+      "route_id": "366",
+      "route_short_name": "366",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:52:18",
+      "dep_offset_sec_from_0700": 6738,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "114_WD_49_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:52:34",
+      "dep_offset_sec_from_0700": 6754,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "22_WD_26_651546",
+      "route_id": "286",
+      "route_short_name": "286",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:53:53",
+      "dep_offset_sec_from_0700": 6833,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "24_WD_19_651562",
+      "route_id": "287PIR",
+      "route_short_name": "287PIR",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:54:06",
+      "dep_offset_sec_from_0700": 6846,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "4_WD_41_651540",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:54:45",
+      "dep_offset_sec_from_0700": 6885,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6866_WD_39_651556",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "NB",
+      "service_id": "WD",
+      "dep_time": "08:55:43",
+      "dep_offset_sec_from_0700": 6943,
+      "corridor_stops_visited": 4
+    },
+    {
+      "trip_id": "6865_WD_48_651555",
+      "route_id": "287",
+      "route_short_name": "287",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:57:07",
+      "dep_offset_sec_from_0700": 7027,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "114_WD_50_651539",
+      "route_id": "285",
+      "route_short_name": "285",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:58:34",
+      "dep_offset_sec_from_0700": 7114,
+      "corridor_stops_visited": 5
+    },
+    {
+      "trip_id": "1726_WD_12_668186",
+      "route_id": "196",
+      "route_short_name": "196",
+      "direction": "SB",
+      "service_id": "WD",
+      "dep_time": "08:59:15",
+      "dep_offset_sec_from_0700": 7155,
+      "corridor_stops_visited": 10
+    }
+  ]
+}

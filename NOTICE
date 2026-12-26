@@ -1,0 +1,10 @@
+Santo André Corridor Traffic Simulation (Tokens4Humanity Discussion #2 Seed)
+Copyright 2026 Patrick Passos & Contributors
+
+This product includes open-source code licensed under the Apache License, Version 2.0.
+
+Third-party public datasets referenced/processed (retained under their own licenses):
+- OpenStreetMap road and signal geometry: © OpenStreetMap contributors (ODbL 1.0)
+- ARTESP metropolitan bus GTFS: Agência de Transporte do Estado de São Paulo (public open data)
+- PlanMob Santo André & Electronic Enforcement Registry: Prefeitura de Santo André (public government documents)
+- Eclipse SUMO: Eclipse Public License 2.0 (installed as an external dependency via PyPI)

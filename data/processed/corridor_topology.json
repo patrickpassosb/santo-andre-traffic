@@ -1,0 +1,2524 @@
+{
+  "epistemic_label": "Observed (OpenStreetMap + SUMO netconvert)",
+  "net_file": "net/pereira_barreto.net.xml",
+  "total_net_edges": 2625,
+  "total_net_tls": 36,
+  "corridor_pb_edge_count": 67,
+  "corridor_abd_edge_count": 43,
+  "corridor_tls_count": 10,
+  "cross_approach_edge_count": 34,
+  "cross_route_count": 13,
+  "ped_route_count": 10,
+  "pedestrian_crossing_count": 1340,
+  "sb_spine_length_m": 2271.7,
+  "nb_spine_length_m": 2412.4,
+  "sb_spine_edges": [
+    "936926197",
+    "288530298",
+    "730913829#0",
+    "730913829#3",
+    "730913829#4",
+    "730913829#5",
+    "730913829#6",
+    "936927918",
+    "936927917#0",
+    "936927917#1",
+    "936927915#0",
+    "115676223#1",
+    "115676223#2",
+    "115676223#3",
+    "115676223#4",
+    "115676223#5",
+    "115676223#6",
+    "115676223#7",
+    "115676223#8",
+    "115676223#10",
+    "115676223#11",
+    "937295387#1",
+    "937295387#2",
+    "937295387#3",
+    "1338346259",
+    "937295382",
+    "942588285#0",
+    "942588285#1",
+    "727120150#0",
+    "727120150#1",
+    "727120150#2",
+    "941873579",
+    "74165132",
+    "128633980",
+    "861079454#0"
+  ],
+  "nb_spine_edges": [
+    "1200984489#1",
+    "1200984489#3",
+    "1200984489#5",
+    "861079451",
+    "128633973",
+    "758908970#0",
+    "758908970#1",
+    "937371426",
+    "937295380#0",
+    "937295380#1",
+    "115676221#0",
+    "115676221#1",
+    "115676221#2",
+    "115676221#3",
+    "115676221#4",
+    "937295384",
+    "937295385#0",
+    "937295385#1",
+    "937383964#1",
+    "937383964#2",
+    "937383964#4",
+    "937383963#3",
+    "1206498894",
+    "282228643#0",
+    "282228643#1",
+    "282228643#2",
+    "282228643#3",
+    "288530440",
+    "936927921",
+    "936927922",
+    "730913827#0",
+    "730913827#1"
+  ],
+  "corridor_tls": [
+    {
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "lat": -23.668909,
+      "lon": -46.532709,
+      "x": 2208.43,
+      "y": 2780.15,
+      "cross_streets": [
+        "Avenida Ramiro Colleoni",
+        "Praça Ives Ota",
+        "Rua Doutor Henrique Calderazzo"
+      ],
+      "main_veh_links": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "abd_bus_links": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "cross_veh_links": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "ped_links": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "num_links": 38,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 13,
+          "state": "GGGrrrGGGGrrrrrrGGGGGGGggrrrrrrrGrrrrr"
+        },
+        {
+          "duration": 5,
+          "state": "GGGrrrGGGGrrrrrrGGGGGGGggrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyyrrryyyyrrrrrryyGGGGGggrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 6,
+          "state": "rrrrrrrrrrrrrrrrrrGGGGGGGrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrrrrrrrrrrryyyyyyyrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 14,
+          "state": "GGGrrrrrrrgGGGGgGGrrrrrrrrrrrrrGGGrGrG"
+        },
+        {
+          "duration": 5,
+          "state": "GGGrrrrrrrgGGGGgGGrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyyrrrrrrryyyyyyyyrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 14,
+          "state": "rrrGGGrrrrrrrrrrGGrrrrrrrGggGggGrGGGrG"
+        },
+        {
+          "duration": 5,
+          "state": "rrrGGGrrrrrrrrrrGGrrrrrrrGggGggrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrryyyrrrrrrrrrryyrrrrrrryyyyyyrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrGGGGGGG"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        }
+      ],
+      "dist_from_prev_m": 0.0,
+      "cum_dist_m": 0.0,
+      "label": "Avenida Ramiro Colleoni / Praça Ives Ota",
+      "main_incoming_lanes": [
+        "730913830#1_1",
+        "730913830#1_2",
+        "936927922_0",
+        "936927922_1",
+        "936927922_2"
+      ],
+      "main_outgoing_lanes": [
+        "730913826#1_1",
+        "730913826#1_2",
+        "730913827#0_0",
+        "730913827#0_1",
+        "730913827#0_2",
+        "936926197_0",
+        "936926197_1",
+        "936926197_2"
+      ],
+      "nb_thru_links": [
+        18,
+        19,
+        20
+      ],
+      "sb_thru_links": []
+    },
+    {
+      "tls_id": "cluster_1306212454_1306212466_2070948043",
+      "lat": -23.669697,
+      "lon": -46.534409,
+      "x": 2035.79,
+      "y": 2692.31,
+      "cross_streets": [],
+      "main_veh_links": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "abd_bus_links": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "cross_veh_links": [
+        11,
+        12,
+        13
+      ],
+      "ped_links": [],
+      "num_links": 14,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 25,
+          "state": "GGGgGGGrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyyyyyyrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 25,
+          "state": "rrrrrrrrrrrGGG"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrrrryyy"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 25,
+          "state": "GGrrrrrGGGGrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyrrrrryyyyrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrr"
+        }
+      ],
+      "dist_from_prev_m": 194.0,
+      "cum_dist_m": 194.0,
+      "label": "Corridor Signal #2",
+      "main_incoming_lanes": [
+        "288530298_0",
+        "288530298_1",
+        "288530440_0",
+        "288530440_1",
+        "288530440_2",
+        "722001118#4_1",
+        "722001118#4_2"
+      ],
+      "main_outgoing_lanes": [
+        "730913829#0_0",
+        "730913829#0_1",
+        "730913830#0_1",
+        "730913830#0_2",
+        "936927921_0",
+        "936927921_1",
+        "936927921_2"
+      ],
+      "nb_thru_links": [
+        4,
+        5,
+        6
+      ],
+      "sb_thru_links": [
+        0,
+        1
+      ]
+    },
+    {
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "lat": -23.670503,
+      "lon": -46.535454,
+      "x": 1929.72,
+      "y": 2602.57,
+      "cross_streets": [
+        "Acesso Avenida Pereira Barreto",
+        "Rua Airó"
+      ],
+      "main_veh_links": [
+        2,
+        3,
+        4
+      ],
+      "abd_bus_links": [],
+      "cross_veh_links": [
+        0,
+        1,
+        5,
+        6
+      ],
+      "ped_links": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "num_links": 11,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 20,
+          "state": "gGrrrrrrGrG"
+        },
+        {
+          "duration": 5,
+          "state": "gGrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrr"
+        },
+        {
+          "duration": 20,
+          "state": "rrgGGrrGrrG"
+        },
+        {
+          "duration": 5,
+          "state": "rrgGGrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rryyyrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrr"
+        },
+        {
+          "duration": 20,
+          "state": "rrrrrgGGGGr"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrgGrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrryyrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrr"
+        }
+      ],
+      "dist_from_prev_m": 139.1,
+      "cum_dist_m": 333.2,
+      "label": "Acesso Avenida Pereira Barreto / Rua Airó",
+      "main_incoming_lanes": [
+        "730913829#0_0",
+        "730913829#0_1"
+      ],
+      "main_outgoing_lanes": [
+        "730913829#3_0",
+        "730913829#3_1"
+      ],
+      "nb_thru_links": [],
+      "sb_thru_links": [
+        3,
+        4
+      ]
+    },
+    {
+      "tls_id": "5949223561",
+      "lat": -23.670679,
+      "lon": -46.535323,
+      "x": 1943.04,
+      "y": 2582.95,
+      "cross_streets": [],
+      "main_veh_links": [
+        0,
+        1
+      ],
+      "abd_bus_links": [],
+      "cross_veh_links": [],
+      "ped_links": [
+        2
+      ],
+      "num_links": 3,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 75,
+          "state": "GGr"
+        },
+        {
+          "duration": 3,
+          "state": "yyr"
+        },
+        {
+          "duration": 2,
+          "state": "rrr"
+        },
+        {
+          "duration": 5,
+          "state": "rrG"
+        },
+        {
+          "duration": 5,
+          "state": "rrr"
+        }
+      ],
+      "dist_from_prev_m": 23.7,
+      "cum_dist_m": 356.9,
+      "label": "Corridor Signal #4",
+      "main_incoming_lanes": [
+        "282228643#2_0",
+        "282228643#2_1"
+      ],
+      "main_outgoing_lanes": [
+        "282228643#3_0",
+        "282228643#3_1"
+      ],
+      "nb_thru_links": [
+        0,
+        1
+      ],
+      "sb_thru_links": []
+    },
+    {
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "lat": -23.676254,
+      "lon": -46.536551,
+      "x": 1818.34,
+      "y": 1961.97,
+      "cross_streets": [
+        "Avenida Gilda",
+        "Rua Ibiapava"
+      ],
+      "main_veh_links": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        13,
+        14,
+        15
+      ],
+      "abd_bus_links": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "cross_veh_links": [
+        2,
+        3,
+        10,
+        11,
+        12,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "ped_links": [
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "num_links": 34,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 9,
+          "state": "GGrrrrrrrrrrrrrrGGGGGGrrrrrGrrrrGG"
+        },
+        {
+          "duration": 5,
+          "state": "GGrrrrrrrrrrrrrrGGGGGGrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyrrrrrrrrrrrrrryyyyyyrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 9,
+          "state": "rrGGGGGgggrrrrrrrrrrrrrrrrrrGGGGrG"
+        },
+        {
+          "duration": 5,
+          "state": "rrGGGGGgggrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rryyyyyyyyrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 9,
+          "state": "GGrrrrrrrrgGgrrrrrrrrrGGgggGGrGGrr"
+        },
+        {
+          "duration": 5,
+          "state": "GGrrrrrrrrgGgrrrrrrrrrGGgggrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyrrrrrrrryyyrrrrrrrrrGGgggrrrrrrr"
+        },
+        {
+          "duration": 6,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrGGGGGrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrrrrrrrrrrrrrrryyyyyrrrrrrr"
+        },
+        {
+          "duration": 4,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 9,
+          "state": "GGrrrrrrrrrrrGGGrrrrrrrrrrrGGrrGGG"
+        },
+        {
+          "duration": 5,
+          "state": "GGrrrrrrrrrrrGGGrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyrrrrrrrrrrryyyrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        }
+      ],
+      "dist_from_prev_m": 632.4,
+      "cum_dist_m": 989.3,
+      "label": "Avenida Gilda / Rua Ibiapava",
+      "main_incoming_lanes": [
+        "720154500#1_1",
+        "936927915#0_0",
+        "936927915#0_1",
+        "936927915#0_2",
+        "936927915#0_3",
+        "936927918_0",
+        "936927918_1",
+        "937383964#4_0",
+        "937383964#4_1"
+      ],
+      "main_outgoing_lanes": [
+        "115676223#1_0",
+        "115676223#1_1",
+        "187399536#0_1",
+        "936927917#0_0",
+        "936927917#0_1",
+        "936927917#0_2",
+        "937383963#3_0",
+        "937383963#3_1",
+        "937383963#3_2"
+      ],
+      "nb_thru_links": [
+        15
+      ],
+      "sb_thru_links": [
+        0,
+        1,
+        4,
+        5
+      ]
+    },
+    {
+      "tls_id": "cluster_1306389042_1669529780_2070948047_6919302896_#2more",
+      "lat": -23.680422,
+      "lon": -46.54024,
+      "x": 1443.7,
+      "y": 1497.66,
+      "cross_streets": [
+        "Rua Mairinque"
+      ],
+      "main_veh_links": [
+        0,
+        1,
+        2,
+        8,
+        9
+      ],
+      "abd_bus_links": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "cross_veh_links": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ped_links": [
+        14,
+        15,
+        16
+      ],
+      "num_links": 17,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 20,
+          "state": "GGGrrrrrGGrrrrrrG"
+        },
+        {
+          "duration": 5,
+          "state": "GGGrrrrrGGrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyyrrrrryyrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 20,
+          "state": "rrrgGGGGrrrrrrGGr"
+        },
+        {
+          "duration": 5,
+          "state": "rrrgGGGGrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrryyyyyrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 20,
+          "state": "rrrrrrrrrrGGGGGGr"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrrGGGGrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrrryyyyrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrr"
+        }
+      ],
+      "dist_from_prev_m": 596.6,
+      "cum_dist_m": 1585.8,
+      "label": "Rua Mairinque",
+      "main_incoming_lanes": [
+        "115676223#8_0",
+        "115676223#8_1",
+        "721646866#5_1",
+        "721646866#5_2",
+        "937295385#1_0",
+        "937295385#1_1"
+      ],
+      "main_outgoing_lanes": [
+        "115676223#10_0",
+        "115676223#10_1",
+        "721646866#7_1",
+        "721646866#7_2",
+        "937383964#1_0",
+        "937383964#1_1"
+      ],
+      "nb_thru_links": [
+        8,
+        9
+      ],
+      "sb_thru_links": [
+        1,
+        2
+      ]
+    },
+    {
+      "tls_id": "cluster_1306212464_1741779857_2070948048_6919226565_#2more",
+      "lat": -23.681236,
+      "lon": -46.541521,
+      "x": 1313.62,
+      "y": 1406.99,
+      "cross_streets": [
+        "Rua Ibirá"
+      ],
+      "main_veh_links": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "abd_bus_links": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "cross_veh_links": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "ped_links": [
+        14
+      ],
+      "num_links": 15,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 25,
+          "state": "GGgGGGrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyyyyyrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 20,
+          "state": "rrrrrrrrrrgGGGG"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrrgGGGr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrrryyyyr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 25,
+          "state": "rrrrrrgGGGrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrryyyyrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrr"
+        }
+      ],
+      "dist_from_prev_m": 158.8,
+      "cum_dist_m": 1744.6,
+      "label": "Rua Ibirá",
+      "main_incoming_lanes": [
+        "115676221#4_0",
+        "115676221#4_1",
+        "115676223#11_0",
+        "115676223#11_1",
+        "721646866#2_1",
+        "721646866#2_2"
+      ],
+      "main_outgoing_lanes": [
+        "721646866#4_1",
+        "721646866#4_2",
+        "937295384_0",
+        "937295384_1",
+        "937295387#1_0",
+        "937295387#1_1"
+      ],
+      "nb_thru_links": [
+        4,
+        5
+      ],
+      "sb_thru_links": [
+        0,
+        1
+      ]
+    },
+    {
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "lat": -23.682916,
+      "lon": -46.544801,
+      "x": 980.51,
+      "y": 1219.82,
+      "cross_streets": [
+        "Rua Caminho do Pilar",
+        "Rua Thales dos Santos Freire"
+      ],
+      "main_veh_links": [
+        0,
+        1,
+        2,
+        7,
+        8,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        22,
+        23,
+        24,
+        25
+      ],
+      "abd_bus_links": [
+        5,
+        6
+      ],
+      "cross_veh_links": [
+        3,
+        4,
+        9,
+        10,
+        19,
+        20,
+        21,
+        26,
+        27,
+        28,
+        29
+      ],
+      "ped_links": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "num_links": 36,
+      "raw_cycle_s": 252,
+      "default_phases": [
+        {
+          "duration": 26,
+          "state": "rrrGGrrrrrrrrrrrrrrrrrrrrrrrrrGGGGGG"
+        },
+        {
+          "duration": 5,
+          "state": "rrrGGrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrryyrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 26,
+          "state": "rrrrrGGrrrrrrrrrrrrrrrrrrrrrrrrGGGGG"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrGGrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrryyrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 26,
+          "state": "rrrrrrrrrGGrrrrrrrrrrrrrrrrrrrGGGGGG"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrGGrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrryyrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 26,
+          "state": "GGGrrrrGGrrrrGGGGrrrrrrrrrrrrrGGrrGG"
+        },
+        {
+          "duration": 5,
+          "state": "GGGrrrrGGrrrrGGGGrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyyrrrryyrrrryyyyrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 26,
+          "state": "rrrrrrrrrrrGGrrrrGGrrrgGGGrrrrGrGGrG"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrrrGGrrrrGGrrrgGGGrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrrrryyrrrryyrrryyyyrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 26,
+          "state": "rrrrrrrrrrrrrrrrrrrGGGrrrrrrrrGGGGGr"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrrrrrrrrrrrGGGrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrrrrrrrrrrrryyyrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 26,
+          "state": "rrrrrrrrrrrGGrrrrrrrrrrrrrGGGGGrGGGr"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrrrGGrrrrrrrrrrrrrGGGGrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrrrryyrrrrrrrrrrrrryyyyrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+        }
+      ],
+      "dist_from_prev_m": 382.7,
+      "cum_dist_m": 2127.3,
+      "label": "Rua Caminho do Pilar / Rua Thales dos Santos Freire",
+      "main_incoming_lanes": [
+        "1338346259_0",
+        "1338346259_1",
+        "721646866#1_1",
+        "721646866#1_2",
+        "758908970#1_0",
+        "758908970#1_1",
+        "937295380#0_0",
+        "937295380#0_1",
+        "937295382_0",
+        "937295382_1",
+        "937295387#3_0",
+        "937295387#3_1",
+        "937371426_0",
+        "937371426_1",
+        "942588285#0_0",
+        "942588285#0_1"
+      ],
+      "main_outgoing_lanes": [
+        "1338346259_0",
+        "1338346259_1",
+        "721646866#2_1",
+        "721646866#2_2",
+        "937295380#0_0",
+        "937295380#0_1",
+        "937295380#1_0",
+        "937295380#1_1",
+        "937295382_0",
+        "937295382_1",
+        "937371426_0",
+        "937371426_1",
+        "942588285#0_0",
+        "942588285#0_1",
+        "942588285#1_0",
+        "942588285#1_1"
+      ],
+      "nb_thru_links": [
+        11,
+        12,
+        17,
+        18,
+        23,
+        24
+      ],
+      "sb_thru_links": [
+        1,
+        2,
+        7,
+        8,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "lat": -23.684651,
+      "lon": -46.547198,
+      "x": 737.06,
+      "y": 1026.61,
+      "cross_streets": [
+        "Avenida Lauro Gomes"
+      ],
+      "main_veh_links": [
+        5,
+        6,
+        7,
+        8,
+        12,
+        13
+      ],
+      "abd_bus_links": [
+        9,
+        10,
+        11,
+        14,
+        15,
+        16
+      ],
+      "cross_veh_links": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ped_links": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "num_links": 22,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 20,
+          "state": "rrrrrGGggrrrGGrrrGrGrr"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrGGggrrrGGrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrryyyyrrryyrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 20,
+          "state": "rrrrrrrrrGggrrGGgGGrrG"
+        },
+        {
+          "duration": 5,
+          "state": "rrrrrrrrrGggrrGGgrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "rrrrrrrrryyyrryyyrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 20,
+          "state": "ggGGgrrrrrrrrrrrrrGGGG"
+        },
+        {
+          "duration": 5,
+          "state": "ggGGgrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 3,
+          "state": "yyyyyrrrrrrrrrrrrrrrrr"
+        },
+        {
+          "duration": 2,
+          "state": "rrrrrrrrrrrrrrrrrrrrrr"
+        }
+      ],
+      "dist_from_prev_m": 311.1,
+      "cum_dist_m": 2438.4,
+      "label": "Avenida Lauro Gomes",
+      "main_incoming_lanes": [
+        "-861079452_1",
+        "1200984489#5_0",
+        "1200984489#5_1",
+        "128633980_0",
+        "128633980_1",
+        "286526565#1_1"
+      ],
+      "main_outgoing_lanes": [
+        "-286526565#1_1",
+        "861079451_0",
+        "861079451_1",
+        "861079452_1",
+        "861079454#0_0",
+        "861079454#0_1"
+      ],
+      "nb_thru_links": [
+        12,
+        13
+      ],
+      "sb_thru_links": [
+        5
+      ]
+    },
+    {
+      "tls_id": "cluster_11135296389_1418548185_877237707",
+      "lat": -23.687691,
+      "lon": -46.547653,
+      "x": 690.85,
+      "y": 687.99,
+      "cross_streets": [],
+      "main_veh_links": [
+        0,
+        1
+      ],
+      "abd_bus_links": [],
+      "cross_veh_links": [],
+      "ped_links": [],
+      "num_links": 2,
+      "raw_cycle_s": 90,
+      "default_phases": [
+        {
+          "duration": 85,
+          "state": "GG"
+        },
+        {
+          "duration": 3,
+          "state": "yy"
+        },
+        {
+          "duration": 2,
+          "state": "rr"
+        }
+      ],
+      "dist_from_prev_m": 341.2,
+      "cum_dist_m": 2779.6,
+      "label": "Corridor Signal #10",
+      "main_incoming_lanes": [
+        "861079454#0_0",
+        "861079454#0_1"
+      ],
+      "main_outgoing_lanes": [],
+      "nb_thru_links": [],
+      "sb_thru_links": []
+    }
+  ],
+  "cross_approach_edges": [
+    {
+      "id": "154252424",
+      "name": "154252424",
+      "tls_id": "cluster_1306212454_1306212466_2070948043",
+      "length_m": 29.2,
+      "lanes": 3
+    },
+    {
+      "id": "286815742#0",
+      "name": "Acesso Avenida Pereira Barreto",
+      "tls_id": "cluster_1306212454_1306212466_2070948043",
+      "length_m": 0.4,
+      "lanes": 2
+    },
+    {
+      "id": "162258712#1",
+      "name": "Rua Ibirá",
+      "tls_id": "cluster_1306212464_1741779857_2070948048_6919226565_#2more",
+      "length_m": 31.1,
+      "lanes": 3
+    },
+    {
+      "id": "162258712#0",
+      "name": "Rua Ibirá",
+      "tls_id": "cluster_1306212464_1741779857_2070948048_6919226565_#2more",
+      "length_m": 38.0,
+      "lanes": 3
+    },
+    {
+      "id": "-115683536#0",
+      "name": "Rua Airó",
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "length_m": 57.2,
+      "lanes": 2
+    },
+    {
+      "id": "936927919",
+      "name": "Acesso Avenida Pereira Barreto",
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "length_m": 42.5,
+      "lanes": 1
+    },
+    {
+      "id": "-115683536#1",
+      "name": "Rua Airó",
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "length_m": 49.5,
+      "lanes": 2
+    },
+    {
+      "id": "286815742#1",
+      "name": "Acesso Avenida Pereira Barreto",
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "length_m": 75.0,
+      "lanes": 2
+    },
+    {
+      "id": "154416243",
+      "name": "Rua Mairinque",
+      "tls_id": "cluster_1306389042_1669529780_2070948047_6919302896_#2more",
+      "length_m": 13.2,
+      "lanes": 3
+    },
+    {
+      "id": "-954753223#0",
+      "name": "Rua Itaquera",
+      "tls_id": "cluster_1306389042_1669529780_2070948047_6919302896_#2more",
+      "length_m": 159.6,
+      "lanes": 2
+    },
+    {
+      "id": "861079448",
+      "name": "Avenida Lauro Gomes",
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "length_m": 55.2,
+      "lanes": 5
+    },
+    {
+      "id": "575378560#3",
+      "name": "Avenida Lauro Gomes",
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "length_m": 19.1,
+      "lanes": 3
+    },
+    {
+      "id": "1338346257",
+      "name": "Rua Caminho do Pilar",
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "length_m": 0.2,
+      "lanes": 2
+    },
+    {
+      "id": "282055008#1",
+      "name": "Rua Thales dos Santos Freire",
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "length_m": 0.2,
+      "lanes": 2
+    },
+    {
+      "id": "758908971",
+      "name": "Rua Thales dos Santos Freire",
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "length_m": 0.2,
+      "lanes": 3
+    },
+    {
+      "id": "937295381#1",
+      "name": "Rua Caminho do Pilar",
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "length_m": 0.2,
+      "lanes": 2
+    },
+    {
+      "id": "282055006",
+      "name": "Rua Caminho do Pilar",
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "length_m": 16.0,
+      "lanes": 2
+    },
+    {
+      "id": "282055008#0",
+      "name": "Rua Thales dos Santos Freire",
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "length_m": 0.2,
+      "lanes": 2
+    },
+    {
+      "id": "-758908971",
+      "name": "Rua Thales dos Santos Freire",
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "length_m": 0.2,
+      "lanes": 3
+    },
+    {
+      "id": "937295381#0",
+      "name": "Rua Caminho do Pilar",
+      "tls_id": "joinedS_1306212472_1389045598_2859984897_6814331732_#4more",
+      "length_m": 0.2,
+      "lanes": 2
+    },
+    {
+      "id": "154249634#1",
+      "name": "154249634#1",
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "length_m": 0.2,
+      "lanes": 2
+    },
+    {
+      "id": "154250301",
+      "name": "Avenida Gilda",
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "length_m": 33.1,
+      "lanes": 3
+    },
+    {
+      "id": "722001119#2",
+      "name": "Rua Ibiapava",
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "length_m": 7.9,
+      "lanes": 1
+    },
+    {
+      "id": "154249634#0",
+      "name": "154249634#0",
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "length_m": 37.0,
+      "lanes": 2
+    },
+    {
+      "id": "-942615923#0",
+      "name": "Avenida Gilda",
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "length_m": 87.0,
+      "lanes": 2
+    },
+    {
+      "id": "722001119#1",
+      "name": "Rua Ibiapava",
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "length_m": 58.2,
+      "lanes": 1
+    },
+    {
+      "id": "153285905#1",
+      "name": "Rua Doutor Henrique Calderazzo",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "length_m": 0.2,
+      "lanes": 2
+    },
+    {
+      "id": "286815751#1",
+      "name": "Praça Ives Ota",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "length_m": 35.0,
+      "lanes": 3
+    },
+    {
+      "id": "507865752#1",
+      "name": "Avenida Ramiro Colleoni",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "length_m": 44.4,
+      "lanes": 4
+    },
+    {
+      "id": "730912572#1",
+      "name": "Praça Ives Ota",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "length_m": 25.9,
+      "lanes": 3
+    },
+    {
+      "id": "153285905#0",
+      "name": "Rua Doutor Henrique Calderazzo",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "length_m": 15.4,
+      "lanes": 2
+    },
+    {
+      "id": "286815751#0",
+      "name": "Praça Ives Ota",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "length_m": 2.9,
+      "lanes": 3
+    },
+    {
+      "id": "507865752#0",
+      "name": "Avenida Ramiro Colleoni",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "length_m": 8.1,
+      "lanes": 4
+    },
+    {
+      "id": "730912572#0",
+      "name": "Praça Ives Ota",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "length_m": 1.6,
+      "lanes": 4
+    }
+  ],
+  "cross_routes": [
+    {
+      "id": "cross_000",
+      "tls_id": "cluster_1306212464_1741779857_2070948048_6919226565_#2more",
+      "street": "Rua Ibirá",
+      "kind": "cross_to_main",
+      "edges": [
+        "162258712#0",
+        "162258712#1",
+        "937295384"
+      ]
+    },
+    {
+      "id": "cross_001",
+      "tls_id": "cluster_1306212464_1741779857_2070948048_6919226565_#2more",
+      "street": "Rua Ibirá",
+      "kind": "cross_to_main",
+      "edges": [
+        "162258712#0",
+        "162258712#1",
+        "937295387#1"
+      ]
+    },
+    {
+      "id": "cross_002",
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "street": "Rua Airó",
+      "kind": "cross_through",
+      "edges": [
+        "-115683536#1",
+        "-115683536#0",
+        "115683536#0"
+      ]
+    },
+    {
+      "id": "cross_003",
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "street": "Rua Airó",
+      "kind": "cross_to_main",
+      "edges": [
+        "-115683536#1",
+        "-115683536#0",
+        "730913829#3"
+      ]
+    },
+    {
+      "id": "cross_004",
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "street": "Acesso Avenida Pereira Barreto",
+      "kind": "cross_through",
+      "edges": [
+        "286815742#1",
+        "936927919",
+        "115683536#0"
+      ]
+    },
+    {
+      "id": "cross_005",
+      "tls_id": "cluster_1306212499_1668154939_6848371884",
+      "street": "Acesso Avenida Pereira Barreto",
+      "kind": "cross_to_main",
+      "edges": [
+        "286815742#1",
+        "936927919",
+        "730913829#3"
+      ]
+    },
+    {
+      "id": "cross_006",
+      "tls_id": "cluster_1306389042_1669529780_2070948047_6919302896_#2more",
+      "street": "Rua Mairinque",
+      "kind": "cross_through",
+      "edges": [
+        "-954753223#0",
+        "154416243",
+        "115689606"
+      ]
+    },
+    {
+      "id": "cross_007",
+      "tls_id": "cluster_1306389042_1669529780_2070948047_6919302896_#2more",
+      "street": "Rua Mairinque",
+      "kind": "cross_to_main",
+      "edges": [
+        "-954753223#0",
+        "154416243",
+        "115676223#10"
+      ]
+    },
+    {
+      "id": "cross_008",
+      "tls_id": "cluster_1306389042_1669529780_2070948047_6919302896_#2more",
+      "street": "Rua Mairinque",
+      "kind": "cross_to_main",
+      "edges": [
+        "-954753223#0",
+        "154416243",
+        "937383964#1"
+      ]
+    },
+    {
+      "id": "cross_009",
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "street": "Avenida Lauro Gomes",
+      "kind": "cross_to_main",
+      "edges": [
+        "575378560#3",
+        "861079448",
+        "861079451"
+      ]
+    },
+    {
+      "id": "cross_010",
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "street": "Avenida Lauro Gomes",
+      "kind": "cross_to_main",
+      "edges": [
+        "575378560#3",
+        "861079448",
+        "861079454#0"
+      ]
+    },
+    {
+      "id": "cross_011",
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "street": "Avenida Gilda",
+      "kind": "cross_to_main",
+      "edges": [
+        "-942615923#0",
+        "154250301",
+        "115676223#1"
+      ]
+    },
+    {
+      "id": "cross_012",
+      "tls_id": "joinedS_1668129350_cluster_1306212432_1306212434_1306212449_1306212489_#11more",
+      "street": "Avenida Gilda",
+      "kind": "cross_to_main",
+      "edges": [
+        "-942615923#0",
+        "154250301",
+        "937383963#3"
+      ]
+    }
+  ],
+  "ped_routes": [
+    {
+      "id": "ped_000",
+      "tls_id": "cluster_1306212464_1741779857_2070948048_6919226565_#2more",
+      "crossing_edge": ":cluster_1306212464_1741779857_2070948048_6919226565_#2more_c0",
+      "from_edge": "162258712#1",
+      "to_edge": "721646866#2"
+    },
+    {
+      "id": "ped_001",
+      "tls_id": "cluster_1306212464_1741779857_2070948048_6919226565_#2more",
+      "crossing_edge": ":cluster_1306212464_1741779857_2070948048_6919226565_#2more_c0",
+      "from_edge": "721646866#2",
+      "to_edge": "162258712#1"
+    },
+    {
+      "id": "ped_002",
+      "tls_id": "cluster_1306389042_1669529780_2070948047_6919302896_#2more",
+      "crossing_edge": ":cluster_1306389042_1669529780_2070948047_6919302896_#2more_c0",
+      "from_edge": "154416243",
+      "to_edge": "721646866#7"
+    },
+    {
+      "id": "ped_003",
+      "tls_id": "cluster_1306389042_1669529780_2070948047_6919302896_#2more",
+      "crossing_edge": ":cluster_1306389042_1669529780_2070948047_6919302896_#2more_c0",
+      "from_edge": "721646866#7",
+      "to_edge": "154416243"
+    },
+    {
+      "id": "ped_004",
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "crossing_edge": ":cluster_1389045607_1418548134_1418548306_1418548359_#6more_c0",
+      "from_edge": "1050884805",
+      "to_edge": "861079448"
+    },
+    {
+      "id": "ped_005",
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "crossing_edge": ":cluster_1389045607_1418548134_1418548306_1418548359_#6more_c0",
+      "from_edge": "861079448",
+      "to_edge": "1050884805"
+    },
+    {
+      "id": "ped_006",
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "crossing_edge": ":cluster_1389045607_1418548134_1418548306_1418548359_#6more_c1",
+      "from_edge": "-861079452",
+      "to_edge": "1050884805"
+    },
+    {
+      "id": "ped_007",
+      "tls_id": "cluster_1389045607_1418548134_1418548306_1418548359_#6more",
+      "crossing_edge": ":cluster_1389045607_1418548134_1418548306_1418548359_#6more_c1",
+      "from_edge": "1050884805",
+      "to_edge": "-861079452"
+    },
+    {
+      "id": "ped_008",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "crossing_edge": ":cluster_1306212473_1306212488_1659943245_1668154951_#7more_c0",
+      "from_edge": "730913830#1",
+      "to_edge": "417349481#4"
+    },
+    {
+      "id": "ped_009",
+      "tls_id": "joinedS_2070948042_cluster_1306212473_1306212488_1659943245_1668154951_#7more",
+      "crossing_edge": ":cluster_1306212473_1306212488_1659943245_1668154951_#7more_c0",
+      "from_edge": "417349481#4",
+      "to_edge": "730913830#1"
+    }
+  ],
+  "pb_edges": [
+    {
+      "id": "115676221#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 3.0,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682899,
+      "start_lon": -46.544451,
+      "end_lat": -23.682885,
+      "end_lon": -46.544404
+    },
+    {
+      "id": "115676221#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 81.9,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682885,
+      "start_lon": -46.544404,
+      "end_lat": -23.682585,
+      "end_lon": -46.543528
+    },
+    {
+      "id": "115676221#2",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 194.3,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682585,
+      "start_lon": -46.543528,
+      "end_lat": -23.681547,
+      "end_lon": -46.541871
+    },
+    {
+      "id": "115676221#3",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 0.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.681547,
+      "start_lon": -46.541871,
+      "end_lat": -23.681516,
+      "end_lon": -46.541822
+    },
+    {
+      "id": "115676221#4",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 21.7,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.681516,
+      "start_lon": -46.541822,
+      "end_lat": -23.681236,
+      "end_lon": -46.541521
+    },
+    {
+      "id": "115676223#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 24.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.676818,
+      "start_lon": -46.536542,
+      "end_lat": -23.677441,
+      "end_lon": -46.537178
+    },
+    {
+      "id": "115676223#10",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 60.6,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.680422,
+      "start_lon": -46.54024,
+      "end_lat": -23.68075,
+      "end_lon": -46.54088
+    },
+    {
+      "id": "115676223#11",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 66.5,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.68075,
+      "start_lon": -46.54088,
+      "end_lat": -23.681236,
+      "end_lon": -46.541521
+    },
+    {
+      "id": "115676223#2",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 18.7,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.677441,
+      "start_lon": -46.537178,
+      "end_lat": -23.677633,
+      "end_lon": -46.537327
+    },
+    {
+      "id": "115676223#3",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 9.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.677633,
+      "start_lon": -46.537327,
+      "end_lat": -23.677778,
+      "end_lon": -46.53746
+    },
+    {
+      "id": "115676223#4",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 16.9,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.677778,
+      "start_lon": -46.53746,
+      "end_lat": -23.67796,
+      "end_lon": -46.537627
+    },
+    {
+      "id": "115676223#5",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 50.0,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.67796,
+      "start_lon": -46.537627,
+      "end_lat": -23.678387,
+      "end_lon": -46.53802
+    },
+    {
+      "id": "115676223#6",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 158.5,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.678387,
+      "start_lon": -46.53802,
+      "end_lat": -23.679575,
+      "end_lon": -46.539112
+    },
+    {
+      "id": "115676223#7",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 29.9,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.679575,
+      "start_lon": -46.539112,
+      "end_lat": -23.679827,
+      "end_lon": -46.539455
+    },
+    {
+      "id": "115676223#8",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 89.5,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.679827,
+      "start_lon": -46.539455,
+      "end_lat": -23.680422,
+      "end_lon": -46.54024
+    },
+    {
+      "id": "1200984489#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 154.7,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.687748,
+      "start_lon": -46.547443,
+      "end_lat": -23.68635,
+      "end_lon": -46.547342
+    },
+    {
+      "id": "1200984489#3",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 137.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.68635,
+      "start_lon": -46.547342,
+      "end_lat": -23.684946,
+      "end_lon": -46.54714
+    },
+    {
+      "id": "1200984489#5",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 8.9,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.684946,
+      "start_lon": -46.54714,
+      "end_lat": -23.684651,
+      "end_lon": -46.547198
+    },
+    {
+      "id": "1206498894",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 8.4,
+      "lanes": 4,
+      "speed_ms": 16.67,
+      "start_lat": -23.676079,
+      "start_lon": -46.536191,
+      "end_lat": -23.67595,
+      "end_lon": -46.536174
+    },
+    {
+      "id": "128633973",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 26.8,
+      "lanes": 2,
+      "speed_ms": 27.78,
+      "start_lat": -23.684404,
+      "start_lon": -46.546879,
+      "end_lat": -23.684201,
+      "end_lon": -46.546734
+    },
+    {
+      "id": "128633980",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 8.8,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.684395,
+      "start_lon": -46.547056,
+      "end_lat": -23.684651,
+      "end_lon": -46.547198
+    },
+    {
+      "id": "1338346259",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 0.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682807,
+      "start_lon": -46.544702,
+      "end_lat": -23.682833,
+      "end_lon": -46.544785
+    },
+    {
+      "id": "282228643#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 90.8,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.67595,
+      "start_lon": -46.536174,
+      "end_lat": -23.674916,
+      "end_lon": -46.536255
+    },
+    {
+      "id": "282228643#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 5.5,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.674916,
+      "start_lon": -46.536255,
+      "end_lat": -23.674817,
+      "end_lon": -46.536272
+    },
+    {
+      "id": "282228643#2",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 486.1,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.674817,
+      "start_lon": -46.536272,
+      "end_lat": -23.670679,
+      "end_lon": -46.535323
+    },
+    {
+      "id": "282228643#3",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 30.0,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.670679,
+      "start_lon": -46.535323,
+      "end_lat": -23.670384,
+      "end_lon": -46.53506
+    },
+    {
+      "id": "288530298",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 88.5,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.669071,
+      "start_lon": -46.533797,
+      "end_lat": -23.669697,
+      "end_lon": -46.534409
+    },
+    {
+      "id": "288530440",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 93.6,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.670384,
+      "start_lon": -46.53506,
+      "end_lat": -23.669697,
+      "end_lon": -46.534409
+    },
+    {
+      "id": "727120150#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 92.2,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.683187,
+      "start_lon": -46.545683,
+      "end_lat": -23.68372,
+      "end_lon": -46.546469
+    },
+    {
+      "id": "727120150#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 9.3,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.68372,
+      "start_lon": -46.546469,
+      "end_lat": -23.683854,
+      "end_lon": -46.546621
+    },
+    {
+      "id": "727120150#2",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 27.9,
+      "lanes": 5,
+      "speed_ms": 16.67,
+      "start_lat": -23.683854,
+      "start_lon": -46.546621,
+      "end_lat": -23.684084,
+      "end_lon": -46.546843
+    },
+    {
+      "id": "730913827#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 47.7,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.668551,
+      "start_lon": -46.532874,
+      "end_lat": -23.668089,
+      "end_lon": -46.532414
+    },
+    {
+      "id": "730913827#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 47.7,
+      "lanes": 4,
+      "speed_ms": 16.67,
+      "start_lat": -23.668089,
+      "start_lon": -46.532414,
+      "end_lat": -23.667641,
+      "end_lon": -46.532178
+    },
+    {
+      "id": "730913829#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 98.7,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.669697,
+      "start_lon": -46.534409,
+      "end_lat": -23.670503,
+      "end_lon": -46.535454
+    },
+    {
+      "id": "730913829#3",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 162.3,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.670503,
+      "start_lon": -46.535454,
+      "end_lat": -23.671987,
+      "end_lon": -46.536336
+    },
+    {
+      "id": "730913829#4",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 10.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.671987,
+      "start_lon": -46.536336,
+      "end_lat": -23.672139,
+      "end_lon": -46.536411
+    },
+    {
+      "id": "730913829#5",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 0.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.672139,
+      "start_lon": -46.536411,
+      "end_lat": -23.672601,
+      "end_lon": -46.536608
+    },
+    {
+      "id": "730913829#6",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 284.0,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.672601,
+      "start_lon": -46.536608,
+      "end_lat": -23.675191,
+      "end_lon": -46.536422
+    },
+    {
+      "id": "74165132",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 16.7,
+      "lanes": 2,
+      "speed_ms": 27.78,
+      "start_lat": -23.684262,
+      "start_lon": -46.546974,
+      "end_lat": -23.684395,
+      "end_lon": -46.547056
+    },
+    {
+      "id": "758908970#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 138.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.684201,
+      "start_lon": -46.546734,
+      "end_lat": -23.683288,
+      "end_lon": -46.545603
+    },
+    {
+      "id": "758908970#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 56.5,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.683288,
+      "start_lon": -46.545603,
+      "end_lat": -23.683042,
+      "end_lon": -46.544912
+    },
+    {
+      "id": "861079451",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 16.4,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.684651,
+      "start_lon": -46.547198,
+      "end_lat": -23.684404,
+      "end_lon": -46.546879
+    },
+    {
+      "id": "861079454#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 322.8,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.684651,
+      "start_lon": -46.547198,
+      "end_lat": -23.687691,
+      "end_lon": -46.547653
+    },
+    {
+      "id": "936926197",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 49.7,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.668551,
+      "start_lon": -46.532874,
+      "end_lat": -23.669071,
+      "end_lon": -46.533797
+    },
+    {
+      "id": "936927915#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 29.6,
+      "lanes": 4,
+      "speed_ms": 16.67,
+      "start_lat": -23.676357,
+      "start_lon": -46.536825,
+      "end_lat": -23.676818,
+      "end_lon": -46.536542
+    },
+    {
+      "id": "936927917#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 52.5,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.67569,
+      "start_lon": -46.536559,
+      "end_lat": -23.676172,
+      "end_lon": -46.536752
+    },
+    {
+      "id": "936927917#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 17.3,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.676172,
+      "start_lon": -46.536752,
+      "end_lat": -23.676357,
+      "end_lon": -46.536825
+    },
+    {
+      "id": "936927918",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 44.5,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.675191,
+      "start_lon": -46.536422,
+      "end_lat": -23.67569,
+      "end_lon": -46.536559
+    },
+    {
+      "id": "936927921",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 117.5,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.669697,
+      "start_lon": -46.534409,
+      "end_lat": -23.668994,
+      "end_lon": -46.533378
+    },
+    {
+      "id": "936927922",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 30.9,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.668994,
+      "start_lon": -46.533378,
+      "end_lat": -23.668551,
+      "end_lon": -46.532874
+    },
+    {
+      "id": "937295380#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 0.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.68304,
+      "start_lon": -46.544797,
+      "end_lat": -23.682972,
+      "end_lon": -46.544697
+    },
+    {
+      "id": "937295380#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 1.8,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682972,
+      "start_lon": -46.544697,
+      "end_lat": -23.682899,
+      "end_lon": -46.544451
+    },
+    {
+      "id": "937295382",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 0.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682833,
+      "start_lon": -46.544785,
+      "end_lat": -23.682858,
+      "end_lon": -46.54486
+    },
+    {
+      "id": "937295384",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 16.6,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.681236,
+      "start_lon": -46.541521,
+      "end_lat": -23.681123,
+      "end_lon": -46.541143
+    },
+    {
+      "id": "937295385#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 18.8,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.681123,
+      "start_lon": -46.541143,
+      "end_lat": -23.680825,
+      "end_lon": -46.540667
+    },
+    {
+      "id": "937295385#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 48.0,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.680825,
+      "start_lon": -46.540667,
+      "end_lat": -23.680422,
+      "end_lon": -46.54024
+    },
+    {
+      "id": "937295387#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 33.8,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.681236,
+      "start_lon": -46.541521,
+      "end_lat": -23.681433,
+      "end_lon": -46.54197
+    },
+    {
+      "id": "937295387#2",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 131.8,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.681433,
+      "start_lon": -46.54197,
+      "end_lat": -23.682155,
+      "end_lon": -46.543118
+    },
+    {
+      "id": "937295387#3",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 167.7,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682155,
+      "start_lon": -46.543118,
+      "end_lat": -23.682807,
+      "end_lon": -46.544702
+    },
+    {
+      "id": "937371426",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 0.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.683042,
+      "start_lon": -46.544912,
+      "end_lat": -23.68304,
+      "end_lon": -46.544797
+    },
+    {
+      "id": "937383963#3",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 29.9,
+      "lanes": 3,
+      "speed_ms": 16.67,
+      "start_lat": -23.676818,
+      "start_lon": -46.536542,
+      "end_lat": -23.676079,
+      "end_lon": -46.536191
+    },
+    {
+      "id": "937383964#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 150.3,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.680422,
+      "start_lon": -46.54024,
+      "end_lat": -23.679595,
+      "end_lon": -46.538915
+    },
+    {
+      "id": "937383964#2",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 216.4,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.679595,
+      "start_lon": -46.538915,
+      "end_lat": -23.678003,
+      "end_lon": -46.537461
+    },
+    {
+      "id": "937383964#4",
+      "name": "Avenida Pereira Barreto",
+      "direction": "NB",
+      "length_m": 132.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.678003,
+      "start_lon": -46.537461,
+      "end_lat": -23.676818,
+      "end_lon": -46.536542
+    },
+    {
+      "id": "941873579",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 22.1,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.684084,
+      "start_lon": -46.546843,
+      "end_lat": -23.684262,
+      "end_lon": -46.546974
+    },
+    {
+      "id": "942588285#0",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 0.2,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682858,
+      "start_lon": -46.54486,
+      "end_lat": -23.682889,
+      "end_lon": -46.544954
+    },
+    {
+      "id": "942588285#1",
+      "name": "Avenida Pereira Barreto",
+      "direction": "SB",
+      "length_m": 76.8,
+      "lanes": 2,
+      "speed_ms": 16.67,
+      "start_lat": -23.682889,
+      "start_lon": -46.544954,
+      "end_lat": -23.683187,
+      "end_lon": -46.545683
+    }
+  ]
+}

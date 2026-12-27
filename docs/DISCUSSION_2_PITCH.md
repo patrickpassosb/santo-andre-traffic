@@ -1,35 +1,40 @@
-# Draft Reply for Tokens4Humanity Discussion #2 (Traffic)
+# Tokens4Humanity Discussion #2 — Updated v0.4 Status Note
 
-*Ready to post at `https://github.com/orgs/Tokens4Humanity/discussions/2` (attach `docs/figures/web-desktop.png` directly in the GitHub comment box).*
+*Note: An initial seed comment was posted on [Tokens4Humanity Discussion #2](https://github.com/orgs/Tokens4Humanity/discussions/2#discussioncomment-20773717) on `2026-12-26`. Following two independent read-only adversarial reviews (Claude Opus 5.5) that caught serious flaws in v0.1/v0.2 (reversed SUMO offset sign, junction foe conflicts, missing pedestrian clearance, off-avenue GTFS routes, and misattributed stagger gains), the text below reflects the audited **`v0.4`** methodology demo and exact 10-seed results — ready to post as a follow-up update if desired.*
 
 ---
 
-Hey Igor and everyone — I'd love to help kick off the **Traffic** repository with a working first corridor in **Santo André, SP (Brazil)**: **Av. Pereira Barreto** (2.3–2.4 km from Rua Caminho do Pilar / Av. Ramiro Colleoni to Av. Lauro Gomes, 10 signalized intersections + a 2-block cross-street buffer).
+Update on our **Santo André, SP (Av. Pereira Barreto & Corredor ABD)** open-science SUMO corridor seed (`https://github.com/patrickpassosb/santo-andre-traffic`, Apache-2.0):
 
-### Why Santo André is a great seed city
-Digging into Santo André's official [PlanMob Executive Summary](https://web.santoandre.sp.gov.br/imgeditor/file/SMU/PlanMob%20Santo%20Andre%CC%81%20-%20Suma%CC%81rio%20Executivo%20(pg%20dupla%20-%20%20internet).pdf), only **22%** of the city's traffic lights are connected to a central signal system (only **10%** real-time; 39% are split across 3 separate contractors). That means coordinated offline timing plans and targeted bus priority are directly actionable on existing controllers — no new roads or adaptive hardware required.
+After running two independent read-only adversarial audits (Claude Opus 5.5), we rebuilt the pipeline to **`v0.4`** to eliminate every modeling bug and overclaim we found — including a reversed SUMO offset sign in v0.1/v0.2, junction foe conflicts, missing CONTRAN Vol. V pedestrian clearance, off-avenue GTFS routes, and a confounded stagger attribution.
 
-### Sources verified so far (observed vs. still missing)
-- **Observed — Road & signal geometry:** OpenStreetMap Overpass export → Eclipse SUMO (`2,625` edges, `10` corridor signals, `13` clean cross-street routes, `10` signalized pedestrian crossing routes).
-- **Observed — Metropolitan / Corredor ABD bus schedules:** [ARTESP Open Data GTFS](https://dadosabertos.artesp.sp.gov.br/dataset/92e8bb31-df66-4700-ad9a-42a48f04fb7f) (updated `2026-12-03`): **9 real routes**, **47 corridor stops**, **105** weekday `07:00–08:00` bus trips (`287, 285, 286, 366, 196, 287PIR, 151, 287UBUS, 027EX1`).
-- **Observed — Speed benchmarks & radar sites:** PlanMob reports `18.30 km/h` average speed on Corredor ABD (`13.13–14.76 km/h` mixed buses) and references **51 classified count stations**; the city's [Sept 2026 radar registry](https://portais.santoandre.sp.gov.br/observatoriomob/wp-content/uploads/sites/14/2026/09/Portal-do-Transito-Equipamentos-de-Fiscalizacao-Eletronica.pdf) lists 5 fixed sensors directly on this segment.
-- **Missing (`ASSUMPTION` for now, e-SIC filed):** Raw 15-min hourly counts from DET's 51 PlanMob stations and current COI signal timing tables are not published as CSVs yet. We are filing an official LAI / e-SIC request to Prefeitura de Santo André (DET), and labeling our baseline car (`1,940/h`) and pedestrian (`240/h`) volumes explicitly as `ASSUMPTION (Pending DET e-SIC counts)` until measured counts arrive. *(Note: Santo André's RIT rev.18 standard excludes Dec/Jan/Jul vacation months from typical-weekday field counts.)*
+### What is Observed vs. Uncalibrated Assumption
+- **Observed — Road & signal geometry:** OpenStreetMap Overpass export → Eclipse SUMO (`2,625` edges, `9` active corridor signals `S01..S09` + uncontrolled 2-link end node `S10`, `25` continuous pure NB `Corredor ABD` busway edges). *Mapping gap disclosed:* OSM maps the central ABD median one-way NB north of `S08`, so SB trunk buses run in mixed car lanes in this simulation (real Corredor ABD has an SB busway too).
+- **Observed — Strictly filtered ARTESP GTFS (`2026-12-03`):** **6 routes** stopping directly on Av. Pereira Barreto / Corredor ABD (`285, 286, 287, 287PIR, 287UBUS` trunk + `196` mixed = **93** weekday `07:00–08:00` departures, **21** stops), with GPS-snapped real stations (**Parada Metropolitana Pilar, Estela, Gilda, Paraíso**).
+- **Observed — Infrastructure context:** PlanMob Santo André reports only **22%** of signals centralized (**10%** real-time), `18.30 km/h` average speed on Corredor ABD, and **51** count stations; Sept 2026 radar registry lists 5 sensors on this corridor.
+- **UNCALIBRATED ASSUMPTION (e-SIC filed):** Car (`1,940/h`, incl. `1/6 ≈ 16.7%` taking direct off-avenue turns across 5 junctions and `760/h` cross-street cars across 7 signalized junctions), pedestrian (`240/h`, `30/h` at each of all **8** pedestrian-signalized intersections including mid-block `S04`), live signal timings, propulsion mix, and directional occupancy weights. Official Santo André LAI/e-SIC request **`#12001820269`** was filed `2026-12-26` (deadline **`2027-01-26`**) for DET's 51 PlanMob count stations, enforcement sensor series, and live signal timing sheets.
 
-### First Reproducible Experiment (`EXP-00..05` · 3 seeds · 0 teleports · 0 collisions)
-Built with `uv` + `eclipse-sumo` (`1.29.0.1` PyPI wheel) + Python TraCI. Fixed road network and identical `2,285` total trips across `EXP-00..04` (`person-hours lost = car×1.3 + bus×45 + ped×1.0`):
+### Audited `v0.4` Results (`EXP-00..08` · 10 Seeds `42..51` · 90 Runs · `--collision.check-junctions true`)
+- Every 120s plan has **0 static foe conflicts**, **100% link coverage**, **CONTRAN Vol. V** pedestrian walk (`>= 6s`) + Flashing Don't Walk clearance (`ceil(L / 1.1 m/s)`), and geometry-aware physical all-red clearance (`max(3s, ceil(via_len / 11 m/s) - 3s)`).
+- **Literal `0` teleports and `0` collisions in `70/70` normal runs (`EXP-00..06`)** and `0` unfinished trips in `90/90` runs; Common Random Numbers across runs; unweighted vehicle-hours led alongside 3 directional occupancy sensitivity tiers (`low 40/25`, `mid 70/40`, `high 110/60` pax NB/SB) and paired 95% Student-t CIs.
+- **Methodology demo caveat:** All deltas are measured against a **hypothetical unsynced reference (`offset = 0s`)**, not live city timings.
 
-| Experiment | Person-Hours Lost | Bus Speed | Car Stops | Cross-Street Max Queue | Cross Delay | Ped Wait |
-|---|---:|---:|---:|---:|---:|---:|
-| **EXP-00** Baseline (Unsynced 90s) | `452.5 ± 11.8` (ref) | `18.8 km/h` | `10.92` | `22.3` (ref) | `27.4s` | `12.9s` |
-| **EXP-01** Naive Green Steal (+15s Main / −15s Cross) *[Spillover Trap]* | `208.4 ± 3.0` (`-53.9%`) | `24.4 km/h` | `3.03` | **`32.3` (`+44.8%`)** | **`48.3s` (`+76.3%`)** | **`20.9s` (`+62.3%`)** |
-| **EXP-02** Green Wave (40 km/h NB offset, fair splits) | `351.6 ± 16.0` (`-22.3%`) | `21.2 km/h` | `9.58` | `15.0` (`-32.8%`) | `28.3s` | `13.2s` |
-| **EXP-03** Green Wave + Cycle-Preserving Queue-Guarded Bus TSP (`occ < 0.85`) | `302.4 ± 13.8` (`-33.2%`) | `21.7 km/h` | `6.00` | `17.7` (`-20.9%`) | `30.4s` | `14.8s` |
-| **EXP-04** Staggered Peak (±15 min, 15% cars) + GW + TSP | **`278.6 ± 35.4` (`-38.4%`)** | **`21.9 km/h`** | **`4.11`** | `18.3` (`-17.9%`) | `30.6s` | `15.3s` |
-| **EXP-05** Saturation Stress Test (1.25× Car Demand) *[Physics Ceiling]* | **`524.3 ± 19.2` (`+15.9%`)** | `18.5 km/h` | `14.59` | `21.0` | `33.5s` | `14.1s` |
+| Experiment | Trips | Unweighted Veh-Hr (`mean ± 95% CI`) | Paired Δ Veh-Hr (`vs ref`) | Person-Hr (`Low / Mid / High`) | ABD Speed (`NB Pure / SB Mixed*`) | Car Trip (`NB / SB`) | Cross Max Q (`veh`) | Ped Wait (`s`) | `Tele / Coll` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **EXP-00** Hypothetical Unsynced Ref (`offset=0s`) | 2,273 | `109.3 ± 5.7` | `0.0` | `368 / 501 / 678` | `20.5 / 14.1` | `522s / 387s` | `27.9` | `58.6s` | `0.0 / 0.0` |
+| **EXP-01** Realistic Car-Favor Split (`+15s` main, ABD concurrent) | 2,273 | `97.9 ± 6.3` | `-11.4 ± 3.7` (`-10.4%`) | `324 / 440 / 596` (`-12.1%`) | `20.8 / 15.7` | `487s / 357s` | **`30.9` (`+10.8%`)** | **`62.1s` (`+6.0%`)** | `0.0 / 0.0` |
+| **EXP-02** Sign-Fixed 40 km/h NB Green Wave | 2,273 | `73.3 ± 5.5` | **`-36.0 ± 3.5` (`-32.9%`)** | `281 / 392 / 540` (`-21.8%`) | `20.2 / 17.4` | `389s / 311s` | `23.7` (`-15.1%`) | `55.4s` (`-5.4%`) | `0.0 / 0.0` |
+| **EXP-03** Bidirectional Balanced Wave (`38 km/h`) | 2,273 | `87.8 ± 4.1` | `-21.5 ± 4.1` (`-19.6%`) | `322 / 446 / 611` (`-11.0%`) | `20.1 / 15.7` | `486s / 289s` | `23.6` (`-15.4%`) | `55.1s` (`-6.0%`) | `0.0 / 0.0` |
+| **EXP-04** NB Wave + CONTRAN-Safe `ABD-TSP` | 2,273 | `67.6 ± 5.4` | `-41.7 ± 3.7` (`-38.2%`) | `277 / 392 / 545` (`-21.8%`) | `20.0 / 17.1` | `357s / 308s` | `24.6` (`-11.8%`) | `56.4s` (`-3.8%`) | `0.0 / 0.0` |
+| **EXP-05** Peak-Out Stagger Alone (`15%` corridor cars ≈ `23%` core-peak) | 2,273 | `82.7 ± 0.8` | `-26.6 ± 5.2` (`-24.3%`) | `285 / 394 / 539` (`-21.4%`) | `20.5 / 17.1` | `409s / 357s` | `27.8` (`-0.4%`) | `58.2s` (`-0.7%`) | `0.0 / 0.0` |
+| **EXP-06** Combined Peak-Out Stagger + NB Wave + TSP | 2,273 | **`48.6 ± 0.8`** | **`-60.7 ± 5.5` (`-55.5%`)** | **`216 / 313 / 442` (`-37.5%`)** | `20.1 / 20.2` | **`286s / 276s`** | `24.9` (`-10.8%`) | `56.9s` (`-3.0%`) | `0.0 / 0.0` |
+| **EXP-07** Saturation Stress Control (`1.25×` Unsynced) | 2,758 | `241.9 ± 8.1` | `0.0` (ref) | `632 / 809 / 1045` | `20.5 / 10.5` | `846s / 521s` | `39.1` | `56.5s` | `0.1 / 0.1` |
+| **EXP-08** Saturation Stress Intervention (`1.25×` Wave + TSP) | 2,758 | `188.9 ± 6.6` | `-53.0 ± 5.5` (`-21.9%` vs `EXP-07`) | `510 / 661 / 862` (`-18.4%`) | `20.1 / 12.7` | `680s / 439s` | `37.0` (`-5.4%`) | `56.4s` (`-0.1%`) | `0.1 / 0.0` |
 
-### Key Honest Takeaways (Including What Failed)
-1. **Stealing green moves the jam (`EXP-01`):** Giving main-avenue traffic +15s from cross-streets blew up side-street queues (`+44.8%`), cross-street delay (`+76.3%`), and pedestrian waits (`+62.3%`).
-2. **Naive TSP broke the Green Wave:** Our first non-cycle-preserving TSP draft drifted intersection clocks out of sync and performed *worse* than Green Wave alone; switching to **cycle-preserving TSP with a `<0.85` downstream occupancy spillover guard** (blocking ~37/220 bus priority requests per hour) unlocked `-33.2%` person-hours without side-street spillover.
-3. **Hard physics ceiling (`EXP-05`):** +25% extra car demand wipes out all signal-timing gains (`+15.9%` worse than unsynced baseline).
+### Key Honest Takeaways (Including Negative & Null Results)
+1. **Coordination beats green-stealing (`EXP-02` vs `EXP-01`):** Stealing `+15s` from side streets only cuts `-10.4%` vehicle-hours while worsening cross-street queues (`+10.8%`) and pedestrian waits (`+6.0%`). Fair coordination cuts `-32.9%` vehicle-hours and lowers side-street queues (`-15.1%`).
+2. **Coordination beats staggering alone, and combining both is complementary (`EXP-02` vs `EXP-05` vs `EXP-06`):** Isolated coordination (`-32.9%` veh-h) beats isolated staggering (`-24.3%` veh-h, paired `-9.4 ± 5.1h` sig; cross queues `-14.7%` sig), while adding stagger on top of Wave + TSP cuts another `-18.9 ± 5.1h` (`-28.0%`) to reach `-55.5%` overall.
+3. **TSP shows zero Corredor ABD transit speed benefit in this model (`EXP-04` vs `EXP-02`):** Paired `EXP-04` vs `EXP-02` gives `0.0%` net person-hour change (`-0.1 ± 16.7h`, null) and `-0.13 ± 0.04 km/h` NB ABD speed — acting as a bus-triggered main-street green extension that speeds up NB cars (`-32s`) while slightly nudging cross queues (`+0.9` veh) and ped waits (`+0.9s`).
+4. **Hard volume ceiling (`EXP-07` vs `EXP-08`):** Under `+25%` car demand, Wave + TSP cushions delay by `-21.9%` vs. matched unsynced control, yet total delay remains `+73%` worse than `EXP-00`.
 
-Happy to open a PR to seed a new `Tokens4Humanity/traffic` repo (Apache-2.0, full SUMO + pytest + static interactive HTML viewer ready), and invite others to plug in cities that already publish open loop-detector counts (e.g., São Paulo CET, Portland, Zurich, or DET Santo André once our e-SIC reply arrives)!
+Live static viewer: `https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=en` (EN) / `?lang=pt` (PT-BR).

@@ -1,12 +1,15 @@
 """
 Mechanism, safety, and data-integrity tests for the Santo André Av. Pereira Barreto SUMO simulation.
 
-v0.3 Rigor Edition (fixes Opus 5.5 S7):
+v0.4 Rigor Edition (fixes Opus 5.5 N1-N7):
   - Tests ONLY physical mechanisms, safety invariants, and experimental contracts — ZERO story-fitted
-    outcome assertions (e.g., we never assert that EXP-04 must beat EXP-02 or EXP-05 must beat EXP-04).
+    outcome assertions (e.g., we never assert that EXP-04 must beat EXP-02 or EXP-06 must beat EXP-04).
   - Runs live SUMO TraCI verification of Green Wave offset direction (regression guard for C1).
   - Validates EVERY generated signal phase against SUMO's junction foe matrix (C4), 100% link
-    coverage (C6), and CONTRAN Vol. V pedestrian walk + clearance minimums (C5).
+    coverage (C6), CONTRAN Vol. V pedestrian walk + clearance minimums (C5), and geometry-aware
+    physical all-red clearance on joined junctions (N2).
+  - Verifies Common Random Numbers (CRN) across staggered and unstaggered runs (N7) and strict
+    per-run zero teleports & zero collisions across all 70 normal runs EXP-00..06 (N2).
 
 Run via: uv run pytest -q
 """
@@ -52,7 +55,12 @@ def test_real_osm_and_strict_gtfs_corridor_data():
     assert 2000.0 <= topo["nb_spine_length_m"] <= 2600.0
     assert topo["abd_nb_pure_busway_edges"] == len(topo["abd_nb_spine_edges"]) >= 20
     assert topo["cross_route_count"] >= 18
-    assert topo["ped_route_count"] >= 8
+    assert topo["turn_route_count"] >= 5
+    assert topo["ped_route_count"] >= 20
+    # All 8 pedestrian-signalized intersections (S01, S03..S09; S02 has 0 OSM crossings) covered (N6)
+    ped_tls_covered = {p["tls_id"] for p in topo["ped_routes"]}
+    expected_ped_tls = {t["tls_id"] for t in topo["corridor_tls"] if t["is_active_signal"] and t["ped_links"]}
+    assert ped_tls_covered == expected_ped_tls, f"Missing ped coverage at: {expected_ped_tls - ped_tls_covered}"
 
     # Real snapped GTFS Corredor ABD stations (Pilar, Estela, Gilda, Paraíso)
     snapped = topo["gtfs_stops_snapped"]
@@ -191,6 +199,22 @@ def test_stagger_conserves_trips_and_actually_flattens_core_peak(tmp_path):
     core5 = count_core_peak_cars(r5)
     assert core5 <= core0 - 150, f"Peak-out stagger failed to flatten core peak: {core0} -> {core5}"
 
+    # Verify Common Random Numbers (CRN): bus dwells & pedestrian departures are bit-identical (N7)
+    def extract_bus_and_ped_signature(rou_file: Path) -> list:
+        root = ET.parse(rou_file).getroot()
+        sig = []
+        for e in root:
+            if e.tag == "vehicle" and e.attrib["id"].startswith(("trolley_", "bus_")):
+                stops = [(s.attrib["lane"], s.attrib["duration"]) for s in e.findall("stop")]
+                sig.append((e.attrib["id"], e.attrib["depart"], stops))
+            elif e.tag == "person":
+                sig.append((e.attrib["id"], e.attrib["depart"]))
+        return sig
+
+    assert extract_bus_and_ped_signature(r0) == extract_bus_and_ped_signature(r5), (
+        "Staggering perturbed bus dwell times or pedestrian departures (CRN violated)"
+    )
+
 
 def test_experiment_results_contract_seeds_safety_and_transparency():
     """Contract-only test on results (ZERO outcome-fitted story assertions!)."""
@@ -203,34 +227,41 @@ def test_experiment_results_contract_seeds_safety_and_transparency():
 
     assert "UNCALIBRATED ASSUMPTION" in summary["epistemic_notes"]["car_and_ped_volumes"]
     assert "e-SIC" in summary["epistemic_notes"]["car_and_ped_volumes"]
+    assert len(summary.get("paired_comparisons", [])) >= 5
 
     by_id = {e["exp_id"]: e for e in summary["experiments"]}
-    expected_ids = ["EXP-00", "EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05", "EXP-06", "EXP-07"]
+    expected_ids = [
+        "EXP-00", "EXP-01", "EXP-02", "EXP-03", "EXP-04",
+        "EXP-05", "EXP-06", "EXP-07", "EXP-08",
+    ]
     assert list(by_id.keys()) == expected_ids
 
-    # >= 10 seeds per experiment with 95% CIs (fixes S7)
+    # >= 10 seeds per experiment with 95% CIs & paired per-seed deltas (S7, N7)
     for eid in expected_ids:
         assert len(by_id[eid]["seeds"]) >= 10, f"{eid} must have >= 10 seeds"
         for req_key in (
             "veh_hours_total_mean", "veh_hours_total_ci95",
+            "paired_delta_veh_hours_total_mean", "paired_delta_veh_hours_total_ci95",
             "person_hours_lost_mean", "person_hours_low_occ_mean", "person_hours_high_occ_mean",
             "trolley_nb_speed_kmh_mean", "trolley_sb_speed_kmh_mean",
             "car_nb_mean_time_s_mean", "car_sb_mean_time_s_mean",
         ):
             assert req_key in by_id[eid], f"Missing required transparent metric {req_key} in {eid}"
-    assert len(runs) >= 80
+    assert len(runs) >= 90
 
-    # Identical trip counts across EXP-00..05 and paired identical 1.25x trip counts across EXP-06..07
+    # Identical trip counts across EXP-00..06 and paired identical 1.25x trip counts across EXP-07..08
     base_trips = by_id["EXP-00"]["total_trips"]
-    for eid in ("EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05"):
+    for eid in ("EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05", "EXP-06"):
         assert by_id[eid]["total_trips"] == base_trips, f"Trip count mismatch in {eid}"
-    assert by_id["EXP-06"]["total_trips"] == by_id["EXP-07"]["total_trips"]
-    assert by_id["EXP-06"]["car_total_trips"] == int(round(by_id["EXP-00"]["car_total_trips"] * 1.25))
+    assert by_id["EXP-07"]["total_trips"] == by_id["EXP-08"]["total_trips"]
+    assert by_id["EXP-07"]["car_total_trips"] == int(round(by_id["EXP-00"]["car_total_trips"] * 1.25))
 
-    # Strict completeness & junction-checked safety telemetry across all 80 runs (--collision.check-junctions true)
+    # Strict per-run completeness across all 90 runs & strict per-run ZERO teleports / ZERO collisions
+    # across all 70 normal-demand runs (EXP-00..06) with --collision.check-junctions true (N2!)
+    normal_ids = {"EXP-00", "EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05", "EXP-06"}
     for row in runs:
         assert int(row["unfinished_measured"]) == 0, f"Unfinished measured trip in {row['exp_id']} seed={row['seed']}"
         assert int(row["uninserted_vehicles"]) == 0, f"Uninserted vehicle in {row['exp_id']} seed={row['seed']}"
-    for eid in ("EXP-00", "EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05"):
-        assert by_id[eid]["collisions_mean"] <= 0.15, f"Elevated junction collisions in {eid}: {by_id[eid]['collisions_mean']}"
-        assert by_id[eid]["teleports_mean"] <= 0.30, f"Elevated teleports in {eid}: {by_id[eid]['teleports_mean']}"
+        if row["exp_id"] in normal_ids:
+            assert int(row["teleports"]) == 0, f"Teleport in normal run {row['exp_id']} seed={row['seed']}: {row['teleports']}"
+            assert int(row["collisions"]) == 0, f"Collision in normal run {row['exp_id']} seed={row['seed']}: {row['collisions']}"

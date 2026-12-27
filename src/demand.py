@@ -1,17 +1,24 @@
 """
 Deterministic rush-hour demand generator for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
 
-v0.3 Rigor Edition (fixes C2, C6, S4, S5, S8):
+v0.4 Rigor Edition (fixes Opus 5.5 N1, N6, N7):
   - Adds a 15-minute warm-up period [0, 900s) before the 1-hour measurement window [900, 4500s)
     so the network does not start unrealistically empty.
   - Uses ONLY strict Av. Pereira Barreto / Corredor ABD ARTESP GTFS routes (6 routes:
     5 Corredor ABD trunk lines 285/286/287/287PIR/287UBUS + 1 mixed avenue line 196).
   - Places stops at real GPS-snapped GTFS station coordinates (Parada Metropolitana Pilar,
     Estela, Gilda, Paraíso + real Av. Pereira Barreto roadside stops) with stochastic dwell.
-  - Adds realistic corridor-to-cross-street turning movements (~18% of corridor cars turn off)
-    and distributes cross-street demand across ALL signalized cross-streets (including S01 & S08).
-  - Fixes peak-staggering so shifted core-peak cars move cleanly OUTSIDE the 30-min peak into
-    the morning shoulders while conserving exact trip counts in the measurement window.
+  - Adds direct corridor-to-cross-street turning movements (~16.7%, 1 in 6 corridor cars exiting
+    directly off Av. Pereira Barreto onto side streets) and distributes cross-street demand evenly
+    across the 7 signalized cross-street junctions without untagged OSM median nodes (S01, S02,
+    S03, S05, S06, S07, S09; S04 is a mid-block ped crossing and S08 has untagged median nodes).
+  - Distributes crossing pedestrians evenly across all 8 pedestrian-signalized intersections
+    (S01, S03, S04, S05, S06, S07, S08, S09; S02 has no pedestrian crossings in OSM).
+  - Uses an isolated RNG (`seed + 10_000`) for peak-out staggering (Common Random Numbers) so
+    staggered and unstaggered runs under the same seed share identical bus dwell times and
+    pedestrian departure times. Staggering shifts 15% of ALL corridor cars (~23% of core-peak
+    corridor departures; cross-street cars untouched) into the morning shoulders while conserving
+    exact hourly trip counts.
 
 Epistemic labeling:
   - Bus schedules (07:00-08:00 weekday departures) & station coordinates: OBSERVED (ARTESP GTFS 2026-12-03).
@@ -30,13 +37,13 @@ MEASURE_WINDOW_S = 3600
 MEASURE_START_S = WARMUP_S              # 900s
 MEASURE_END_S = WARMUP_S + MEASURE_WINDOW_S  # 4500s
 
-# Uncalibrated baseline 1-hour rush-hour demand assumptions (FIXED across EXP-00..05).
-# Only EXP-06 & EXP-07 scale car demand by 1.25x as paired saturation stress controls.
+# Uncalibrated baseline 1-hour rush-hour demand assumptions (FIXED across EXP-00..06).
+# Only EXP-07 & EXP-08 scale car demand by 1.25x as paired saturation stress controls.
 BASE_NB_CARS = 640
 BASE_SB_CARS = 540
 BASE_CROSS_CARS = 760
 BASE_PEDESTRIANS = 240
-TURN_FRACTION = 0.18  # ~18% of corridor cars turn onto cross-streets instead of driving end-to-end
+TURN_EVERY_N = 6  # 1 in 6 (~16.7%) of corridor NB/SB cars exit directly onto cross-streets
 
 # Real Corredor ABD trunk lines operated by Next Mobilidade (mixed articulated trolleybus/BRT fleet)
 ABD_TRUNK_ROUTES = {"285", "286", "287", "287PIR", "287UBUS"}
@@ -124,13 +131,15 @@ def generate_routes_file(
     """
     Write deterministic SUMO routes file (.rou.xml) with:
       - 15-min warm-up traffic [0, 900s) tagged `wu_*` (excluded from measurement KPIs)
-      - 1-hour measured rush-hour traffic [900, 4500s) with identical trip counts across EXP-00..05:
-          * Corridor NB & SB cars (~82% through + ~18% turning off onto cross-streets)
-          * Cross-street cars across ALL signalized cross-streets (including S01 & S08)
+      - 1-hour measured rush-hour traffic [900, 4500s) with identical trip counts across EXP-00..06:
+          * Corridor NB & SB cars (~83.3% through + ~16.7% direct exits onto cross-streets)
+          * Cross-street cars evenly distributed across the 7 signalized cross-street junctions
+            (S01, S02, S03, S05, S06, S07, S09)
           * Real ARTESP Corredor ABD trunk departures (lines 285/286/287/287PIR/287UBUS) stopping
             at GPS-snapped Parada Metropolitana stations (Pilar, Estela, Gilda, Paraíso)
           * Real ARTESP mixed-lane route 196 stopping at GPS-snapped Av. Pereira Barreto stops
-          * Crossing pedestrians across all signalized crossings
+          * Crossing pedestrians evenly distributed across all 8 pedestrian-signalized junctions
+            (S01, S03, S04, S05, S06, S07, S08, S09)
     """
     rng = random.Random(seed)
     root = ET.Element("routes")
@@ -224,13 +233,15 @@ def generate_routes_file(
     cross_times = _peak_weighted_departures(rng, n_cross)
 
     if stagger_fraction > 0.0:
-        nb_times = _apply_peak_out_stagger(rng, nb_times, fraction=stagger_fraction)
-        sb_times = _apply_peak_out_stagger(rng, sb_times, fraction=stagger_fraction)
+        # Isolated RNG preserves Common Random Numbers (CRN) for bus dwells & ped departures (N7)
+        stagger_rng = random.Random(seed + 10_000)
+        nb_times = _apply_peak_out_stagger(stagger_rng, nb_times, fraction=stagger_fraction)
+        sb_times = _apply_peak_out_stagger(stagger_rng, sb_times, fraction=stagger_fraction)
 
-    # Corridor NB cars (~82% through + ~18% turning off onto cross-streets)
+    # Corridor NB cars (~83.3% through + ~16.7% direct exits onto side streets)
     for i, t in enumerate(nb_times):
-        if nb_turn_routes and (i % 6 == 0):  # ~16.7% turning off NB
-            tr = nb_turn_routes[(i // 6) % len(nb_turn_routes)]
+        if nb_turn_routes and (i % TURN_EVERY_N == 0):
+            tr = nb_turn_routes[(i // TURN_EVERY_N) % len(nb_turn_routes)]
             rid = tr["id"]
             vid = f"car_nb_turn_{i:04d}"
         else:
@@ -239,10 +250,10 @@ def generate_routes_file(
         v = ET.Element("vehicle", id=vid, type="car", route=rid, depart=f"{t:.1f}", departLane="best", departSpeed="max")
         events.append((t, vid, v))
 
-    # Corridor SB cars (~82% through + ~18% turning off onto cross-streets)
+    # Corridor SB cars (~83.3% through + ~16.7% direct exits onto side streets)
     for i, t in enumerate(sb_times):
-        if sb_turn_routes and (i % 6 == 0):
-            tr = sb_turn_routes[(i // 6) % len(sb_turn_routes)]
+        if sb_turn_routes and (i % TURN_EVERY_N == 0):
+            tr = sb_turn_routes[(i // TURN_EVERY_N) % len(sb_turn_routes)]
             rid = tr["id"]
             vid = f"car_sb_turn_{i:04d}"
         else:
@@ -251,7 +262,7 @@ def generate_routes_file(
         v = ET.Element("vehicle", id=vid, type="car", route=rid, depart=f"{t:.1f}", departLane="best", departSpeed="max")
         events.append((t, vid, v))
 
-    # Cross-street cars distributed evenly across ALL signalized cross-street junctions (including S01 & S08!)
+    # Cross-street cars distributed evenly across the 7 signalized cross-street junctions
     tls_groups: dict[str, list[dict]] = {}
     for cr in cross_routes:
         tls_groups.setdefault(cr["tls_id"], []).append(cr)
@@ -298,13 +309,19 @@ def generate_routes_file(
             ET.SubElement(v, "stop", lane=st["lane_id"], endPos=f"{st['end_pos_m']:.1f}", duration=f"{dwell:.1f}", friendlyPos="true")
         events.append((t, vid, v))
 
-    # Pedestrians crossing Av. Pereira Barreto at ALL signalized crosswalks
+    # Pedestrians distributed evenly across all pedestrian-signalized intersections (incl. S04!)
     ped_routes = topo["ped_routes"]
     ped_times = _peak_weighted_departures(rng, BASE_PEDESTRIANS)
     n_peds_written = 0
     if ped_routes:
+        ped_tls_groups: dict[str, list[dict]] = {}
+        for pr in ped_routes:
+            ped_tls_groups.setdefault(pr["tls_id"], []).append(pr)
+        ped_tls_keys = sorted(ped_tls_groups.keys())
         for i, t in enumerate(ped_times):
-            pr = ped_routes[i % len(ped_routes)]
+            pk = ped_tls_keys[i % len(ped_tls_keys)]
+            pgrp = ped_tls_groups[pk]
+            pr = pgrp[(i // len(ped_tls_keys)) % len(pgrp)]
             p = ET.Element("person", id=f"ped_{i:04d}", depart=f"{t:.1f}")
             ET.SubElement(p, "walk", **{"from": pr["from_edge"], "to": pr["to_edge"]})
             events.append((t, p.attrib["id"], p))

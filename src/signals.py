@@ -1,19 +1,17 @@
 """
 Signal timing plan generator for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
 
-v0.3 Rigor & Safety Edition (fixes C1, C4, C5, C6, S1):
+v0.4 Rigor & Safety Edition (fixes Opus 5.5 N2 + C1/C4/C5/C6/S1):
   - Zero-foe 100%-coverage DSATUR stage builder validated directly against SUMO's junction
     foe matrix (`foe_pairs` from <request foes> + shared target lanes). Zero G/G conflicts.
   - Every single movement and pedestrian crossing (including S08 Rua Caminho do Pilar through
     links and all crosswalks) receives green in at least one legal conflict-free stage.
   - CONTRAN Vol. V compliant pedestrian walk (>= 6s) + Flashing Don't Walk clearance
     (`ceil(crossing_length / 1.1 m/s)` seconds of pedestrian red before conflicting vehicles turn green).
+  - Geometry-aware CONTRAN/ITE red clearance (`allred_s = max(3s, ceil(max_drop_via / 11.0) - 3s)`),
+    giving giant joined junctions like S05 (79-101m internal crossing boxes) the physical intergreen
+    required to clear exiting vehicles before conflicting movements turn green.
   - Exact SUMO offset sign verified in TraCI: positive `offset` delays Phase 0 to `t ≡ +offset (mod C)`.
-  - Supports:
-      * Unsynced hypothetical reference (`offset = 0s`)
-      * Realistic car-favoring split (`+main_delta_s`, keeping ABD concurrent — no rigged strawman)
-      * One-way NB or SB green wave (exposing the real opposing-direction trade-off)
-      * Bidirectional balanced green wave (`wave_direction="BOTH"`, MAXBAND-style optimizer)
 """
 from __future__ import annotations
 
@@ -23,10 +21,12 @@ from pathlib import Path
 
 CYCLE_S = 120.0
 YELLOW_S = 3.0
-ALLRED_S = 3.0  # Full 6s intergreen (3s yellow + 3s all-red) for wide divided arterial clearance
-MIN_VEH_GREEN_S = 10.0
+ALLRED_S = 3.0            # Minimum all-red clearance; widened physically for >66m joined junction boxes
+VEH_CLEAR_SPEED_MS = 11.0 # Conservative cross-street clearing speed (~40 km/h) for physical all-red
+MIN_VEH_GREEN_S = 10.0    # Primary arterial / cross stage minimum vehicle green
+MIN_OVERLAP_GREEN_S = 7.0 # CONTRAN Vol. V minimum for minor/overlap vehicle stages without ped clearance
 PED_WALK_MIN_S = 6.0
-PED_WALK_SPEED_MS = 1.1  # Conservative CONTRAN Vol. V clearance speed (1.1-1.2 m/s)
+PED_WALK_SPEED_MS = 1.1   # Conservative CONTRAN Vol. V clearance speed (1.1-1.2 m/s)
 
 
 def _foe_map(tls_entry: dict) -> dict[int, set[int]]:
@@ -41,6 +41,10 @@ def _foe_map(tls_entry: dict) -> dict[int, set[int]]:
 
 def _crossing_map(tls_entry: dict) -> dict[int, float]:
     return {int(k): float(v) for k, v in tls_entry.get("crossing_lengths_m", {}).items()}
+
+
+def _via_len_map(tls_entry: dict) -> dict[int, float]:
+    return {int(k): float(v) for k, v in tls_entry.get("via_lengths_m", {}).items()}
 
 
 def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
@@ -131,9 +135,10 @@ def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
         peds_in_stage = {k for k in st if k in crossings}
         max_len = max((crossings[k] for k in peds_in_stage), default=0.0)
         ped_clear_s = float(math.ceil(max_len / PED_WALK_SPEED_MS)) if max_len > 0 else 0.0
-        min_green_s = max(MIN_VEH_GREEN_S, (PED_WALK_MIN_S + ped_clear_s) if ped_clear_s > 0 else MIN_VEH_GREEN_S)
         is_primary_main = idx in primary_main_indices
         is_overlap = (not is_primary_main) and bool(st & main_prio_set)
+        base_veh_min = MIN_OVERLAP_GREEN_S if is_overlap else MIN_VEH_GREEN_S
+        min_green_s = max(base_veh_min, (PED_WALK_MIN_S + ped_clear_s) if ped_clear_s > 0 else base_veh_min)
         stages.append(
             {
                 "kind": "main" if is_primary_main else ("main_overlap" if is_overlap else "cross"),
@@ -155,7 +160,7 @@ def build_clean_cycle_phases(
     Build an exact `target_cycle_s` (120.0s) conflict-free signal cycle with:
       - 100% link coverage (zero permanently-red movements or crossings)
       - Exact CONTRAN Vol. V pedestrian walk + Flashing Don't Walk clearance before conflicting greens
-      - Safe 3s yellow + 2s all-red intergreen on every dropping link
+      - Geometry-aware yellow (3s) + physical all-red clearance (`>= 3s`, widened for >66m joined junctions)
       - Realistic `main_delta_s` reallocation (respecting every stage's CONTRAN minimum green)
     """
     n_links = tls_entry["num_links"]
@@ -176,12 +181,22 @@ def build_clean_cycle_phases(
             }
         ]
 
-    intergreen = YELLOW_S + ALLRED_S
-    avail_green = target_cycle_s - n_stages * intergreen
+    via_lens = _via_len_map(tls_entry)
+    # Compute stage-specific physical all-red clearance from exact internal via-lane lengths
+    stage_allreds: list[float] = []
+    for i, st in enumerate(stages):
+        nxt = stages[(i + 1) % n_stages]
+        dropping_veh = (st["links"] - nxt["links"]) - st["ped_links"]
+        max_drop_via = max((via_lens.get(k, 0.0) for k in dropping_veh), default=0.0)
+        phys_ar = max(ALLRED_S, float(math.ceil(max_drop_via / VEH_CLEAR_SPEED_MS) - YELLOW_S))
+        stage_allreds.append(phys_ar)
+
+    total_intergreen = sum(YELLOW_S + ar for ar in stage_allreds)
+    avail_green = target_cycle_s - total_intergreen
     min_sum = sum(s["min_green_s"] for s in stages)
     if avail_green < min_sum:
         raise ValueError(
-            f"Cycle {target_cycle_s}s too short for CONTRAN minimums at {tls_entry['tls_id']}: "
+            f"Cycle {target_cycle_s}s too short for CONTRAN minimums + physical clearance at {tls_entry['tls_id']}: "
             f"avail={avail_green}s < min_sum={min_sum}s"
         )
 
@@ -269,15 +284,16 @@ def build_clean_cycle_phases(
             }
         )
 
-        # 4. All-red clearance (only staying non-conflicting overlap links remain 'G')
+        # 4. All-red clearance (geometry-aware; only staying non-conflicting overlap links remain 'G')
+        ar_s = stage_allreds[i]
         red_state = "".join("G" if k in staying_green else "r" for k in range(n_links))
         phases.append(
             {
-                "duration": ALLRED_S,
+                "duration": ar_s,
                 "state": red_state,
                 "kind": "allred",
                 "stage_idx": i,
-                "min_duration_s": ALLRED_S,
+                "min_duration_s": ar_s,
                 "ped_clear_s": 0.0,
             }
         )

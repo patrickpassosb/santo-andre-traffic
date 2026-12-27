@@ -2,18 +2,22 @@
 """
 Reproducible TraCI experiment runner for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
 
-v0.3 Rigor & Safety Edition (addresses all Opus 5.5 adversarial audit findings C1-C7, S1-S8):
-  - Fixed SUMO Green Wave offset sign (+travel_t % C), verified live in TraCI.
+v0.4 Rigor & Safety Edition (fixes Opus 5.5 N1-N7):
+  - Dedicated stagger-only ablation (EXP-05) separated from combined Stagger + Wave + TSP (EXP-06)
+    so isolated and incremental effects are cleanly attributed (N1).
+  - Direct Av. Pereira Barreto turn exits + geometry-aware physical all-red clearance on joined
+    junctions restore literal per-run 0 teleports & 0 collisions across normal runs with
+    `--collision.check-junctions true` (N2).
+  - Fixed SUMO Green Wave offset sign (+travel_t % C), verified live in TraCI (C1).
   - Strictly conflict-free 100%-link-coverage 120s plans with CONTRAN Vol. V pedestrian walk +
     Flashing Don't Walk clearance, enforced as hard floors in both static plans and TraCI TSP.
-  - `--collision.check-junctions true` ALWAYS enabled across every SUMO run.
-  - 15-minute warm-up [0, 900s) before 1-hour measured rush hour [900, 4500s) + 900s clean drain.
-  - Full departDelay included in delay & person-hours; unfinished/uninserted vehicles tracked.
-  - Boarding buses excluded from ABD median signal-queue counts.
-  - Per-direction speeds/delays (NB vs SB), unweighted vehicle-hours by mode, per-junction
-    cross-street queues, and 3-tier occupancy sensitivity (low 40/25, mid 70/40, high 110/60 pax).
-  - Paired 1.25x saturation controls (EXP-06 unsynced vs EXP-07 bidirectional GW + ABD-TSP).
-  - 10 deterministic seeds (42..51) with 95% confidence intervals & paired per-seed deltas.
+  - TSP controller extends the final Stage-0 vehicle-green phase (after ped_clear starts where
+    present) and only triggers early return on the final cross stage before Stage 0 (N4).
+  - Pedestrians routed evenly across all 8 pedestrian-signalized intersections including S04 (N6).
+  - Common Random Numbers (CRN) across staggered/unstaggered runs + true paired per-seed deltas
+    and 95% Student-t CIs in results/summary.json (N7).
+  - Paired 1.25x saturation controls (EXP-07 unsynced vs EXP-08 NB Green Wave + ABD-TSP).
+  - 10 deterministic seeds (42..51) x 9 experiments = 90 runs.
 """
 from __future__ import annotations
 
@@ -49,7 +53,7 @@ RESULTS_DIR = ROOT / "results"
 RAW_RUNS_DIR = RESULTS_DIR / "raw_runs"
 
 DEFAULT_SEEDS = list(range(42, 52))  # 10 deterministic seeds (fixes S7!)
-SIM_END_S = MEASURE_END_S + 1200     # 900s warm-up + 3600s rush hour + 1200s drain = 5700s
+SIM_END_S = MEASURE_END_S + 2700     # 900s warm-up + 3600s rush hour + 2700s clean drain (exits early when empty)
 QUEUE_POLL_INTERVAL_S = 5
 
 # Master-clock CONTRAN-safe ABD-TSP parameters
@@ -114,23 +118,30 @@ EXPERIMENTS: list[ExperimentSpec] = [
     ),
     ExperimentSpec(
         exp_id="EXP-05",
-        name="Peak-Out Stagger (15% Core-Peak Cars to Shoulders) + NB Wave + ABD-TSP",
-        short_label="Stagger + TSP",
-        role="intervention",
+        name="Peak-Out Stagger Alone (15% of Corridor Cars = ~23% Core-Peak to Shoulders; Unsynced)",
+        short_label="Stagger Alone",
+        role="intervention_stagger",
+        stagger_fraction=0.15,
+    ),
+    ExperimentSpec(
+        exp_id="EXP-06",
+        name="Combined Peak-Out Stagger (15% Corridor Cars) + NB Green Wave + ABD-TSP",
+        short_label="Stagger + Wave+TSP",
+        role="intervention_combined",
         green_wave_speed_kmh=40.0,
         wave_direction="NB",
         tsp_enabled=True,
         stagger_fraction=0.15,
     ),
     ExperimentSpec(
-        exp_id="EXP-06",
+        exp_id="EXP-07",
         name="Saturation Stress Control (1.25× Car Demand, Unsynced Reference)",
         short_label="1.25× Unsynced",
         role="stress_control",
         demand_scale=1.25,
     ),
     ExperimentSpec(
-        exp_id="EXP-07",
+        exp_id="EXP-08",
         name="Saturation Stress Intervention (1.25× Car Demand, NB Wave + ABD-TSP)",
         short_label="1.25× Wave+TSP",
         role="stress_intervention",
@@ -509,11 +520,18 @@ def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict, port: in
                         max(0.0, meta["phases"][ci]["duration"] - meta["phases"][ci]["min_duration_s"])
                         for ci in meta["cross_phase_indices"]
                     )
+                    # Stage 0's final vehicle-green phase (extend ped_clear where present so cars
+                    # get green extension right before yellow, never 9-30s prematurely during walk!)
+                    stage0_last_veh_ph = (
+                        1 if (len(meta["phases"]) > 1 and meta["phases"][1]["kind"] == "ped_clear") else 0
+                    )
+                    # Only trigger early return from the final cross stage immediately preceding Stage 0
+                    last_cross_green_ph = meta["cross_phase_indices"][-1]
 
                     action_kind: str | None = None
                     action_sec = 0.0
                     if (
-                        cur_ph == 0
+                        cur_ph == stage0_last_veh_ph
                         and 0.0 < rem_s <= 10.0
                         and cross_room >= 2.5
                         and not best_waiting
@@ -521,8 +539,8 @@ def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict, port: in
                     ):
                         action_kind = "extend"
                         action_sec = min(TSP_MAX_EXTEND_S, cross_room, max(2.5, math.ceil(best_eta - rem_s + 2.0)))
-                    elif cur_ph in meta["cross_phase_indices"]:
-                        # Strictly enforce CONTRAN Vol. V minimum duration on THIS cross/ped phase!
+                    elif cur_ph == last_cross_green_ph:
+                        # Strictly enforce CONTRAN Vol. V minimum duration on THIS final cross/ped phase!
                         ph_min = meta["phases"][cur_ph]["min_duration_s"]
                         elapsed = step - entered_t
                         trim_room = max(0.0, (elapsed + rem_s) - ph_min)
@@ -685,8 +703,12 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
             row[f"{f}_ci95"] = _ci95(vals)
         summary_rows.append(row)
 
-    # Compute honest deltas vs appropriate matched-demand control (EXP-00 for 1.0x, EXP-06 for 1.25x!)
+    # Compute honest deltas vs appropriate matched-demand control (EXP-00 for 1.0x, EXP-07 for 1.25x!)
+    # PLUS true paired per-seed deltas and paired 95% Student-t CIs (fixes N7!)
     by_id = {r["exp_id"]: r for r in summary_rows}
+    runs_by_exp_seed: dict[str, dict[int, dict]] = {
+        eid: {r["seed"]: r for r in runs} for eid, runs in by_exp.items()
+    }
     delta_keys = (
         "veh_hours_total_mean",
         "person_hours_lost_mean",
@@ -704,8 +726,38 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
         "cross_mean_delay_s_mean",
         "ped_mean_wait_s_mean",
     )
+    paired_fields = (
+        "veh_hours_total",
+        "person_hours_lost",
+        "trolley_nb_speed_kmh",
+        "trolley_sb_speed_kmh",
+        "cross_max_queue_veh",
+        "ped_mean_wait_s",
+    )
+
+    def _paired_contrast(exp_a: str, exp_b: str, label: str) -> dict | None:
+        if exp_a not in runs_by_exp_seed or exp_b not in runs_by_exp_seed:
+            return None
+        shared = sorted(set(runs_by_exp_seed[exp_a]) & set(runs_by_exp_seed[exp_b]))
+        if not shared:
+            return None
+        out = {"label": label, "exp": exp_a, "ref": exp_b, "n_seeds": len(shared)}
+        for f in paired_fields:
+            diffs = [float(runs_by_exp_seed[exp_a][s][f]) - float(runs_by_exp_seed[exp_b][s][f]) for s in shared]
+            refs = [float(runs_by_exp_seed[exp_b][s][f]) for s in shared]
+            mean_d = round(statistics.mean(diffs), 2)
+            ci_d = _ci95(diffs)
+            ref_m = statistics.mean(refs)
+            out[f] = {
+                "delta_mean": mean_d,
+                "delta_ci95": ci_d,
+                "delta_pct": round(mean_d / ref_m * 100.0, 1) if ref_m > 0 else 0.0,
+                "ci_excludes_zero": abs(mean_d) > ci_d and ci_d > 0.0,
+            }
+        return out
+
     for r in summary_rows:
-        ref_id = "EXP-06" if r["exp_id"] in ("EXP-06", "EXP-07") and "EXP-06" in by_id else "EXP-00"
+        ref_id = "EXP-07" if r["exp_id"] in ("EXP-07", "EXP-08") and "EXP-07" in by_id else "EXP-00"
         ref = by_id.get(ref_id)
         r["delta_reference_exp"] = ref_id
         if not ref:
@@ -715,16 +767,38 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
             r[f"delta_pct_{k.removesuffix('_mean')}"] = (
                 round((r[k] - bval) / bval * 100.0, 1) if bval > 0 else 0.0
             )
+        shared_seeds = sorted(set(runs_by_exp_seed.get(r["exp_id"], {})) & set(runs_by_exp_seed.get(ref_id, {})))
+        for f in paired_fields:
+            diffs = [
+                float(runs_by_exp_seed[r["exp_id"]][s][f]) - float(runs_by_exp_seed[ref_id][s][f])
+                for s in shared_seeds
+            ]
+            r[f"paired_delta_{f}_mean"] = round(statistics.mean(diffs), 2) if diffs else 0.0
+            r[f"paired_delta_{f}_ci95"] = _ci95(diffs) if len(diffs) > 1 else 0.0
+
+    paired_comparisons = [
+        c
+        for c in (
+            _paired_contrast("EXP-02", "EXP-00", "NB Green Wave Alone vs Hypothetical Ref"),
+            _paired_contrast("EXP-05", "EXP-00", "Peak-Out Stagger Alone vs Hypothetical Ref"),
+            _paired_contrast("EXP-02", "EXP-05", "NB Green Wave Alone vs Peak-Out Stagger Alone"),
+            _paired_contrast("EXP-04", "EXP-02", "Incremental ABD-TSP on top of NB Green Wave"),
+            _paired_contrast("EXP-06", "EXP-04", "Incremental Peak-Out Stagger on top of Wave + TSP"),
+            _paired_contrast("EXP-08", "EXP-07", "1.25x Saturation: Wave + TSP vs Matched Unsynced"),
+        )
+        if c is not None
+    ]
 
     return {
-        "version": "0.3-rigor-audit-fixed",
+        "version": "0.4-rigor-audit-clean",
         "corridor": "Av. Pereira Barreto & Corredor ABD (Av. Ramiro Colleoni to Av. Lauro Gomes), Santo André, SP",
         "esic_protocol": {"number": "12001820269", "filed": "2026-12-26", "deadline": "2027-01-26"},
         "epistemic_notes": {
-            "road_network": "Observed geometry (OpenStreetMap Overpass -> SUMO netconvert); signal phases/splits are hypothetical CONTRAN-compliant designs pending real DET timing sheets.",
+            "road_network": "Observed geometry (OpenStreetMap Overpass -> SUMO netconvert); signal phases/splits are hypothetical CONTRAN-compliant designs pending real DET timing sheets. OSM maps the central Corredor ABD busway one-way NB north of S08, so SB trunk buses run in mixed car lanes.",
             "bus_schedules": "Observed schedules & station coordinates (ARTESP GTFS 2026-12-03, strictly filtered to 6 routes on Av. Pereira Barreto / Corredor ABD); propulsion mix (trolleybus vs articulated BRT) is ASSUMPTION.",
             "car_and_ped_volumes": "UNCALIBRATED ASSUMPTION (Pending DET e-SIC protocol 12001820269 for Santo André's 51 PlanMob stations & real timing sheets).",
             "trolleybus_occupancy": "ASSUMPTION — reported across 3 directional tiers: low (40 NB / 25 SB), mid primary (70 NB / 40 SB), high (110 NB / 60 SB), alongside unweighted vehicle-hours by mode.",
+            "stagger_definition": "Shifts 15% of all corridor cars (177 cars = ~23% of core-peak corridor departures; cross-street cars untouched) into the 07:00-07:15 and 07:45-08:00 shoulders while conserving exact hourly trips; real-world institutional achievability is not modeled.",
             "planmob_reference_speeds_kmh": {
                 "municipal_bus": 14.76,
                 "intermunicipal_bus": 13.13,
@@ -742,6 +816,8 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
             "abd_nb_pure_busway_edges": topo.get("abd_nb_pure_busway_edges", 0),
             "cross_routes": topo["cross_route_count"],
             "turn_routes": topo.get("turn_route_count", 0),
+            "ped_routes": topo.get("ped_route_count", 0),
+            "ped_signalized_junctions_covered": len({p["tls_id"] for p in topo.get("ped_routes", [])}),
             "artesp_routes_count": gtfs["corridor_route_count"],
             "artesp_07_08_bus_trips": sum(
                 1 for b in gtfs["weekday_peak_departures"] if 0 <= b["dep_offset_sec_from_0700"] < 3600
@@ -768,6 +844,7 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
             }
             for i, t in enumerate(topo["corridor_tls"])
         ],
+        "paired_comparisons": paired_comparisons,
         "experiments": summary_rows,
     }
 
@@ -789,7 +866,7 @@ def main() -> int:
 
     jobs = [(idx, spec, seed) for idx, (spec, seed) in enumerate((s, sd) for s in selected for sd in seeds)]
     workers = min(len(jobs), max(1, (os.cpu_count() or 4) - 2), 10)
-    print(f"Running {len(jobs)} SUMO v0.3 simulations (--collision.check-junctions true) across {workers} workers...", flush=True)
+    print(f"Running {len(jobs)} SUMO v0.4 simulations (--collision.check-junctions true) across {workers} workers...", flush=True)
 
     all_runs: list[dict] = []
     if workers <= 1:

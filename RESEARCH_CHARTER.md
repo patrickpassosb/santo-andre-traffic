@@ -12,25 +12,25 @@ Adapted directly from Tokens4Humanity's research protocol:
 
 | Label | Minimum Supporting Record |
 |---|---|
-| **Observed** | Primary public source URL, exact dataset/document identifier, retrieval date, and SHA-256 hash where downloaded (e.g., OSM Overpass export, ARTESP GTFS, PlanMob Santo André PDF). |
+| **Observed** | Primary public source URL, exact dataset/document identifier, retrieval date, and SHA-256 hash where downloaded (e.g., OSM Overpass export, strictly filtered ARTESP GTFS, PlanMob Santo André PDF). |
 | **Measured** | Direct empirical count or sensor series with units, timestamp, 15-minute intervals, mode classification, and weekday/vacation context (e.g., DET e-SIC radar/loop counts or anonymized field counts). |
-| **Demonstrated (Simulated)** | Reproducible SUMO + TraCI run with exact git commit, `.net.xml`, random seeds (`≥ 3`), fixed controls, and zero unacknowledged teleports or collisions. |
+| **Demonstrated (Uncalibrated Simulation)** | Reproducible SUMO + TraCI run with exact git commit, `.net.xml`, `≥ 10` deterministic seeds with paired 95% Student-t CIs, fixed matched controls, `--collision.check-junctions true`, and literal per-run `0` teleports & `0` collisions on normal-demand scenarios (`EXP-00..06`). |
 | **Hypothesized** | Explicit mechanism, inputs, expected KPI shift, and a falsification condition. |
 | **Disputed** | Conflicting data or parameter sensitivity where outcomes change sign across plausible assumptions. |
-| **Falsified** | Reproducible configuration demonstrating where an intervention fails or moves congestion onto neighbors (e.g., `EXP-01` naive green steal, `EXP-05` oversaturation). |
-| **Unknown** | Missing real-world input and the exact action that resolves it (currently: DET's 51 PlanMob count station spreadsheets and current COI signal timing tables). |
+| **Falsified / Null** | Reproducible configuration demonstrating where an intervention fails, shifts jams onto neighbors (`EXP-01`), delivers no transit speed benefit (`EXP-04` ABD-TSP vs `EXP-02`), or hits a demand ceiling (`EXP-07`/`EXP-08`). |
+| **Unknown** | Missing real-world input and the exact action that resolves it (currently: DET's 51 PlanMob count stations, enforcement sensor series, and live signal timing sheets — requested under Santo André e-SIC protocol `12001820269`, due `2027-01-26`). |
 
-**Non-negotiable rule:** Any input not yet backed by measured local counts MUST be labeled **`ASSUMPTION (Pending DET e-SIC counts)`** in code, JSON outputs, docs, and the web UI.
+**Non-negotiable rule:** Any input not yet backed by measured local counts MUST be labeled **`UNCALIBRATED ASSUMPTION (Pending DET e-SIC protocol 12001820269)`** in code, JSON outputs, docs, and the web UI.
 
 ---
 
 ## Acceptance Checks
 
-- **Evidence (`EVD`):** Source URL, date, file SHA-256, units, and explicit limitations (including Santo André's RIT rev.18 rule excluding December/January/July school-vacation months from typical-weekday baselines).
+- **Evidence (`EVD`):** Source URL, date, file SHA-256, units, and explicit limitations (including Santo André's RIT rev.18 rule excluding December/January/July school-vacation months from typical-weekday baselines, and OSM's one-way NB mapping of the central Corredor ABD busway north of `S08`).
 - **Experiment (`EXP`):**
-  1. Identical road network (`.net.xml`) and identical total trip count across all comparison runs (`EXP-00` through `EXP-04`).
-  2. Multi-seed evaluation (`≥ 3` seeds) reporting `mean ± std`.
-  3. Whole-grid metrics always logged: **person-hours lost** (`car × 1.3 + bus × 45 + pedestrian × 1.0`), car travel time & stops, bus commercial speed (km/h), **cross-street max queue & mean delay**, **pedestrian crossing wait**, and **SUMO teleports & collisions**.
-  4. **Zero hidden teleports:** Valid comparison scenarios (`EXP-00..04`) must finish with `teleports == 0` and `collisions == 0`.
-  5. **Report negative results prominently:** Never hide an experiment that failed, moved a jam onto cross-streets (`EXP-01`), or hit the capacity wall (`EXP-05`).
-- **Privacy & Safety:** Never commit raw street video containing identifiable faces or license plates, never commit API keys or personal records, and never alter physical infrastructure. Field validation belongs strictly to municipal traffic engineers (Prefeitura de Santo André DET / COI).
+  1. Identical road network (`.net.xml`) and identical measured trip counts (`2,273`) across all normal comparison runs (`EXP-00` through `EXP-06`), and identical paired `1.25×` demand (`2,758`) across saturation controls (`EXP-07` and `EXP-08`).
+  2. Multi-seed evaluation (`10` seeds `42..51` = `90` runs) using Common Random Numbers (CRN) and reporting both unweighted means ± 95% CIs and **paired per-seed deltas ± 95% CIs**.
+  3. Whole-grid, direction-separated metrics always logged: **unweighted vehicle-hours lost** by mode and direction, **person-hours lost across 3 directional occupancy sensitivity tiers** (`car × 1.3`, `mixed bus × 35`, `ped × 1.0`, Corredor ABD NB/SB: `low 40/25`, `mid 70/40`, `high 110/60`), car travel time & stops (NB vs SB), Corredor ABD speed (NB pure busway vs SB mixed-lane caveat), **cross-street max queue & mean delay**, **pedestrian waiting time across all 8 pedestrian-signalized intersections**, and **SUMO teleports, junction-checked collisions, and unfinished trips**.
+  4. **Strict per-run zero teleports & zero collisions (`EXP-00..06`):** Every single run of `EXP-00..06` (`70/70` runs) must finish with `teleports == 0`, `collisions == 0` (with `--collision.check-junctions true`), and `unfinished_measured == 0`. Every run of `EXP-07..08` (`20/20`) must finish with `unfinished_measured == 0`, with any saturation teleport/collision disclosed transparently.
+  5. **Report negative, isolated, and null results prominently:** Never hide an intervention that moved jams onto side streets (`EXP-01`), delivered no transit speed benefit (`EXP-04` vs `EXP-02`), isolate combined interventions (`EXP-05` stagger alone vs `EXP-06` combined), and show the capacity ceiling (`EXP-07` vs `EXP-08`).
+- **Privacy & Safety:** Never commit raw street video containing identifiable faces or license plates, never commit API keys or personal records, never claim simulation telemetry certifies physical traffic safety, and never alter physical infrastructure. Field validation belongs strictly to municipal traffic engineers (Prefeitura de Santo André DET / COI).

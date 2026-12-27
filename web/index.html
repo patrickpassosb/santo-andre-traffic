@@ -7,7 +7,7 @@
 <meta name="description" content="Demonstração aberta de simulação microscópica (Eclipse SUMO) para 2,4 km da Av. Pereira Barreto e Corredor ABD em Santo André, aguardando dados reais da DET (e-SIC 12001820269)." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Av. Pereira Barreto &amp; Corredor ABD — Demonstração Aberta de Simulação Semafórica" />
-<meta property="og:description" content="80 rodadas SUMO (10 sementes, regras CONTRAN Vol. V): compara onda verde, prioridade ao transporte, escalonamento de pico e estresse +25%, aguardando calibração com dados reais da DET." />
+<meta property="og:description" content="90 rodadas SUMO (10 sementes, regras CONTRAN Vol. V, 70/70 normais sem colisão/teleporte): compara onda verde, prioridade TSP, escalonamento isolado vs. combinado e estresse +25%, aguardando dados reais da DET." />
 <meta property="og:image" content="https://patrickpassosb.github.io/santo-andre-traffic/docs/figures/web-desktop.png" />
 <style>
   :root {
@@ -291,66 +291,67 @@
 
   const COPY = {
     pt: {
-      brand: "Santo André · Av. Pereira Barreto & Corredor ABD (v0.3)",
-      heroTitle: "Simulação aberta da Av. Pereira Barreto e do Corredor ABD — o que ajuda de verdade e quais são os trade-offs.",
-      heroLead: "Modelo microscópico em Eclipse SUMO (80 rodadas, 10 sementes com IC 95%) nos 2,4 km reais entre a Av. Ramiro Colleoni e a Av. Lauro Gomes, com 9 semáforos ativos, regras de pedestre do CONTRAN Vol. V e estações reais do Corredor ABD.",
-      caveat: "<b>Demonstração metodológica (aguardando dados da DET):</b> Os percentuais abaixo comparam intervenções contra um <b>plano de referência hipotético sem sincronia (offset 0s)</b> e usam volumes de carros <b>não calibrados</b>. Já protocolamos o pedido LAI/e-SIC nº <b>12001820269</b> (prazo 26/01/2027) para recalibrar com as contagens reais dos 51 postos do PlanMob e os planos semafóricos vigentes.",
-      kicker1: "Principais achados do modelo (10 sementes)",
-      title1: "O que funcionou — e os limites que a simulação revelou",
-      sub1: "Clique em qualquer cartão para ver os números por sentido (Centro vs. SBC) e o esquemático abaixo.",
+      brand: "Santo André · Av. Pereira Barreto & Corredor ABD (v0.4)",
+      heroTitle: "Simulação aberta da Av. Pereira Barreto e do Corredor ABD — o que ajuda de verdade e quais são os limites.",
+      heroLead: "Modelo microscópico em Eclipse SUMO (90 rodadas, 10 sementes com IC 95% pareado) nos 2,4 km reais entre a Av. Ramiro Colleoni e a Av. Lauro Gomes, com 9 semáforos ativos, regras de pedestre do CONTRAN Vol. V nos 8 cruzamentos com faixa e estações reais do Corredor ABD.",
+      caveat: "<b>Demonstração metodológica (aguardando dados da DET):</b> Os percentuais comparam intervenções contra um <b>plano de referência hipotético sem sincronia (offset 0s)</b> e usam volumes de carros e pedestres <b>não calibrados</b>. No OpenStreetMap, a canaleta central do ABD ao norte da Caminho do Pilar só está mapeada no sentido Centro (NB); por isso o sentido SBC (SB) roda em faixa mista aqui (na vida real o ABD tem canaleta nos dois sentidos). Protocolo LAI/e-SIC nº <b>12001820269</b> (prazo 26/01/2027).",
+      kicker1: "Principais achados do modelo (10 sementes · IC 95% pareado)",
+      title1: "O que funcionou isolado, o que somou — e o que não mudou",
+      sub1: "Clique em qualquer cartão para ver os números por sentido (Centro vs. SBC) e o esquemático ilustrativo abaixo.",
       kicker2: "Explorar cada cenário",
       title2: "Resultados por sentido (Centro / NB vs. SBC / SB)",
-      sub2: "Abaixo mostramos veículos-horas sem peso (objetivo), pessoas-horas sob 3 hipóteses de lotação e velocidades separadas por sentido.",
-      kicker3: "Todos os 8 cenários (10 sementes · IC 95%)",
-      title3: "Comparação direta — sem esconder o sentido oposto nem a sensibilidade",
-      sub3: "EXP-00..05 têm exatamente 2.273 viagens na hora medida (após 15 min de aquecimento). EXP-07 é comparado ao controle pareado EXP-06 na mesma demanda +25%.",
+      sub2: "Mostra primeiro veículos-horas sem peso (métrica objetiva), pessoas-horas sob 3 hipóteses de lotação e velocidades separadas por sentido.",
+      kicker3: "Todos os 9 cenários (10 sementes · IC 95% pareado)",
+      title3: "Comparação direta — sem esconder o sentido oposto nem efeitos nulos",
+      sub3: "EXP-00..06 têm exatamente 2.273 viagens na hora medida (com 70/70 rodadas sem teleporte nem colisão). EXP-08 é comparado ao controle pareado EXP-07 na mesma demanda +25%.",
       kicker4: "Transparência de dados",
       title4: "O que já vem de bases públicas vs. o que precisa da Prefeitura",
-      techSummary: "Auditoria técnica completa (veículos-horas por modo, sensibilidade 40/70/110 pass., 80 rodadas SUMO)",
+      techSummary: "Auditoria técnica completa (tabela dos 9 cenários + contrastes pareados 10 sementes)",
       cards: [
         {
           id: "EXP-02", cls: "now", pillCls: "green",
-          pill: "Onda Verde · Maior ganho semafórico",
-          title: "Coordenar os 9 semáforos ativos (40 km/h)",
-          desc: "Sincronizar os tempos (mantendo fases justas para transversais e mínimos do CONTRAN) gerou quase todo o ganho semafórico, reduzindo filas transversais sem tirar tempo dos bairros.",
+          pill: "Onda Verde · Maior alavanca isolada",
+          title: "Coordenar os 9 semáforos ativos (40 km/h NB)",
+          desc: "Sozinha, a coordenação semafórica (mantendo fases justas e mínimos do CONTRAN) supera o escalonamento isolado (EXP-05) em veículos-horas e reduz filas transversais.",
           lines: (e) => [
-            { txt: `${e.delta_pct_veh_hours_total.toFixed(1)}% veículos-horas perdidas (sem peso)`, cls: "good-txt" },
-            { txt: `Carros −22% NB / −21% SB · ABD SB +24%`, cls: "good-txt" },
+            { txt: `${e.delta_pct_veh_hours_total.toFixed(1)}% veículos-horas (${e.paired_delta_veh_hours_total_mean.toFixed(1)} ± ${e.paired_delta_veh_hours_total_ci95.toFixed(1)} h)`, cls: "good-txt" },
+            { txt: `Carros −25% NB / −20% SB · Transversais ${e.delta_pct_cross_max_queue_veh.toFixed(1)}%`, cls: "good-txt" },
             { txt: `Trade-off honesto: ABD NB cai ${e.delta_pct_trolley_nb_speed_kmh.toFixed(1)}% (paradas nas estações)`, cls: "" }
           ]
         },
         {
-          id: "EXP-05", cls: "", pillCls: "soft",
-          pill: "Melhor resultado global",
-          title: "Escalonar 15% do pico (±15 min) + Onda + TSP",
-          desc: "Tirar apenas 15% dos carros do miolo mais carregado de 30 min (mantendo o mesmo total de viagens na hora) superou qualquer ajuste puramente semafórico.",
+          id: "EXP-06", cls: "", pillCls: "soft",
+          pill: "Combinado · Demanda + Semáforos",
+          title: "Escalonar 15% da avenida (~23% do miolo) + Onda + TSP",
+          desc: "Escalonamento isolado (EXP-05: −24,3%) rende menos que a Onda Verde (EXP-02: −32,9%), mas os dois se somam: adicionar escalonamento à Onda+TSP corta mais −28% de atraso.",
           lines: (e) => [
             { txt: `${e.delta_pct_veh_hours_total.toFixed(1)}% veículos-horas · ${e.delta_pct_person_hours_lost.toFixed(1)}% pessoas-horas`, cls: "good-txt" },
-            { txt: `Carros −33% NB / −30% SB no tempo de viagem`, cls: "good-txt" },
-            { txt: `ABD SB sobe +35% (${e.trolley_sb_speed_kmh_mean.toFixed(1)} km/h) · ABD NB estável`, cls: "good-txt" }
+            { txt: `Carros −45% NB / −29% SB · Transversais ${e.delta_pct_cross_max_queue_veh.toFixed(1)}%`, cls: "good-txt" },
+            { txt: `Adicional sobre EXP-04: −18,9 ± 5,1 h (viabilidade institucional não modelada)`, cls: "" }
           ]
         },
         {
           id: "EXP-01", cls: "bad", pillCls: "red",
           pill: "Controle realista · Transbordamento",
           title: "Puxar +15s só de tempo verde das transversais",
-          desc: "Mesmo mantendo o Corredor ABD junto na fase principal e respeitando o CONTRAN, tirar verde das transversais entrega ganho bem menor que sincronizar — e piora ruas laterais e pedestres.",
+          desc: "Mesmo mantendo o Corredor ABD junto na fase principal e respeitando o CONTRAN, tirar verde das transversais entrega menos de 1/3 da Onda Verde e piora bairros e pedestres.",
           lines: (e) => [
-            { txt: `Apenas ${e.delta_pct_veh_hours_total.toFixed(1)}% veículos-horas (1/3 da Onda Verde)`, cls: "" },
+            { txt: `Apenas ${e.delta_pct_veh_hours_total.toFixed(1)}% veículos-horas (vs −32,9% na Onda Verde)`, cls: "" },
             { txt: `+${e.delta_pct_cross_max_queue_veh.toFixed(1)}% fila nas transversais`, cls: "bad-txt" },
-            { txt: `+${e.delta_pct_ped_mean_wait_s.toFixed(1)}% espera de pedestres`, cls: "bad-txt" }
+            { txt: `+${e.delta_pct_ped_mean_wait_s.toFixed(1)}% espera de pedestres (8 cruzamentos)`, cls: "bad-txt" }
           ]
         }
       ],
       modes: {
-        "EXP-00": { tab: "EXP-00 · Ref. Hipotética", tag: "Offset 0s (assumido)", cost: "Plano hipotético de referência (ciclo 120s, CONTRAN, sem sincronia)", desc: "Não representa os tempos reais da DET (que ainda aguardamos via e-SIC). Serve de linha de base neutra com todos os 9 semáforos ativos em offset 0s e todas as 100% das faixas e travessias servidas sem conflito." },
-        "EXP-01": { tab: "EXP-01 · Mais Verde Principal", tag: "+15s av. / −15s transv.", cost: "Controle realista (mantém ABD junto e mínimos CONTRAN)", desc: "Tira 15s das transversais para a avenida mantendo o Corredor ABD em paralelo. Alivia apenas −11,8% de veículos-horas, mas piora a fila nas transversais (+12,1%) e a espera de pedestres (+7,0%) — muito inferior a coordenar sem roubar tempo (EXP-02)." },
-        "EXP-02": { tab: "EXP-02 · Onda Verde NB 40 km/h", tag: "Coordenação sem obra", cost: "Requer sincronia de relógio (central ou GPS nos controladores)", desc: "Sinalização coordenada sentido Centro a 40 km/h (sinal de offset verificado ao vivo no TraCI). Corta −32,4% de veículos-horas e −19,3% de pessoas-horas (mantém ganho de −18% a −22% em todas as faixas de lotação), acelera ABD SB (+24%) e reduz filas transversais (−12%). Trade-off honesto: o ABD sentido Centro (NB) cai levemente de 20,9 para 20,1 km/h (−4,0%) porque para ~22s nas 4 estações." },
-        "EXP-03": { tab: "EXP-03 · Onda Bidirecional", tag: "Otimizada NB + SB", cost: "Onda balanceada (MAXBAND) considerando fase SB separada em S05", desc: "Atinge o menor tempo para carros sentido SBC (293s, −27%) e corta −31,0% de veículos-horas, mas fica atrás da EXP-02 em pessoas-horas (−12,2% vs. −19,3%) e no sentido Centro." },
-        "EXP-04": { tab: "EXP-04 · Onda + Prioridade TSP", tag: "Com limites CONTRAN", cost: "Achado honesto: ganho adicional pequeno sob restrições reais de pedestre", desc: "Prioridade ativa com relógio travado, guarda de fila (<85%) e piso rígido de pedestre do CONTRAN. Melhora ligeiramente carros NB (319s vs 335s) e veículos-horas (−35,9% vs −32,4%), mas o intervalo de confiança de pessoas-horas sobrepõe a EXP-02 (347h vs 351h) e a fila transversal sobe um pouco (27,3 vs 25,4). Mostra que a coordenação passiva já captura quase todo o ganho." },
-        "EXP-05": { tab: "EXP-05 · Escalonamento + TSP", tag: "15% fora do miolo do pico", cost: "Sem obra · Pacto de horários com polos geradores (±15 min)", desc: "Desloca 15% dos carros do miolo de 30 min para as bordas da mesma hora (mesmas 2.273 viagens). Maior ganho estatisticamente inequívoco: −47,4% veículos-horas, −29,0% pessoas-horas, carros −33% NB / −30% SB e ABD SB a 20,4 km/h (+35%)." },
-        "EXP-06": { tab: "EXP-06 · Estresse +25% (Base)", tag: "Controle pareado 1,25×", cost: "Mesma referência sem sincronia sob +25% de carros", desc: "Com +25% de carros, veículos-horas mais que dobram (92,7h → 189,9h) e o ABD sentido SBC (pista mista) despenca para 11,1 km/h. Na canaleta segregada sentido Centro (NB), o trólebus permanece estável (20,8 km/h) por propriedade física da segregação." },
-        "EXP-07": { tab: "EXP-07 · Estresse +25% (Onda+TSP)", tag: "Comparado a EXP-06", cost: "Alivia ~21% na saturação, mas não elimina o gargalo de volume", desc: "Comparado ao controle pareado EXP-06 na mesma demanda +25%, a Onda Verde + TSP reduz −21,2% de veículos-horas (189,9h → 149,5h) e recupera ABD SB (11,1 → 13,5 km/h). Ainda assim fica +61% pior que EXP-00 — sinalização amortece, mas não apaga excesso de carros." }
+        "EXP-00": { tab: "EXP-00 · Ref. Hipotética", tag: "Offset 0s (assumido)", cost: "Plano hipotético de referência (ciclo 120s, CONTRAN, sem sincronia)", desc: "Não representa os tempos reais da DET (aguardados via e-SIC). Serve de linha de base neutra com todos os 9 semáforos ativos em offset 0s, 100% das faixas e travessias servidas e 0 conflitos." },
+        "EXP-01": { tab: "EXP-01 · Mais Verde Principal", tag: "+15s av. / −15s transv.", cost: "Controle realista (mantém ABD junto e mínimos CONTRAN)", desc: "Tira 15s das transversais para a avenida mantendo o Corredor ABD em paralelo. Corta apenas −10,4% de veículos-horas, mas piora a fila nas transversais (+10,8%) e a espera de pedestres (+6,0%) — menos de 1/3 do ganho da Onda Verde (EXP-02)." },
+        "EXP-02": { tab: "EXP-02 · Onda Verde NB 40 km/h", tag: "Coordenação isolada", cost: "Sincronia de relógio entre controladores (central ou GPS)", desc: "Sinalização coordenada sentido Centro a 40 km/h (sinal de offset verificado ao vivo no TraCI). Corta −32,9% de veículos-horas (−36,0 ± 3,5 h pareado) e −21,8% de pessoas-horas, reduz filas transversais (−15,1%) e espera de pedestres (−5,4%). Supera o escalonamento isolado (EXP-05). Trade-off honesto: ABD NB cai levemente 20,5 → 20,2 km/h (−1,4%) por parar ~22s nas 4 estações." },
+        "EXP-03": { tab: "EXP-03 · Onda Bidirecional", tag: "Otimizada NB + SB", cost: "Onda balanceada (MAXBAND) considerando fase SB separada em S05", desc: "Atinge o menor tempo para carros sentido SBC (289s, −25%) e corta −19,6% de veículos-horas, mas fica atrás da EXP-02 em veículos-horas totais (87,8 vs 73,3 h) e pessoas-horas (−11,0% vs −21,8%)." },
+        "EXP-04": { tab: "EXP-04 · Onda + Prioridade TSP", tag: "Sem ganho no ônibus ABD", cost: "Achado nulo honesto: TSP não acelerou o Corredor ABD neste modelo", desc: "Prioridade ativa com relógio travado, guarda de fila (<85%) e pisos rígidos do CONTRAN. Comparada pareadamente à EXP-02, não traz ganho de velocidade ao Corredor ABD (NB −0,13 ± 0,04 km/h; SB −0,31 ± 0,82 km/h nulo) nem reduz pessoas-horas (−0,1 ± 16,7 h, nulo). Na prática atua como extensão de verde acionada por ônibus que acelera carros NB (389s → 357s; −5,7 ± 2,0 h) elevando levemente filas transversais (+0,9 veíc.) e pedestres (+0,9s)." },
+        "EXP-05": { tab: "EXP-05 · Escalonamento Isolado", tag: "15% av. (~23% miolo), sem onda", cost: "Deslocamento de demanda isolado (viabilidade institucional não modelada)", desc: "Move 15% de todos os carros da avenida (177 carros ≈ 23% das partidas do miolo de 30 min; transversais inalteradas) para as bordas da hora, mantendo os semáforos em offset 0s. Corta −24,3% de veículos-horas (82,7 h) e −21,4% de pessoas-horas, mas perde para a Onda Verde isolada (EXP-02: 73,3 h, diferença pareada −9,4 ± 5,1 h) e não reduz filas transversais (−0,4%)." },
+        "EXP-06": { tab: "EXP-06 · Escalonamento + Onda+TSP", tag: "Efeito combinado", cost: "Demanda + sinalização (viabilidade do escalonamento não modelada)", desc: "Combina o escalonamento (15% da avenida ≈ 23% do miolo) com Onda Verde NB + TSP. Atinge −55,5% veículos-horas (48,6 h) e −37,5% pessoas-horas (313 h) vs. EXP-00; o ganho incremental do escalonamento sobre a EXP-04 é de −18,9 ± 5,1 h (−28,0%) sem piorar transversais (+0,3 veíc., nulo)." },
+        "EXP-07": { tab: "EXP-07 · Estresse +25% (Base)", tag: "Controle pareado 1,25×", cost: "Mesma referência sem sincronia sob +25% de carros", desc: "Com +25% de carros, veículos-horas mais que dobram (109,3 h → 241,9 h) e o sentido SB em faixa mista despenca para 10,5 km/h. Na canaleta segregada NB, o ABD fica em 20,5 km/h por propriedade física da segregação. (1 teleporte e 1 colisão na semente 50 sob saturação.)" },
+        "EXP-08": { tab: "EXP-08 · Estresse +25% (Onda+TSP)", tag: "Comparado a EXP-07", cost: "Amortece −21,9% na saturação, mas não apaga excesso de volume", desc: "Comparada ao controle pareado EXP-07 na mesma demanda +25%, a Onda Verde + TSP reduz −21,9% de veículos-horas (241,9 h → 188,9 h; −53,0 ± 5,5 h pareado) sem piorar a fila transversal total (39,1 → 37,0, nulo). Ainda assim fica +73% pior que EXP-00 — sinalização amortece, mas não resolve excesso de carros." }
       },
       legend: [
         { color: "#0b7a6e", label: "Corredor ABD (NB segregado)" },
@@ -363,15 +364,14 @@
       kpis: {
         veh: "Veículos-Horas (Sem Peso)",
         pax: "Pessoas-Horas (Sensibilidade)",
-        abd: "Corredor ABD (NB / SB)",
+        abd: "ABD NB (Canaleta) / SB (Mista*)",
         cars: "Carros & Transversais",
         refBase: "ref.",
         lowHi: "baixa/alta lot.",
-        nbSb: "NB / SB",
         crossQ: "Transv.",
-        ped: "Ped."
+        ped: "Ped (8 cruz.)"
       },
-      cmpCols: ["Cenário", "Veículos-Horas (sem peso · menor=melhor)", "Pessoas-Horas (média 70/40 · menor=melhor)", "Corredor ABD (NB / SB km/h)"],
+      cmpCols: ["Cenário", "Veículos-Horas (sem peso · menor=melhor)", "Pessoas-Horas (média 70/40 · menor=melhor)", "ABD NB (canaleta) / SB (faixa mista*)"],
       trust: [
         {
           cls: "", badgeCls: "badge-real", badge: "Dados públicos observados",
@@ -381,75 +381,78 @@
         {
           cls: "ask", badgeCls: "badge-pending", badge: "Premissas não calibradas · e-SIC 12001820269",
           title: "O que precisamos da DET antes de qualquer teste de campo",
-          text: "Volumes de carros/pedestres, fases atuais dos 9 semáforos ativos, frota/lotação real do ABD e contagens de conversão ainda são premissas (e o sentido SB do ABD no OSM só tem canaleta ao sul da Caminho do Pilar). Protocolo LAI nº 12001820269 vence em 26/01/2027."
+          text: "Volumes de carros/pedestres (30 ped/h em cada um dos 8 cruzamentos semaforizados), fases atuais dos 9 semáforos ativos, frota/lotação real do ABD e contagens de conversão ainda são premissas; além disso, o OSM não mapeia a canaleta SB do ABD ao norte da Caminho do Pilar. Protocolo LAI nº 12001820269 vence em 26/01/2027."
         }
       ],
-      techNote: "Auditoria v0.3: 9 semáforos ativos (S04 é travessia de pedestres; S10 é fim de trecho sem controle), 100% das faixas e travessias servidas, 0 conflitos na matriz de foes do SUMO, tempos mínimos de pedestre pelo CONTRAN Vol. V (verde >=6s + vermelho piscante ceil(L/1,1)), aquecimento de 15 min, departDelay incluído e --collision.check-junctions true ativo (0 viagens inacabadas em 80/80 rodadas; 79/80 rodadas sem colisão em cruzamento; 0 colisões carro-pedestre). Não afirmar como garantia de segurança viária real.",
-      tableHdr: ["Cenário", "Viagens", "Veíc-Hr (IC95)", "Pess-Hr (B/M/A)", "ABD NB/SB", "Carro NB/SB", "Transv Q", "Ped (s)", "Tele/Coll"],
+      techNote: "Auditoria v0.4: 9 semáforos ativos (S04 é travessia de pedestres com 30 ped/h; S10 é fim de trecho sem controle), 100% das faixas e travessias servidas, 0 conflitos na matriz de foes do SUMO, tempos mínimos do CONTRAN Vol. V + vermelho-total físico baseado na largura real de cada cruzamento (ex. 79–101 m em S05), Common Random Numbers (CRN) e --collision.check-junctions true ativo. Resultado: literal 0 teleportes e 0 colisões em 70/70 rodadas normais (EXP-00..06) e 0 viagens inacabadas em 90/90 rodadas (sobram 1 teleporte/1 colisão em EXP-07 s50 e 1 teleporte em EXP-08 s42 sob saturação +25%). Telemetria do SUMO não substitui certificação de segurança viária.",
+      tableHdr: ["Cenário", "Viagens", "Veíc-Hr (IC95)", "Pess-Hr (B/M/A)", "ABD NB/SB*", "Carro NB/SB", "Transv Q", "Ped (s)", "Tele/Coll"],
+      pairedTitle: "Contrastes Pareados (10 sementes · CRN · IC 95% Student-t)",
+      pairedHdr: ["Contraste", "Δ Veíc-Hr", "Δ Pess-Hr (M)", "Δ ABD NB", "Δ Transv Q", "Δ Ped (s)"],
       footerL: "Apache-2.0 · OpenStreetMap (ODbL) · ARTESP GTFS (03/12/2026) · PlanMob Santo André",
       footerR: "Demonstração metodológica aberta · LAI/e-SIC Santo André nº 12001820269"
     },
     en: {
-      brand: "Santo André · Av. Pereira Barreto & Corredor ABD (v0.3)",
-      heroTitle: "Open traffic simulation of Av. Pereira Barreto & Corredor ABD — what actually helps, and the real trade-offs.",
-      heroLead: "Microscopic Eclipse SUMO model (80 runs, 10 seeds with 95% CIs) across 2.4 km from Av. Ramiro Colleoni to Av. Lauro Gomes, with 9 active signals, CONTRAN Vol. V pedestrian clearance, and real GPS-snapped Corredor ABD stations.",
-      caveat: "<b>Methodology demo (awaiting DET data):</b> Every percentage below compares against a <b>hypothetical unsynced reference plan (offset 0s)</b> using <b>uncalibrated</b> car/pedestrian assumptions. Official LAI/e-SIC request <b>#12001820269</b> (due 2027-01-26) was filed to calibrate against DET's 51 PlanMob count stations and live signal timing sheets.",
-      kicker1: "Key model findings (10 seeds · 95% CI)",
-      title1: "What worked — and the trade-offs the model exposed",
-      sub1: "Click any card to inspect per-direction results (NB vs. SB) and unweighted vehicle-hours below.",
+      brand: "Santo André · Av. Pereira Barreto & Corredor ABD (v0.4)",
+      heroTitle: "Open traffic simulation of Av. Pereira Barreto & Corredor ABD — what actually helps, and what doesn't.",
+      heroLead: "Microscopic Eclipse SUMO model (90 runs, 10 seeds with paired 95% CIs) across 2.4 km from Av. Ramiro Colleoni to Av. Lauro Gomes, with 9 active signals, CONTRAN Vol. V pedestrian rules across all 8 pedestrian-signalized crossings, and real GPS-snapped Corredor ABD stations.",
+      caveat: "<b>Methodology demo (awaiting DET data):</b> Every percentage compares against a <b>hypothetical unsynced reference plan (offset 0s)</b> using <b>uncalibrated</b> car/pedestrian assumptions. OpenStreetMap maps the central Corredor ABD busway one-way NB north of S08, so SB trunk buses run in mixed car lanes here (the real Corredor ABD has an SB busway too). Official LAI/e-SIC request <b>#12001820269</b> due 2027-01-26.",
+      kicker1: "Key model findings (10 seeds · paired 95% CI)",
+      title1: "What worked alone, what stacked — and what stayed flat",
+      sub1: "Click any card to inspect directional results (NB vs. SB) and unweighted vehicle-hours below.",
       kicker2: "Explore each scenario",
       title2: "Directional results (NB toward Centro vs. SB toward SBC)",
-      sub2: "Shows unweighted vehicle-hours first, person-hours across 3 occupancy tiers, and separate NB/SB speeds so no directional penalty is hidden.",
-      kicker3: "All 8 scenarios (10 seeds · 95% CI)",
-      title3: "Side-by-side comparison — unweighted, weighted, and per-direction",
-      sub3: "EXP-00..05 share identical 2,273 measured rush trips (after 15-min warm-up). EXP-07 is compared against its matched 1.25× control EXP-06.",
+      sub2: "Leads with unweighted vehicle-hours, alongside 3 occupancy tiers and separate NB/SB speeds.",
+      kicker3: "All 9 scenarios (10 seeds · paired 95% CI)",
+      title3: "Side-by-side comparison — including isolated stagger and null TSP results",
+      sub3: "EXP-00..06 share identical 2,273 measured trips (70/70 runs with literal 0 teleports & 0 collisions). EXP-08 is compared against its matched 1.25× control EXP-07.",
       kicker4: "Data transparency",
       title4: "Observed public data vs. uncalibrated assumptions pending City Hall",
-      techSummary: "Full engineering & audit table (vehicle-hours by mode, 40/70/110 pax sensitivity, 80 SUMO runs)",
+      techSummary: "Full engineering & audit table (all 9 scenarios + 10-seed paired contrasts)",
       cards: [
         {
           id: "EXP-02", cls: "now", pillCls: "green",
-          pill: "Green Wave · Main Signal Gain",
+          pill: "Green Wave · Top Isolated Lever",
           title: "Coordinate the 9 active signals (40 km/h NB)",
-          desc: "Syncing signal offsets (keeping fair cross-street splits and CONTRAN pedestrian minimums) delivered almost the entire signal-timing gain and cut side-street queues.",
+          desc: "Alone, fair signal coordination (honoring CONTRAN ped floors) beats isolated demand staggering (EXP-05) on vehicle-hours and cuts side-street queues.",
           lines: (e) => [
-            { txt: `${e.delta_pct_veh_hours_total.toFixed(1)}% unweighted vehicle-hours lost`, cls: "good-txt" },
-            { txt: `Cars −22% NB / −21% SB · ABD SB +24%`, cls: "good-txt" },
+            { txt: `${e.delta_pct_veh_hours_total.toFixed(1)}% vehicle-hours (${e.paired_delta_veh_hours_total_mean.toFixed(1)} ± ${e.paired_delta_veh_hours_total_ci95.toFixed(1)} h paired)`, cls: "good-txt" },
+            { txt: `Cars −25% NB / −20% SB · Side-street Q ${e.delta_pct_cross_max_queue_veh.toFixed(1)}%`, cls: "good-txt" },
             { txt: `Honest trade-off: NB ABD dips ${e.delta_pct_trolley_nb_speed_kmh.toFixed(1)}% (4 station dwells)`, cls: "" }
           ]
         },
         {
-          id: "EXP-05", cls: "", pillCls: "soft",
-          pill: "Largest Overall Gain",
-          title: "Stagger 15% of core-peak cars + Wave + TSP",
-          desc: "Shifting 15% of cars out of the sharpest 30-min peak into the shoulders (same 2,273 hourly trips) beat every pure signal intervention with non-overlapping 95% CIs.",
+          id: "EXP-06", cls: "", pillCls: "soft",
+          pill: "Combined · Demand + Signals",
+          title: "Stagger 15% of corridor cars (~23% core-peak) + Wave + TSP",
+          desc: "Stagger alone (EXP-05: −24.3%) trails signal coordination alone (EXP-02: −32.9%), but they complement each other: adding stagger to Wave+TSP cuts another −28% delay.",
           lines: (e) => [
             { txt: `${e.delta_pct_veh_hours_total.toFixed(1)}% vehicle-hours · ${e.delta_pct_person_hours_lost.toFixed(1)}% person-hours`, cls: "good-txt" },
-            { txt: `Car trip time −33% NB / −30% SB`, cls: "good-txt" },
-            { txt: `ABD SB +35% (${e.trolley_sb_speed_kmh_mean.toFixed(1)} km/h) · ABD NB steady`, cls: "good-txt" }
+            { txt: `Car trip time −45% NB / −29% SB · Cross Q ${e.delta_pct_cross_max_queue_veh.toFixed(1)}%`, cls: "good-txt" },
+            { txt: `Incremental over EXP-04: −18.9 ± 5.1 h (real-world achievability not modeled)`, cls: "" }
           ]
         },
         {
           id: "EXP-01", cls: "bad", pillCls: "red",
           pill: "Realistic Control · Spillover",
           title: "Shift +15s from cross-streets to main avenue",
-          desc: "Even keeping Corredor ABD concurrent and honoring CONTRAN ped floors, stealing cross-street green achieves only a third of Green Wave's gain while worsening side streets and ped waits.",
+          desc: "Even keeping Corredor ABD concurrent and honoring CONTRAN ped floors, stealing side-street green delivers under a third of Green Wave's gain while worsening side streets and ped waits.",
           lines: (e) => [
-            { txt: `Only ${e.delta_pct_veh_hours_total.toFixed(1)}% vehicle-hours (vs −32.4% wave)`, cls: "" },
+            { txt: `Only ${e.delta_pct_veh_hours_total.toFixed(1)}% vehicle-hours (vs −32.9% wave)`, cls: "" },
             { txt: `+${e.delta_pct_cross_max_queue_veh.toFixed(1)}% cross-street max queue`, cls: "bad-txt" },
-            { txt: `+${e.delta_pct_ped_mean_wait_s.toFixed(1)}% pedestrian waiting time`, cls: "bad-txt" }
+            { txt: `+${e.delta_pct_ped_mean_wait_s.toFixed(1)}% pedestrian waiting time (8 crossings)`, cls: "bad-txt" }
           ]
         }
       ],
       modes: {
         "EXP-00": { tab: "EXP-00 · Hypothetical Ref", tag: "Offset 0s (assumed)", cost: "Hypothetical reference plan (120s CONTRAN cycle, unsynced)", desc: "Does NOT represent DET's live field timings (requested via e-SIC). Serves as a neutral conflict-free reference with 100% of vehicle movements and pedestrian crossings served." },
-        "EXP-01": { tab: "EXP-01 · Car-Favor Split", tag: "+15s main / −15s cross", cost: "Realistic spillover control (ABD kept concurrent, CONTRAN floors intact)", desc: "Reallocates +15s of surplus green from cross-streets to the main arterial while keeping ABD concurrent. Cuts vehicle-hours by only −11.8% while increasing cross-street queues (+12.1%) and pedestrian waits (+7.0%) — far worse than fair coordination (EXP-02)." },
-        "EXP-02": { tab: "EXP-02 · 40 km/h NB Wave", tag: "Verified positive offsets", cost: "Requires synchronized clocks (central or GPS timebase across controllers)", desc: "40 km/h NB progression (offset direction verified live in TraCI). Cuts −32.4% unweighted vehicle-hours and −19.3% person-hours (holds −18% to −22% across all 3 occupancy tiers), boosts SB ABD (+24%), and lowers cross-street queues (−12%). Honest trade-off: NB ABD dips slightly 20.9 → 20.1 km/h (−4.0%) due to 22s station dwells." },
-        "EXP-03": { tab: "EXP-03 · Two-Way Wave", tag: "MAXBAND NB + SB", cost: "Balanced offsets modeling S05's separate Stage-1 SB green window", desc: "Fastest SB car progression (293s, −27%) and −31.0% vehicle-hours, but trails EXP-02 on person-hours (−12.2% vs −19.3%) and NB cars." },
-        "EXP-04": { tab: "EXP-04 · NB Wave + TSP", tag: "CONTRAN-safe priority", cost: "Honest null/modest finding: strict ped floors limit extra TSP gain", desc: "Master-clock cycle-locked priority with <85% spillover guard and strict CONTRAN pedestrian floors. Slightly trims NB car time (319s vs 335s) and vehicle-hours (−35.9% vs −32.4%), but person-hour 95% CIs overlap EXP-02 (347h vs 351h) and cross queues nudge up (27.3 vs 25.4). Passive coordination captures most of the benefit." },
-        "EXP-05": { tab: "EXP-05 · Stagger + TSP", tag: "15% peak-out shift", cost: "Zero construction · Employer / school ±15 min schedule policy", desc: "Moves 15% of cars out of the core 30-min surge into the same hour's shoulders (identical 2,273 trips). Largest unambiguous gain: −47.4% vehicle-hours, −29.0% person-hours, car trip time −33% NB / −30% SB, and SB ABD 20.4 km/h (+35%)." },
-        "EXP-06": { tab: "EXP-06 · 1.25× Unsynced", tag: "Matched stress control", cost: "Same hypothetical unsynced plan under +25% car demand", desc: "Under +25% cars, vehicle-hours more than double (92.7h → 189.9h) and mixed-lane SB ABD falls to 11.1 km/h. Segregated NB ABD remains steady (20.8 km/h) as a direct model property of lane segregation." },
-        "EXP-07": { tab: "EXP-07 · 1.25× Wave+TSP", tag: "vs. matched EXP-06", cost: "Cushions ~21% under saturation, cannot erase volume wall", desc: "Versus matched control EXP-06 at identical 1.25× demand, Wave + TSP saves −21.2% vehicle-hours (189.9h → 149.5h) and lifts SB ABD (11.1 → 13.5 km/h), yet remains +61% worse than EXP-00." }
+        "EXP-01": { tab: "EXP-01 · Car-Favor Split", tag: "+15s main / −15s cross", cost: "Realistic spillover control (ABD kept concurrent, CONTRAN floors intact)", desc: "Reallocates +15s of surplus green from cross-streets to the main arterial while keeping ABD concurrent. Cuts vehicle-hours by only −10.4% while increasing cross-street queues (+10.8%) and pedestrian waits (+6.0%) — less than a third of fair coordination (EXP-02)." },
+        "EXP-02": { tab: "EXP-02 · 40 km/h NB Wave", tag: "Isolated coordination", cost: "Requires synchronized clocks (central or GPS timebase across controllers)", desc: "40 km/h NB progression (offset sign verified live in TraCI). Cuts −32.9% unweighted vehicle-hours (−36.0 ± 3.5 h paired) and −21.8% person-hours, lowers cross-street queues (−15.1%) and ped wait (−5.4%), and outperforms isolated staggering (EXP-05). Honest trade-off: segregated NB ABD dips 20.5 → 20.2 km/h (−1.4%) due to 16–28s station dwells." },
+        "EXP-03": { tab: "EXP-03 · Two-Way Wave", tag: "MAXBAND NB + SB", cost: "Balanced offsets modeling S05's separate Stage-1 SB green window", desc: "Fastest SB car progression (289s, −25%) and −19.6% vehicle-hours, but trails EXP-02 on total vehicle-hours (87.8 vs 73.3 h) and person-hours (−11.0% vs −21.8%)." },
+        "EXP-04": { tab: "EXP-04 · NB Wave + TSP", tag: "Zero ABD bus gain", cost: "Honest null transit finding: TSP gave Corredor ABD no speed gain here", desc: "Cycle-locked priority with <85% spillover guard and strict CONTRAN ped floors. In paired comparison vs EXP-02, Corredor ABD speed shows zero gain (NB −0.13 ± 0.04 km/h; SB −0.31 ± 0.82 km/h null) and net person-hours are flat (−0.1 ± 16.7 h, null). It functions as a bus-triggered main-street green extension that speeds up NB cars (389s → 357s; −5.7 ± 2.0 h) while nudging cross queues (+0.9 veh) and ped waits (+0.9s) slightly higher." },
+        "EXP-05": { tab: "EXP-05 · Stagger Alone", tag: "15% corridor (~23% peak), unsynced", cost: "Isolated demand shift (real-world achievability not modeled)", desc: "Moves 15% of all corridor cars (177 cars ≈ 23% of core-peak corridor departures; cross-street cars untouched) cleanly into the shoulders with signals left unsynced (offset 0s). Cuts −24.3% vehicle-hours (82.7 h) and −21.4% person-hours, but trails coordination alone (EXP-02: 73.3 h, paired −9.4 ± 5.1 h) and leaves cross-street queues unchanged (−0.4%)." },
+        "EXP-06": { tab: "EXP-06 · Stagger + Wave+TSP", tag: "Combined effect", cost: "Demand + signal timing (stagger achievability not modeled)", desc: "Combines the 15% corridor-car stagger (~23% of core-peak corridor departures) with NB Wave + TSP. Reaches −55.5% vehicle-hours (48.6 h) and −37.5% person-hours (313 h) vs EXP-00; incremental gain over EXP-04 is −18.9 ± 5.1 h (−28.0%) with no cross-street penalty (+0.3 veh, null)." },
+        "EXP-07": { tab: "EXP-07 · 1.25× Unsynced", tag: "Matched stress control", cost: "Same hypothetical unsynced plan under +25% car demand", desc: "Under +25% cars, vehicle-hours more than double (109.3 h → 241.9 h) and mixed-lane SB ABD drops to 10.5 km/h. Segregated NB ABD stays steady (20.5 km/h) as a direct model property of lane segregation. (1 teleport & 1 collision in seed 50 under oversaturation.)" },
+        "EXP-08": { tab: "EXP-08 · 1.25× Wave+TSP", tag: "vs. matched EXP-07", cost: "Cushions −21.9% under saturation, cannot erase volume wall", desc: "Versus matched control EXP-07 at identical 1.25× demand, Wave + TSP saves −21.9% vehicle-hours (241.9 h → 188.9 h; −53.0 ± 5.5 h paired) without worsening total cross-street queues (39.1 → 37.0, null). Still +73% worse than EXP-00 — signal timing cushions but cannot erase excess car volume." }
       },
       legend: [
         { color: "#0b7a6e", label: "Corredor ABD (segregated NB)" },
@@ -462,15 +465,14 @@
       kpis: {
         veh: "Vehicle-Hours (Unweighted)",
         pax: "Person-Hours (Sensitivity)",
-        abd: "Corredor ABD (NB / SB)",
+        abd: "ABD NB (Busway) / SB (Mixed*)",
         cars: "Cars & Side Streets",
         refBase: "ref",
         lowHi: "low/high occ",
-        nbSb: "NB / SB",
         crossQ: "Cross Q",
-        ped: "Ped"
+        ped: "Ped (8 sigs)"
       },
-      cmpCols: ["Scenario", "Vehicle-Hours (unweighted · lower=better)", "Person-Hours (mid 70/40 · lower=better)", "Corredor ABD (NB / SB km/h)"],
+      cmpCols: ["Scenario", "Vehicle-Hours (unweighted · lower=better)", "Person-Hours (mid 70/40 · lower=better)", "ABD NB (busway) / SB (OSM mixed*)"],
       trust: [
         {
           cls: "", badgeCls: "badge-real", badge: "Observed public inputs",
@@ -480,11 +482,13 @@
         {
           cls: "ask", badgeCls: "badge-pending", badge: "Uncalibrated assumptions · e-SIC #12001820269",
           title: "What is required from DET before field deployment",
-          text: "Car/pedestrian volumes, live timing plans for the 9 active signals, actual ABD vehicle propulsion/loads, and turning volumes are uncalibrated assumptions (and OSM maps the central ABD median one-way NB north of Rua Caminho do Pilar). LAI #12001820269 due 2027-01-26."
+          text: "Car/pedestrian volumes (30 peds/h across all 8 pedestrian-signalized junctions), live timing plans for the 9 active signals, actual ABD vehicle propulsion/loads, and turning volumes are uncalibrated assumptions; OSM also omits the SB ABD busway north of Rua Caminho do Pilar. LAI #12001820269 due 2027-01-26."
         }
       ],
-      techNote: "v0.3 audit: 9 active signals (S04 mid-block ped; S10 uncontrolled 2-link end node), 100% of links served, 0 foe-matrix conflicts, CONTRAN Vol. V pedestrian walk (>=6s) + FDW clearance (ceil(L/1.1)), 15-min warm-up, departDelay included, and --collision.check-junctions true on every run (0 unfinished trips in 80/80 runs; 79/80 runs zero junction collisions; 0 car-pedestrian collisions). Simulation telemetry is not a field safety guarantee.",
-      tableHdr: ["Scenario", "Trips", "Veh-Hr (95%CI)", "Pax-Hr (L/M/H)", "ABD NB/SB", "Car NB/SB", "Cross Q", "Ped (s)", "Tele/Coll"],
+      techNote: "v0.4 audit: 9 active signals (S04 mid-block ped serving 30 peds/h; S10 uncontrolled 2-link end node), 100% of links served, 0 foe-matrix conflicts, CONTRAN Vol. V pedestrian clearance + geometry-aware physical all-red clearance on wide joined junctions (e.g. 79–101 m at S05), Common Random Numbers (CRN), and --collision.check-junctions true on every run. Result: literal 0 teleports & 0 collisions in 70/70 normal runs (EXP-00..06) and 0 unfinished trips in 90/90 runs (1 teleport/1 collision in oversaturated EXP-07 s50 and 1 teleport in EXP-08 s42). Simulation telemetry is not a field safety guarantee.",
+      tableHdr: ["Scenario", "Trips", "Veh-Hr (95%CI)", "Pax-Hr (L/M/H)", "ABD NB/SB*", "Car NB/SB", "Cross Q", "Ped (s)", "Tele/Coll"],
+      pairedTitle: "Paired Per-Seed Contrasts (10 seeds · CRN · Student-t 95% CI)",
+      pairedHdr: ["Contrast", "Δ Veh-Hr", "Δ Pax-Hr (Mid)", "Δ ABD NB", "Δ Cross Q", "Δ Ped (s)"],
       footerL: "Apache-2.0 · OpenStreetMap (ODbL) · ARTESP GTFS (2026-12-03) · PlanMob Santo André",
       footerR: "Open methodology demo · Tokens4Humanity · Santo André LAI #12001820269"
     }
@@ -514,11 +518,11 @@
 
     function signalIsGreen(sigIdx, t, mode) {
       const cyc = 12.0;
-      const synced = !["EXP-00", "EXP-01", "EXP-06"].includes(mode);
+      const synced = !["EXP-00", "EXP-01", "EXP-05", "EXP-07"].includes(mode);
       const offsets = synced ? [0, 2.2, 4.4, 6.6] : [0, 0, 0, 0];
       const phase = ((t - offsets[sigIdx]) % cyc + cyc) % cyc;
       if (mode === "EXP-01") return phase < 7.8;
-      if (["EXP-04", "EXP-05", "EXP-07"].includes(mode)) return phase < 7.2;
+      if (["EXP-04", "EXP-06", "EXP-08"].includes(mode)) return phase < 7.2;
       return phase < 6.6;
     }
 
@@ -567,7 +571,7 @@
         const sx = W * sigXFrac[s];
         ctx.fillStyle = "#e2e8f0"; ctx.fillRect(sx - 12, 0, 24, H);
         const g = signalIsGreen(s, simT, selectedId);
-        ctx.fillStyle = ["EXP-01", "EXP-06", "EXP-07"].includes(selectedId) ? "#c4432b" : "#94a3b8";
+        ctx.fillStyle = ["EXP-01", "EXP-07", "EXP-08"].includes(selectedId) ? "#c4432b" : "#94a3b8";
         for (let q = 0; q < (g ? qDots : Math.max(1, qDots - 2)); q++) ctx.fillRect(sx - 4, H - 12 - q * 8, 8, 5);
         ctx.fillStyle = "#64748b"; ctx.font = "600 10px -apple-system, sans-serif"; ctx.textAlign = "center";
         ctx.fillText(sigNames[s], sx, 14);
@@ -669,7 +673,7 @@
         <div class="big-kpi">
           <div class="bk-lbl">${T.kpis.abd}</div>
           <div class="bk-val">${cur.trolley_nb_speed_kmh_mean.toFixed(1)} / ${cur.trolley_sb_speed_kmh_mean.toFixed(1)}</div>
-          <span class="bk-sub">NB ${cur.delta_pct_trolley_nb_speed_kmh >= 0 ? '+' : ''}${cur.delta_pct_trolley_nb_speed_kmh.toFixed(1)}% · SB ${cur.delta_pct_trolley_sb_speed_kmh >= 0 ? '+' : ''}${cur.delta_pct_trolley_sb_speed_kmh.toFixed(1)}% (km/h)</span>
+          <span class="bk-sub">NB ${cur.delta_pct_trolley_nb_speed_kmh >= 0 ? '+' : ''}${cur.delta_pct_trolley_nb_speed_kmh.toFixed(1)}% · SB* ${cur.delta_pct_trolley_sb_speed_kmh >= 0 ? '+' : ''}${cur.delta_pct_trolley_sb_speed_kmh.toFixed(1)}% (km/h)</span>
         </div>
         <div class="big-kpi ${!isRef && cur.delta_pct_cross_max_queue_veh >= 10 ? 'bad-box' : ''}">
           <div class="bk-lbl">${T.kpis.cars}</div>
@@ -689,7 +693,7 @@
       $("cmpRows").innerHTML = exps.map(e => {
         const sel = e.exp_id === selectedId;
         const neg = e.role.includes("negative") || e.role.includes("stress_control");
-        const isBase = e.exp_id === "EXP-00" || e.exp_id === "EXP-06";
+        const isBase = e.exp_id === "EXP-00" || e.exp_id === "EXP-07";
         const clsBar = isBase ? "base" : (neg ? "bad" : "");
         const dVeh = isBase ? `ref` : `${e.delta_pct_veh_hours_total > 0 ? '+' : ''}${e.delta_pct_veh_hours_total.toFixed(1)}%`;
         const dPax = isBase ? `ref` : `${e.delta_pct_person_hours_lost > 0 ? '+' : ''}${e.delta_pct_person_hours_lost.toFixed(1)}%`;
@@ -705,8 +709,8 @@
               <div class="track"><div class="fill ${clsBar}" style="width:${(e.person_hours_lost_mean/maxPax*100).toFixed(1)}%"></div></div>
             </div>
             <div>
-              <div class="bar-meta"><span>NB ${e.trolley_nb_speed_kmh_mean.toFixed(1)} · SB ${e.trolley_sb_speed_kmh_mean.toFixed(1)}</span><span>km/h</span></div>
-              <div class="track"><div class="fill ${e.trolley_sb_speed_kmh_mean < 14 ? 'bad' : (isBase ? 'base' : '')}" style="width:${(e.trolley_speed_kmh_mean/maxSpd*100).toFixed(1)}%"></div></div>
+              <div class="bar-meta"><span>NB ${e.trolley_nb_speed_kmh_mean.toFixed(1)} · SB* ${e.trolley_sb_speed_kmh_mean.toFixed(1)}</span><span>km/h</span></div>
+              <div class="track"><div class="fill ${clsBar}" style="width:${(e.trolley_nb_speed_kmh_mean/maxSpd*100).toFixed(1)}%"></div></div>
             </div>
           </div>`;
       }).join("");
@@ -729,9 +733,22 @@
           <td>${e.teleports_mean.toFixed(1)} / ${e.collisions_mean.toFixed(1)}</td>
         </tr>`).join("");
 
+      const fmtP = (obj, unit) => `${obj.delta_mean >= 0 ? '+' : ''}${obj.delta_mean.toFixed(1)} ± ${obj.delta_ci95.toFixed(1)}${unit}${obj.ci_excludes_zero ? '' : ' (null)'}`;
+      const pairedRows = (data.paired_comparisons || []).map(c => `
+        <tr>
+          <td>${c.exp} vs ${c.ref}</td>
+          <td>${fmtP(c.veh_hours_total, 'h')}</td>
+          <td>${fmtP(c.person_hours_lost, 'h')}</td>
+          <td>${fmtP(c.trolley_nb_speed_kmh, '')}</td>
+          <td>${fmtP(c.cross_max_queue_veh, '')}</td>
+          <td>${fmtP(c.ped_mean_wait_s, 's')}</td>
+        </tr>`).join("");
+
       $("techBody").innerHTML = `
         <p style="margin:0 0 10px;font-size:12.5px;color:#525f6d">${T.techNote}</p>
         <div class="tbl-wrap"><table><thead><tr>${T.tableHdr.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${tblRows}</tbody></table></div>
+        <p style="margin:14px 0 6px;font-size:12px;font-weight:700;color:#141920">${T.pairedTitle}</p>
+        <div class="tbl-wrap"><table><thead><tr>${T.pairedHdr.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${pairedRows}</tbody></table></div>
       `;
 
       $("footer").innerHTML = `<span>${T.footerL}</span><span>${T.footerR}</span>`;

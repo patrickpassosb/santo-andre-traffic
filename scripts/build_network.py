@@ -4,11 +4,12 @@ Convert data/raw/pereira_barreto.osm into a clean Eclipse SUMO network (net/pere
 and export data/processed/corridor_topology.json with:
   - Continuous NB and SB spines along Av. Pereira Barreto + 100% pure NB Corredor ABD busway spine
   - Exact per-TLS foe matrices (from SUMO junction request foes + shared output lanes)
-  - Exact per-link pedestrian crossing lengths (for CONTRAN Vol. V minimum green + clearance)
+  - Exact per-link internal junction clearance distances (`via_lengths_m`) for physical all-red timing
+  - Exact per-link pedestrian crossing lengths (`crossing_lengths_m`) for CONTRAN Vol. V clearance
   - Real GTFS Corredor ABD station & Av. Pereira Barreto stop coordinates snapped to exact lanes
-  - Verified cross-street routes across ALL signalized cross-streets (including S01 & S08!)
-  - Verified corridor-to-cross-street turning routes (so traffic isn't 100% end-to-end straight)
-  - Verified pedestrian crossing routes across all signalized crossings
+  - Verified cross-street routes across the 7 signalized cross-street junctions without untagged median nodes
+  - Direct corridor-to-cross-street turning routes exiting straight off Av. Pereira Barreto
+  - Verified pedestrian crossing routes across all 8 pedestrian-signalized intersections (S01, S03..S09)
 """
 from __future__ import annotations
 
@@ -226,6 +227,7 @@ def extract_topology() -> dict:
         cross_names = set()
         in_cross_objs, out_cross_objs, out_main_objs = set(), set(), set()
         crossing_lengths: dict[str, float] = {}
+        via_lengths: dict[str, float] = {}
         by_tl_node_idx: dict[int, list[tuple[object, int]]] = {}
         out_lanes_by_tl: dict[int, set[str]] = {}
 
@@ -237,6 +239,27 @@ def extract_topology() -> dict:
             for nc in node.getConnections():
                 if nc.getFromLane().getID() == in_lane.getID() and nc.getToLane().getID() == out_lane.getID():
                     by_tl_node_idx.setdefault(link_idx, []).append((node, nc.getJunctionIndex()))
+                    if not ie.isSpecial() and not oe.isSpecial():
+                        # Measure exact internal junction traversal distance along internal via-lanes
+                        vl = nc.getViaLaneID()
+                        total_v = 0.0
+                        seen_vl = set()
+                        while vl and vl not in seen_vl and net.hasEdge(vl.rsplit("_", 1)[0]):
+                            seen_vl.add(vl)
+                            lo = net.getLane(vl)
+                            total_v += lo.getLength()
+                            nxt_v = next(
+                                (
+                                    oc.getToLane().getID()
+                                    for oc in lo.getOutgoing()
+                                    if oc.getToLane().getEdge().getFunction() == "internal"
+                                ),
+                                "",
+                            )
+                            vl = nxt_v
+                        if total_v > 0.0:
+                            k_str = str(link_idx)
+                            via_lengths[k_str] = max(via_lengths.get(k_str, 0.0), round(total_v, 1))
 
             if ie.isSpecial() or oe.isSpecial() or ie.getFunction() == "crossing" or oe.getFunction() == "crossing":
                 ped_links.add(link_idx)
@@ -360,28 +383,51 @@ def extract_topology() -> dict:
             if tls_cross_added >= 4:
                 break
 
-        # Build verified pedestrian crossing pairs for ALL signalized crossings
+        # Build verified pedestrian crossing pairs across ALL pedestrian-signalized intersections
+        # (walks up to 4 hops across short connector sidewalks/walkingareas when needed, e.g. S03/S04/S05/S08).
         if ped_links:
             crossings = set()
             for il, ol, idx in conns:
                 if idx in ped_links and ol.getEdge().getFunction() == "crossing":
                     crossings.add(ol.getEdge())
+
+            def nearby_ped_sidewalks(start_was: list, max_hops: int = 4) -> list:
+                found_e: list[tuple[int, object]] = []
+                q_p = deque([(wa, 0) for wa in start_was])
+                seen_p = {wa.getID() for wa in start_was}
+                while q_p:
+                    cur_e, hops = q_p.popleft()
+                    if hops > max_hops:
+                        continue
+                    nbrs = list(cur_e.getIncoming().keys()) + list(cur_e.getOutgoing().keys())
+                    if not cur_e.isSpecial():
+                        # Pedestrians can walk both ways on sidewalks across either endpoint node
+                        for nd in (cur_e.getFromNode(), cur_e.getToNode()):
+                            nbrs.extend(nd.getIncoming())
+                            nbrs.extend(nd.getOutgoing())
+                    for nb in nbrs:
+                        nid = nb.getID()
+                        if nid in seen_p:
+                            continue
+                        seen_p.add(nid)
+                        if not nb.isSpecial() and nb.allows("pedestrian"):
+                            if nb.getLength() >= 10.0:
+                                found_e.append((hops, nb))
+                            else:
+                                q_p.append((nb, hops + 1))
+                        elif nb.getFunction() == "walkingarea":
+                            q_p.append((nb, hops + 1))
+                found_e.sort(key=lambda x: (x[0], -x[1].getLength(), x[1].getID()))
+                return [e_obj for _, e_obj in found_e]
+
             seen_ped = set()
+            tls_ped_added = 0
             for ce in sorted(crossings, key=lambda x: x.getID()):
-                in_was = list(ce.getIncoming().keys())
-                out_was = list(ce.getOutgoing().keys())
-                from_norm, to_norm = [], []
-                for wa in in_was:
-                    for e in list(wa.getIncoming().keys()) + list(wa.getOutgoing().keys()):
-                        if not e.isSpecial() and e.allows("pedestrian") and e.getLength() >= 10.0:
-                            from_norm.append(e)
-                for wa in out_was:
-                    for e in list(wa.getIncoming().keys()) + list(wa.getOutgoing().keys()):
-                        if not e.isSpecial() and e.allows("pedestrian") and e.getLength() >= 10.0:
-                            to_norm.append(e)
+                from_norm = nearby_ped_sidewalks(list(ce.getIncoming().keys()))
+                to_norm = nearby_ped_sidewalks(list(ce.getOutgoing().keys()))
                 added_here = 0
-                for fe in sorted(from_norm, key=lambda x: x.getID()):
-                    for te in sorted(to_norm, key=lambda x: x.getID()):
+                for fe in from_norm[:6]:
+                    for te in to_norm[:6]:
                         if fe.getID() == te.getID() or fe.getID().lstrip("-") == te.getID().lstrip("-"):
                             continue
                         pair = (fe.getID(), te.getID())
@@ -410,9 +456,12 @@ def extract_topology() -> dict:
                                 }
                             )
                         added_here += 1
+                        tls_ped_added += 1
                         break
                     if added_here >= 1:
                         break
+                if tls_ped_added >= 2:
+                    break
 
         corridor_tls.append(
             {
@@ -427,6 +476,7 @@ def extract_topology() -> dict:
                 "cross_veh_links": sorted(cross_veh_links),
                 "ped_links": sorted(ped_links),
                 "crossing_lengths_m": crossing_lengths,
+                "via_lengths_m": via_lengths,
                 "foe_pairs": foe_pairs,
                 "num_links": n_links,
                 "raw_cycle_s": round(sum(p["duration"] for p in phases), 1),
@@ -453,48 +503,75 @@ def extract_topology() -> dict:
             else f"Corridor Signal #{idx + 1}"
         )
 
-    # Build corridor-to-cross-street turning routes (NB & SB cars exiting onto side streets)
-    nb_start_e = net.getEdge(nb_spine[0])
-    sb_start_e = net.getEdge(sb_spine[0])
+    # Build direct corridor-to-cross-street turning routes exiting straight off Av. Pereira Barreto
+    # (strictly follows the NB/SB spine up to the junction, then exits directly onto a side street —
+    # never looping through back streets or short cross-street pockets like 154416243!).
+    nb_spine_idx = {eid: i for i, eid in enumerate(nb_spine)}
+    sb_spine_idx = {eid: i for i, eid in enumerate(sb_spine)}
     for t in corridor_tls:
         if not t["is_active_signal"]:
             continue
         tls = net.getTLSSecure(t["tls_id"])
-        turn_exits = sorted(
-            {
-                ol.getEdge()
-                for il, ol, _ in tls.getConnections()
-                if not ol.getEdge().isSpecial()
-                and ol.getEdge().allows("passenger")
-                and ol.getEdge().getLength() >= 15.0
-                and ol.getEdge().getID() not in pb_edge_ids
-                and ol.getEdge().getID() not in abd_edge_ids
-            },
-            key=lambda e: e.getID(),
-        )
-        for direction, start_e in (("NB", nb_start_e), ("SB", sb_start_e)):
-            for ex in turn_exits:
-                p, _ = net.getShortestPath(start_e, ex, vClass="passenger")
-                if not p or len(p) < 5:
+        for direction, sp_list, sp_map in (
+            ("NB", nb_spine, nb_spine_idx),
+            ("SB", sb_spine, sb_spine_idx),
+        ):
+            added_dir = False
+            for il, ol, _ in sorted(
+                tls.getConnections(),
+                key=lambda c: (c[0].getEdge().getID(), c[1].getEdge().getID()),
+            ):
+                ie, oe = il.getEdge(), ol.getEdge()
+                if ie.getID() not in sp_map or sp_map[ie.getID()] < 2:
                     continue
-                eids = [pe.getID() for pe in p]
-                pb_in_path = sum(pe.getLength() for pe in p if pe.getID() in pb_edge_ids)
-                if (
-                    pb_in_path >= 400.0
-                    and not any(eid in abd_edge_ids for eid in eids)
-                    and not crosses_unsig_abd(p)
-                    and len(eids) == len(set(eids))
-                ):
-                    turn_routes.append(
-                        {
-                            "id": f"turn_{direction.lower()}_{len(turn_routes):03d}",
-                            "direction": direction,
-                            "tls_id": t["tls_id"],
-                            "exit_street": (ex.getName() or ex.getID()).strip(),
-                            "edges": eids,
-                        }
+                if oe.isSpecial() or not oe.allows("passenger"):
+                    continue
+                if oe.getID() in pb_edge_ids or oe.getID() in abd_edge_ids:
+                    continue
+                # Walk 1 downstream edge if oe is a short connector stub (<15m)
+                tail_edges = [oe]
+                if oe.getLength() < 15.0:
+                    outs = sorted(
+                        [
+                            x
+                            for x in oe.getOutgoing()
+                            if not x.isSpecial()
+                            and x.allows("passenger")
+                            and x.getID() not in pb_edge_ids
+                            and x.getID() not in abd_edge_ids
+                            and x.getLength() >= 15.0
+                        ],
+                        key=lambda x: -x.getLength(),
                     )
-                    break
+                    if not outs:
+                        continue
+                    tail_edges.append(outs[0])
+                prefix = sp_list[: sp_map[ie.getID()] + 1]
+                full_eids = prefix + [x.getID() for x in tail_edges]
+                if len(full_eids) != len(set(full_eids)):
+                    continue
+                if any(eid in abd_edge_ids for eid in full_eids):
+                    continue
+                full_objs = [net.getEdge(eid) for eid in full_eids]
+                if crosses_unsig_abd(full_objs):
+                    continue
+                pb_in_path = sum(net.getEdge(eid).getLength() for eid in prefix if eid in pb_edge_ids)
+                if pb_in_path < 200.0:
+                    continue
+                exit_e = tail_edges[-1]
+                turn_routes.append(
+                    {
+                        "id": f"turn_{direction.lower()}_{len(turn_routes):03d}",
+                        "direction": direction,
+                        "tls_id": t["tls_id"],
+                        "exit_street": (exit_e.getName() or exit_e.getID()).strip(),
+                        "edges": full_eids,
+                    }
+                )
+                added_dir = True
+                break
+            if added_dir:
+                continue
 
     # Spine neighbor helper for 160m multi-edge detection & 120m spillover guard
     nb_set, sb_set = set(nb_spine), set(sb_spine)

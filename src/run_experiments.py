@@ -2,22 +2,18 @@
 """
 Reproducible TraCI experiment runner for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
 
-v0.4 Rigor & Safety Edition (fixes Opus 5.5 N1-N7):
-  - Dedicated stagger-only ablation (EXP-05) separated from combined Stagger + Wave + TSP (EXP-06)
-    so isolated and incremental effects are cleanly attributed (N1).
-  - Direct Av. Pereira Barreto turn exits + geometry-aware physical all-red clearance on joined
-    junctions restore literal per-run 0 teleports & 0 collisions across normal runs with
-    `--collision.check-junctions true` (N2).
-  - Fixed SUMO Green Wave offset sign (+travel_t % C), verified live in TraCI (C1).
-  - Strictly conflict-free 100%-link-coverage 120s plans with CONTRAN Vol. V pedestrian walk +
-    Flashing Don't Walk clearance, enforced as hard floors in both static plans and TraCI TSP.
-  - TSP controller extends the final Stage-0 vehicle-green phase (after ped_clear starts where
-    present) and only triggers early return on the final cross stage before Stage 0 (N4).
-  - Pedestrians routed evenly across all 8 pedestrian-signalized intersections including S04 (N6).
-  - Common Random Numbers (CRN) across staggered/unstaggered runs + true paired per-seed deltas
-    and 95% Student-t CIs in results/summary.json (N7).
-  - Paired 1.25x saturation controls (EXP-07 unsynced vs EXP-08 NB Green Wave + ABD-TSP).
-  - 10 deterministic seeds (42..51) x 9 experiments = 90 runs.
+v0.5 Rigor & Safety Edition (fixes Opus 5.5 S1, M1, M2, M3, Minor 1-7):
+  - Standard ITE red clearance interval (`max(3s, ceil((W + 4.5) / 11.0))` without subtracting
+    yellow) and uniform 10.0s minimum vehicle green across all stages inside a 150.0s peak cycle,
+    resolving the wide joined-junction stuck-car collision mechanism across 20+ seeds (S1).
+  - Pure-signalized pedestrian routes verified live in SUMO TraCI across all 8 pedestrian-signalized
+    intersections (0 sidewalk-only routes, 0 unsignalized crossings) (M2).
+  - Partial peak-out staggering shifts 15% of core-peak corridor departures (~9.7% of corridor cars,
+    leaving a realistic residual peak) while preserving individual vehicle route/turn assignments,
+    bus dwells, and pedestrian departures under 100% pure Common Random Numbers (M1, Minor 7).
+  - Dedicated stagger-only ablation (EXP-05) separated from combined Stagger + Wave + TSP (EXP-06).
+  - 20 deterministic seeds (42..61) x 9 experiments = 180 committed runs with paired 95% Student-t CIs
+    and `--collision.check-junctions true` enabled on every run.
 """
 from __future__ import annotations
 
@@ -52,7 +48,7 @@ GTFS_FILE = ROOT / "data" / "processed" / "artesp_corridor_buses.json"
 RESULTS_DIR = ROOT / "results"
 RAW_RUNS_DIR = RESULTS_DIR / "raw_runs"
 
-DEFAULT_SEEDS = list(range(42, 52))  # 10 deterministic seeds (fixes S7!)
+DEFAULT_SEEDS = list(range(42, 62))  # 20 deterministic seeds (180 committed runs; tighter CIs & S1/M3 rigor)
 SIM_END_S = MEASURE_END_S + 2700     # 900s warm-up + 3600s rush hour + 2700s clean drain (exits early when empty)
 QUEUE_POLL_INTERVAL_S = 5
 
@@ -60,7 +56,7 @@ QUEUE_POLL_INTERVAL_S = 5
 TSP_DETECT_DIST_M = 160.0
 TSP_DOWNSTREAM_OCC_LIMIT = 0.85
 TSP_MAX_EXTEND_S = 8.0
-TSP_COOLDOWN_S = 120.0
+TSP_COOLDOWN_S = 150.0  # Matches 150.0s cycle (at most 1 TSP action per cycle)
 
 
 @dataclass(frozen=True)
@@ -80,7 +76,7 @@ class ExperimentSpec:
 EXPERIMENTS: list[ExperimentSpec] = [
     ExperimentSpec(
         exp_id="EXP-00",
-        name="Hypothetical Unsynced Reference (120s fixed, offset=0s, assumed splits)",
+        name="Hypothetical Unsynced Reference (150s fixed, offset=0s, assumed splits)",
         short_label="Hypothetical Ref",
         role="control",
     ),
@@ -118,14 +114,14 @@ EXPERIMENTS: list[ExperimentSpec] = [
     ),
     ExperimentSpec(
         exp_id="EXP-05",
-        name="Peak-Out Stagger Alone (15% of Corridor Cars = ~23% Core-Peak to Shoulders; Unsynced)",
+        name="Partial Peak-Out Stagger Alone (15% of Core-Peak Corridor Cars ≈ 9.7% Corridor; Unsynced)",
         short_label="Stagger Alone",
         role="intervention_stagger",
         stagger_fraction=0.15,
     ),
     ExperimentSpec(
         exp_id="EXP-06",
-        name="Combined Peak-Out Stagger (15% Corridor Cars) + NB Green Wave + ABD-TSP",
+        name="Combined Partial Stagger (15% Core-Peak Corridor Cars) + NB Green Wave + ABD-TSP",
         short_label="Stagger + Wave+TSP",
         role="intervention_combined",
         green_wave_speed_kmh=40.0,
@@ -610,8 +606,12 @@ def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict, port: in
 def _ci95(vals: list[float]) -> float:
     if len(vals) < 2:
         return 0.0
-    # Student-t critical value for 95% CI (df=9 -> 2.262; general fallback 1.96)
-    t_crit = {2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}.get(len(vals) - 1, 1.96)
+    # Student-t critical value for 95% CI (df=1..29 exact, fallback 1.96)
+    t_crit = {
+        1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262,
+        10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110,
+        18: 2.101, 19: 2.093, 20: 2.086, 24: 2.064, 29: 2.045,
+    }.get(len(vals) - 1, 1.96)
     return round(t_crit * statistics.stdev(vals) / math.sqrt(len(vals)), 2)
 
 
@@ -790,15 +790,15 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
     ]
 
     return {
-        "version": "0.4-rigor-audit-clean",
+        "version": "0.5-ite-clearance-20seeds",
         "corridor": "Av. Pereira Barreto & Corredor ABD (Av. Ramiro Colleoni to Av. Lauro Gomes), Santo André, SP",
         "esic_protocol": {"number": "12001820269", "filed": "2026-12-26", "deadline": "2027-01-26"},
         "epistemic_notes": {
-            "road_network": "Observed geometry (OpenStreetMap Overpass -> SUMO netconvert); signal phases/splits are hypothetical CONTRAN-compliant designs pending real DET timing sheets. OSM maps the central Corredor ABD busway one-way NB north of S08, so SB trunk buses run in mixed car lanes.",
+            "road_network": "Observed geometry (OpenStreetMap Overpass -> SUMO netconvert); signal phases/splits are hypothetical 150s CONTRAN + standard ITE (W+L)/v red-clearance designs pending real DET timing sheets. OSM maps the central Corredor ABD busway one-way NB north of S08, so SB trunk buses run in mixed car lanes.",
             "bus_schedules": "Observed schedules & station coordinates (ARTESP GTFS 2026-12-03, strictly filtered to 6 routes on Av. Pereira Barreto / Corredor ABD); propulsion mix (trolleybus vs articulated BRT) is ASSUMPTION.",
             "car_and_ped_volumes": "UNCALIBRATED ASSUMPTION (Pending DET e-SIC protocol 12001820269 for Santo André's 51 PlanMob stations & real timing sheets).",
             "trolleybus_occupancy": "ASSUMPTION — reported across 3 directional tiers: low (40 NB / 25 SB), mid primary (70 NB / 40 SB), high (110 NB / 60 SB), alongside unweighted vehicle-hours by mode.",
-            "stagger_definition": "Shifts 15% of all corridor cars (177 cars = ~23% of core-peak corridor departures; cross-street cars untouched) into the 07:00-07:15 and 07:45-08:00 shoulders while conserving exact hourly trips; real-world institutional achievability is not modeled.",
+            "stagger_definition": "Partial peak-out stagger: shifts 15% of core-peak corridor departures (~115 cars ≈ 9.7% of all corridor cars; cross-street cars untouched) into the 07:00-07:15 and 07:45-08:00 shoulders while conserving exact hourly trips, individual vehicle route assignments, and a realistic residual morning peak; real-world institutional achievability is not modeled.",
             "planmob_reference_speeds_kmh": {
                 "municipal_bus": 14.76,
                 "intermunicipal_bus": 13.13,
@@ -866,7 +866,7 @@ def main() -> int:
 
     jobs = [(idx, spec, seed) for idx, (spec, seed) in enumerate((s, sd) for s in selected for sd in seeds)]
     workers = min(len(jobs), max(1, (os.cpu_count() or 4) - 2), 10)
-    print(f"Running {len(jobs)} SUMO v0.4 simulations (--collision.check-junctions true) across {workers} workers...", flush=True)
+    print(f"Running {len(jobs)} SUMO v0.5 simulations (--collision.check-junctions true, 150s ITE red clearance) across {workers} workers...", flush=True)
 
     all_runs: list[dict] = []
     if workers <= 1:

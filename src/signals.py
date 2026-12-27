@@ -1,17 +1,16 @@
 """
 Signal timing plan generator for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
 
-v0.4 Rigor & Safety Edition (fixes Opus 5.5 N2 + C1/C4/C5/C6/S1):
+v0.5 Rigor & Safety Edition (fixes Opus 5.5 S1, Minor 1):
   - Zero-foe 100%-coverage DSATUR stage builder validated directly against SUMO's junction
     foe matrix (`foe_pairs` from <request foes> + shared target lanes). Zero G/G conflicts.
   - Every single movement and pedestrian crossing (including S08 Rua Caminho do Pilar through
     links and all crosswalks) receives green in at least one legal conflict-free stage.
   - CONTRAN Vol. V compliant pedestrian walk (>= 6s) + Flashing Don't Walk clearance
     (`ceil(crossing_length / 1.1 m/s)` seconds of pedestrian red before conflicting vehicles turn green).
-  - Geometry-aware red clearance heuristic (`allred_s = max(3s, ceil(max_drop_via / 11.0) - 3s)`),
-    derived from netconvert internal via-lane lengths (note: unlike standard ITE `(W+L)/v`, this
-    subtracts yellow to fit 6-stage joined clusters like S05 inside a 120s cycle; rare stuck-car
-    events on wide joined clusters can still occur on ~1.4% of fresh seeds).
+  - Standard ITE red clearance interval (`allred_s = max(3s, ceil((W + L_veh) / v))`, without
+    subtracting yellow, where W is netconvert's internal via-lane distance, L_veh = 4.5m, v = 11 m/s)
+    paired with uniform 10.0s assumed minimum vehicle green across all stages inside a 150.0s peak cycle.
   - Exact SUMO offset sign verified in TraCI: positive `offset` delays Phase 0 to `t ≡ +offset (mod C)`.
 """
 from __future__ import annotations
@@ -20,12 +19,12 @@ import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-CYCLE_S = 120.0
+CYCLE_S = 150.0           # Standard peak-hour arterial cycle accommodating 6-stage S05 + full ITE all-red
 YELLOW_S = 3.0
-ALLRED_S = 3.0            # Minimum all-red clearance; widened via-length heuristic for >66m joined clusters
-VEH_CLEAR_SPEED_MS = 11.0 # Clearing speed (~40 km/h) used in the via-length all-red heuristic
-MIN_VEH_GREEN_S = 10.0    # Assumed primary arterial / cross stage minimum vehicle green
-MIN_OVERLAP_GREEN_S = 7.0 # Assumed minor/overlap vehicle stage minimum green (without ped clearance)
+ALLRED_S = 3.0            # Minimum all-red floor
+VEH_LENGTH_M = 4.5        # Standard passenger car length (matches demand.py vType="car")
+VEH_CLEAR_SPEED_MS = 11.0 # Conservative clearing speed (~40 km/h) for ITE (W + L) / v red clearance
+MIN_VEH_GREEN_S = 10.0    # Uniform assumed minimum vehicle green across all stages
 PED_WALK_MIN_S = 6.0
 PED_WALK_SPEED_MS = 1.1   # Conservative CONTRAN Vol. V clearance speed (1.1-1.2 m/s)
 
@@ -72,7 +71,9 @@ def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
             }
         ]
 
-    # Seed color 0 with primary arterial & Corredor ABD through movements
+    # Seed color 0 with primary arterial & Corredor ABD through movements, plus any compatible
+    # arterial turn exits (`main_veh_links`) so right-turning avenue vehicles never block shared
+    # through lanes behind a conflicting side-street crosswalk (e.g. S08 link 22 vs link 35).
     main_prio = list(
         dict.fromkeys(
             tls_entry.get("abd_nb_links", [])
@@ -80,8 +81,9 @@ def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
             + tls_entry.get("sb_thru_links", [])
         )
     )
+    stage0_seed = list(dict.fromkeys(main_prio + tls_entry.get("main_veh_links", [])))
     color: dict[int, int] = {}
-    for k in main_prio:
+    for k in stage0_seed:
         if 0 <= k < n_links and all(color.get(nb) != 0 for nb in foes[k]):
             color[k] = 0
 
@@ -104,14 +106,29 @@ def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
     # Safe NEMA-style arterial overlap: greedily extend any main_prio link into compatible
     # stages, prioritizing whichever main_prio links currently have the FEWEST stages (so SB links
     # at S05 never get starved while NB/ABD hog overlaps!).
+    # Never extend an upstream short-block internal feeder link inside a joined TLS unless at
+    # least one of its downstream continuation links is ALSO green in that stage (prevents trapping
+    # queued vehicles inside short internal blocks on top of crosswalks like S08 :6814331741_c0!).
+    feeders = {int(k): set(v) for k, v in tls_entry.get("internal_feeders", {}).items()}
     main_prio_set = set(main_prio)
     stage_count = {k: sum(1 for st in raw_sets if k in st) for k in main_prio}
     for st in raw_sets[1:]:
-        ordered_prio = sorted(main_prio, key=lambda k: stage_count[k])
-        for k in ordered_prio:
-            if k not in st and all(k not in foes[other] for other in st):
+        changed = True
+        while changed:
+            changed = False
+            ordered_prio = sorted(main_prio, key=lambda k: stage_count[k])
+            for k in ordered_prio:
+                if k in st:
+                    continue
+                if any(k in foes[other] for other in st):
+                    continue
+                if k in feeders:
+                    req_down = (feeders[k] & main_prio_set) or feeders[k]
+                    if not req_down.issubset(st):
+                        continue
                 st.add(k)
                 stage_count[k] += 1
+                changed = True
 
     # Order stages so any stage containing main_prio is adjacent to Stage 0
     if len(raw_sets) > 2:
@@ -138,8 +155,7 @@ def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
         ped_clear_s = float(math.ceil(max_len / PED_WALK_SPEED_MS)) if max_len > 0 else 0.0
         is_primary_main = idx in primary_main_indices
         is_overlap = (not is_primary_main) and bool(st & main_prio_set)
-        base_veh_min = MIN_OVERLAP_GREEN_S if is_overlap else MIN_VEH_GREEN_S
-        min_green_s = max(base_veh_min, (PED_WALK_MIN_S + ped_clear_s) if ped_clear_s > 0 else base_veh_min)
+        min_green_s = max(MIN_VEH_GREEN_S, (PED_WALK_MIN_S + ped_clear_s) if ped_clear_s > 0 else MIN_VEH_GREEN_S)
         stages.append(
             {
                 "kind": "main" if is_primary_main else ("main_overlap" if is_overlap else "cross"),
@@ -183,16 +199,38 @@ def build_clean_cycle_phases(
         ]
 
     via_lens = _via_len_map(tls_entry)
-    # Compute stage-specific physical all-red clearance from exact internal via-lane lengths
+    feeders = {int(k): set(v) for k, v in tls_entry.get("internal_feeders", {}).items()}
+    # Identify stages that drop upstream short-block feeders simultaneously with their downstream
+    # exits inside a joined cluster (e.g., S08 links 17,18 -> 937371426 -> 23,24). Emitting a 3s
+    # leading cut-off ("internal clearance") flushes the internal pocket empty before downstream
+    # turns yellow so no vehicle stops on top of an internal crosswalk like S08 :6814331741_c0.
+    stage_flush_links: list[set[int]] = []
+    for i, st in enumerate(stages):
+        nxt = stages[(i + 1) % n_stages]
+        dropping_veh = (st["links"] - nxt["links"]) - st["ped_links"]
+        # Only root upstream feeders (links that feed another dropping link, not downstream of one)
+        drop_feeders = {k for k in dropping_veh if k in feeders and (feeders[k] & dropping_veh)}
+        fed_targets = {d for k in drop_feeders for d in feeders[k]}
+        root_feeders = drop_feeders - fed_targets
+        stage_flush_links.append(root_feeders)
+
+    # Standard ITE red clearance interval: r = max(3s, ceil((W + L_veh) / v)) without subtracting yellow
     stage_allreds: list[float] = []
     for i, st in enumerate(stages):
         nxt = stages[(i + 1) % n_stages]
         dropping_veh = (st["links"] - nxt["links"]) - st["ped_links"]
         max_drop_via = max((via_lens.get(k, 0.0) for k in dropping_veh), default=0.0)
-        phys_ar = max(ALLRED_S, float(math.ceil(max_drop_via / VEH_CLEAR_SPEED_MS) - YELLOW_S))
-        stage_allreds.append(phys_ar)
+        ite_ar = (
+            max(ALLRED_S, float(math.ceil((max_drop_via + VEH_LENGTH_M) / VEH_CLEAR_SPEED_MS)))
+            if max_drop_via > 0.0
+            else ALLRED_S
+        )
+        stage_allreds.append(ite_ar)
 
-    total_intergreen = sum(YELLOW_S + ar for ar in stage_allreds)
+    total_intergreen = sum(
+        YELLOW_S + ar + (YELLOW_S if stage_flush_links[i] else 0.0)
+        for i, ar in enumerate(stage_allreds)
+    )
     avail_green = target_cycle_s - total_intergreen
     min_sum = sum(s["min_green_s"] for s in stages)
     if avail_green < min_sum:
@@ -267,11 +305,36 @@ def build_clean_cycle_phases(
                 }
             )
 
-        # 3. Vehicle yellow phase (dropping non-ped links -> 'y', staying links remain 'G', dropping peds -> 'r')
+        # 2b. Optional 3s leading internal-pocket clearance for joined clusters (e.g. S08):
+        # cut off root upstream feeders ('y') while downstream exits stay 'G' to flush the pocket.
+        flush_set = stage_flush_links[i]
+        if flush_set:
+            flush_state = "".join(
+                "r"
+                if k in dropping_peds
+                else ("y" if k in flush_set else ("G" if k in cur_links else "r"))
+                for k in range(n_links)
+            )
+            phases.append(
+                {
+                    "duration": YELLOW_S,
+                    "state": flush_state,
+                    "kind": "internal_flush",
+                    "stage_idx": i,
+                    "min_duration_s": YELLOW_S,
+                    "ped_clear_s": 0.0,
+                }
+            )
+
+        # 3. Vehicle yellow phase (flushed feeders -> 'r', other dropping non-ped links -> 'y', staying -> 'G')
         yel_state = "".join(
             "G"
             if k in staying_green
-            else ("y" if (k in dropping_all and k not in st["ped_links"]) else "r")
+            else (
+                "r"
+                if k in flush_set
+                else ("y" if (k in dropping_all and k not in st["ped_links"]) else "r")
+            )
             for k in range(n_links)
         )
         phases.append(

@@ -1,9 +1,8 @@
 """
 Deterministic rush-hour demand generator for Av. Pereira Barreto & Corredor ABD (Santo André, SP).
 
-v0.4 Rigor Edition (fixes Opus 5.5 N1, N6, N7):
-  - Adds a 15-minute warm-up period [0, 900s) before the 1-hour measurement window [900, 4500s)
-    so the network does not start unrealistically empty.
+v0.5 Rigor Edition (fixes Opus 5.5 M1, M2, Minor 7):
+  - Adds a 15-minute warm-up period [0, 900s) before the 1-hour measurement window [900, 4500s).
   - Uses ONLY strict Av. Pereira Barreto / Corredor ABD ARTESP GTFS routes (6 routes:
     5 Corredor ABD trunk lines 285/286/287/287PIR/287UBUS + 1 mixed avenue line 196).
   - Places stops at real GPS-snapped GTFS station coordinates (Parada Metropolitana Pilar,
@@ -12,13 +11,14 @@ v0.4 Rigor Edition (fixes Opus 5.5 N1, N6, N7):
     directly off Av. Pereira Barreto onto side streets) and distributes cross-street demand evenly
     across the 7 signalized cross-street junctions without untagged OSM median nodes (S01, S02,
     S03, S05, S06, S07, S09; S04 is a mid-block ped crossing and S08 has untagged median nodes).
-  - Distributes crossing pedestrians evenly across all 8 pedestrian-signalized intersections
-    (S01, S03, S04, S05, S06, S07, S08, S09; S02 has no pedestrian crossings in OSM).
-  - Uses an isolated RNG (`seed + 10_000`) for peak-out staggering (Common Random Numbers) so
-    staggered and unstaggered runs under the same seed share identical bus dwell times and
-    pedestrian departure times. Staggering shifts 15% of ALL corridor cars (~23% of core-peak
-    corridor departures; cross-street cars untouched) into the morning shoulders while conserving
-    exact hourly trip counts.
+  - Distributes crossing pedestrians evenly across TraCI-verified pure-signalized crossing routes
+    at all 8 pedestrian-signalized intersections (S01, S03..S09; zero unsignalized crossings).
+  - Assigns each vehicle's turn/through route BEFORE staggering and uses an isolated RNG
+    (`seed + 10_000`) for peak-out staggering (100% pure Common Random Numbers: identical bus
+    dwells, pedestrian departures, and individual vehicle route assignments across scenarios).
+  - Partial peak-out staggering shifts `stagger_fraction` (default 15%) of CORE-PEAK corridor
+    departures (~9.7% of all corridor cars; cross-street cars untouched) cleanly into the shoulders,
+    preserving a realistic residual morning peak instead of erasing the peak completely.
 
 Epistemic labeling:
   - Bus schedules (07:00-08:00 weekday departures) & station coordinates: OBSERVED (ARTESP GTFS 2026-12-03).
@@ -87,36 +87,44 @@ def _peak_weighted_departures(
     return times
 
 
+def _bin_15min(times: list[float], start_s: float = float(MEASURE_START_S)) -> list[int]:
+    bins = [0, 0, 0, 0]
+    for t in times:
+        bi = min(3, max(0, int((t - start_s) // 900.0)))
+        bins[bi] += 1
+    return bins
+
+
 def _apply_peak_out_stagger(
     rng: random.Random,
-    times: list[float],
-    fraction: float = 0.15,
+    trips: list[tuple[str, str, float]],
+    core_peak_fraction: float = 0.15,
     start_s: float = float(MEASURE_START_S),
     window_s: float = float(MEASURE_WINDOW_S),
-) -> list[float]:
+) -> list[tuple[str, str, float]]:
     """
-    Shift `fraction` of total corridor cars OUT of the core 30-min peak [start_s+900, start_s+2700)
+    Shift `core_peak_fraction` (e.g. 15%) of CORE-PEAK corridor departures [start_s+900, start_s+2700)
     cleanly into the morning shoulders [start_s+10, start_s+900) and [start_s+2700, start_s+window_s-10],
-    conserving the EXACT same number of trips inside the 1-hour measurement window.
+    preserving BOTH exact hourly trip counts AND each vehicle's exact (vid, route_id) assignment (Minor 7)
+    while leaving a realistic residual morning peak (M1).
     """
-    out = list(times)
+    out = list(trips)
     core_lo = start_s + 900.0
     core_hi = start_s + 2700.0
-    peak_indices = [i for i, t in enumerate(out) if core_lo <= t < core_hi]
-    n_shift = min(len(peak_indices), int(round(len(times) * fraction)))
+    peak_indices = [i for i, (_, _, t) in enumerate(out) if core_lo <= t < core_hi]
+    n_shift = min(len(peak_indices), int(round(len(peak_indices) * core_peak_fraction)))
     if n_shift <= 0:
         return out
 
     step = len(peak_indices) / n_shift
     chosen = [peak_indices[min(len(peak_indices) - 1, int(k * step))] for k in range(n_shift)]
     for k, idx in enumerate(chosen):
+        vid, rid, _ = out[idx]
         if k % 2 == 0:
-            # Shift cleanly into pre-peak shoulder (07:00-07:15)
-            out[idx] = round(rng.uniform(start_s + 10.0, core_lo - 5.0), 1)
+            new_t = round(rng.uniform(start_s + 10.0, core_lo - 5.0), 1)
         else:
-            # Shift cleanly into post-peak shoulder (07:45-08:00)
-            out[idx] = round(rng.uniform(core_hi + 5.0, start_s + window_s - 10.0), 1)
-    out.sort()
+            new_t = round(rng.uniform(core_hi + 5.0, start_s + window_s - 10.0), 1)
+        out[idx] = (vid, rid, new_t)
     return out
 
 
@@ -232,33 +240,31 @@ def generate_routes_file(
     sb_times = _peak_weighted_departures(rng, n_sb)
     cross_times = _peak_weighted_departures(rng, n_cross)
 
-    if stagger_fraction > 0.0:
-        # Isolated RNG preserves Common Random Numbers (CRN) for bus dwells & ped departures (N7)
-        stagger_rng = random.Random(seed + 10_000)
-        nb_times = _apply_peak_out_stagger(stagger_rng, nb_times, fraction=stagger_fraction)
-        sb_times = _apply_peak_out_stagger(stagger_rng, sb_times, fraction=stagger_fraction)
-
-    # Corridor NB cars (~83.3% through + ~16.7% direct exits onto side streets)
+    # Assign each corridor vehicle's exact (vid, route_id) BEFORE staggering so turn assignments
+    # stay bit-identical per vehicle under Common Random Numbers (fixes Minor 7!).
+    nb_trips: list[tuple[str, str, float]] = []
     for i, t in enumerate(nb_times):
         if nb_turn_routes and (i % TURN_EVERY_N == 0):
             tr = nb_turn_routes[(i // TURN_EVERY_N) % len(nb_turn_routes)]
-            rid = tr["id"]
-            vid = f"car_nb_turn_{i:04d}"
+            nb_trips.append((f"car_nb_turn_{i:04d}", tr["id"], t))
         else:
-            rid = "r_pb_nb"
-            vid = f"car_nb_{i:04d}"
-        v = ET.Element("vehicle", id=vid, type="car", route=rid, depart=f"{t:.1f}", departLane="best", departSpeed="max")
-        events.append((t, vid, v))
+            nb_trips.append((f"car_nb_{i:04d}", "r_pb_nb", t))
 
-    # Corridor SB cars (~83.3% through + ~16.7% direct exits onto side streets)
+    sb_trips: list[tuple[str, str, float]] = []
     for i, t in enumerate(sb_times):
         if sb_turn_routes and (i % TURN_EVERY_N == 0):
             tr = sb_turn_routes[(i // TURN_EVERY_N) % len(sb_turn_routes)]
-            rid = tr["id"]
-            vid = f"car_sb_turn_{i:04d}"
+            sb_trips.append((f"car_sb_turn_{i:04d}", tr["id"], t))
         else:
-            rid = "r_pb_sb"
-            vid = f"car_sb_{i:04d}"
+            sb_trips.append((f"car_sb_{i:04d}", "r_pb_sb", t))
+
+    if stagger_fraction > 0.0:
+        # Isolated RNG preserves Common Random Numbers (CRN) for bus dwells & ped departures (N7)
+        stagger_rng = random.Random(seed + 10_000)
+        nb_trips = _apply_peak_out_stagger(stagger_rng, nb_trips, core_peak_fraction=stagger_fraction)
+        sb_trips = _apply_peak_out_stagger(stagger_rng, sb_trips, core_peak_fraction=stagger_fraction)
+
+    for vid, rid, t in nb_trips + sb_trips:
         v = ET.Element("vehicle", id=vid, type="car", route=rid, depart=f"{t:.1f}", departLane="best", departSpeed="max")
         events.append((t, vid, v))
 
@@ -344,6 +350,8 @@ def generate_routes_file(
         "car_sb_trips": n_sb,
         "car_cross_trips": n_cross,
         "car_total_trips": n_nb + n_sb + n_cross,
+        "corridor_15min_bins_nb": _bin_15min([t for _, _, t in nb_trips]),
+        "corridor_15min_bins_sb": _bin_15min([t for _, _, t in sb_trips]),
         "trolleybus_trips": n_trolleys,
         "mixed_bus_trips": n_mixed_buses,
         "bus_trips": n_trolleys + n_mixed_buses,

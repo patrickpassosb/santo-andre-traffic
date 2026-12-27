@@ -30,6 +30,7 @@ from src.signals import (
     PED_WALK_MIN_S,
     PED_WALK_SPEED_MS,
     VEH_CLEAR_SPEED_MS,
+    VEH_LENGTH_M,
     YELLOW_S,
     build_clean_cycle_phases,
     build_tls_additional_file,
@@ -57,11 +58,12 @@ def test_real_osm_and_strict_gtfs_corridor_data():
     assert topo["abd_nb_pure_busway_edges"] == len(topo["abd_nb_spine_edges"]) >= 20
     assert topo["cross_route_count"] >= 18
     assert topo["turn_route_count"] >= 5
-    assert topo["ped_route_count"] >= 20
-    # All 8 pedestrian-signalized intersections (S01, S03..S09; S02 has 0 OSM crossings) covered (N6)
+    assert topo["ped_route_count"] >= 14
+    # All 8 pedestrian-signalized intersections (S01, S03..S09; S02 has 0 OSM crossings) covered (N6, M2)
     ped_tls_covered = {p["tls_id"] for p in topo["ped_routes"]}
     expected_ped_tls = {t["tls_id"] for t in topo["corridor_tls"] if t["is_active_signal"] and t["ped_links"]}
     assert ped_tls_covered == expected_ped_tls, f"Missing ped coverage at: {expected_ped_tls - ped_tls_covered}"
+    assert all(p.get("verified_crossings") for p in topo["ped_routes"])
 
     # Real snapped GTFS Corredor ABD stations (Pilar, Estela, Gilda, Paraíso)
     snapped = topo["gtfs_stops_snapped"]
@@ -136,9 +138,14 @@ def test_signal_plans_zero_foes_full_coverage_and_contran_ped_clearance():
                     nxt_links = stage_greens.get((sidx + 1) % n_stages, set())
                     dropping_veh = [k for k in (cur_links - nxt_links) if k not in crossings]
                     max_via = max((via_lens.get(k, 0.0) for k in dropping_veh), default=0.0)
-                    req_ar = max(ALLRED_S, float(math.ceil(max_via / VEH_CLEAR_SPEED_MS) - YELLOW_S))
+                    # Standard ITE red clearance: max(3s, ceil((W + L_veh) / v)) without subtracting yellow
+                    req_ar = (
+                        max(ALLRED_S, float(math.ceil((max_via + VEH_LENGTH_M) / VEH_CLEAR_SPEED_MS)))
+                        if max_via > 0.0
+                        else ALLRED_S
+                    )
                     assert p["duration"] >= req_ar - 0.1, (
-                        f"All-red clearance too short at {tls['tls_id']} stage {sidx}: {p['duration']} < {req_ar}"
+                        f"ITE all-red clearance too short at {tls['tls_id']} stage {sidx}: {p['duration']} < {req_ar}"
                     )
 
             # Every single movement & crossing link MUST get green in at least one legal phase (fixes C6)
@@ -157,14 +164,15 @@ def test_green_wave_offset_direction_verified_live_in_traci(tmp_path):
             topo, tls_path, f"test_{direction.lower()}", main_delta_s=0.0,
             green_wave_speed_kmh=40.0, wave_direction=direction,
         )
+        end_probe = int(CYCLE_S * 2 + 40)
         traci.start([
             "sumo", "--net-file", str(NET_FILE), "--additional-files", str(tls_path),
-            "--begin", "0", "--end", "260", "--no-step-log", "true", "--no-warnings", "true",
+            "--begin", "0", "--end", str(end_probe), "--no-step-log", "true", "--no-warnings", "true",
         ])
         try:
             first_p0: dict[str, int] = {}
             prev_ph: dict[str, int] = {}
-            for step in range(1, 255):
+            for step in range(1, end_probe - 5):
                 traci.simulationStep()
                 for t in active_tls:
                     tid = t["tls_id"]
@@ -190,6 +198,54 @@ def test_green_wave_offset_direction_verified_live_in_traci(tmp_path):
             )
 
 
+def test_pedestrian_routes_pure_signalized_verified_live_in_traci(tmp_path):
+    """Regression guard for M2: verify 100% of ped_routes cross >=1 claimed TLS crossing and 0 unsignalized crossings."""
+    import sumolib
+
+    topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
+    net = sumolib.net.readNet(str(NET_FILE), withPrograms=True, withInternal=True)
+    sig_crossings_by_tls = {}
+    for t in topo["corridor_tls"]:
+        tls_obj = net.getTLSSecure(t["tls_id"])
+        sig_crossings_by_tls[t["tls_id"]] = {
+            ol.getEdge().getID()
+            for il, ol, li in tls_obj.getConnections()
+            if li in t["ped_links"] and ol.getEdge().getFunction() == "crossing"
+        }
+    all_crossings = {e.getID() for e in net.getEdges() if e.isSpecial() and e.getFunction() == "crossing"}
+
+    rou_p = tmp_path / "ped_check.rou.xml"
+    r_xml = ET.Element("routes")
+    for idx, pr in enumerate(topo["ped_routes"]):
+        p_el = ET.SubElement(r_xml, "person", id=f"pchk_{idx:03d}", depart="0.0")
+        ET.SubElement(p_el, "walk", **{"from": pr["from_edge"], "to": pr["to_edge"]})
+    ET.ElementTree(r_xml).write(rou_p, encoding="utf-8", xml_declaration=True)
+
+    traci.start([
+        "sumo", "--net-file", str(NET_FILE), "--route-files", str(rou_p),
+        "--begin", "0", "--end", "450", "--no-step-log", "true", "--no-warnings", "true",
+    ])
+    traversed = {i: set() for i in range(len(topo["ped_routes"]))}
+    try:
+        for _ in range(420):
+            traci.simulationStep()
+            pids = traci.person.getIDList()
+            if not pids:
+                break
+            for pid in pids:
+                eid = traci.person.getRoadID(pid)
+                if eid in all_crossings:
+                    traversed[int(pid.split("_")[1])].add(eid)
+    finally:
+        traci.close()
+
+    for idx, pr in enumerate(topo["ped_routes"]):
+        xs = traversed[idx]
+        own = sig_crossings_by_tls[pr["tls_id"]]
+        assert xs & own, f"{pr['id']} never crossed any signalized crossing of {pr['tls_id']}: {xs}"
+        assert not (xs - own), f"{pr['id']} crossed unsignalized or foreign crossings: {xs - own}"
+
+
 def test_stagger_conserves_trips_and_actually_flattens_core_peak(tmp_path):
     topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
     gtfs = json.loads(GTFS_FILE.read_text(encoding="utf-8"))
@@ -208,7 +264,8 @@ def test_stagger_conserves_trips_and_actually_flattens_core_peak(tmp_path):
     assert m0["ped_trips"] == m5["ped_trips"]
     assert m6["car_total_trips"] == int(round(m0["car_total_trips"] * 1.25))
 
-    # Verify stagger genuinely moves departures OUT of the core 30-min peak [1800, 3600)
+    # Partial stagger shifts ~15% of core-peak corridor departures (~100-130 cars) while leaving a
+    # genuine residual morning peak (>50% still in core 30-min peak, M1 fix!)
     def count_core_peak_cars(rou_file: Path) -> int:
         root = ET.parse(rou_file).getroot()
         c = 0
@@ -221,23 +278,32 @@ def test_stagger_conserves_trips_and_actually_flattens_core_peak(tmp_path):
 
     core0 = count_core_peak_cars(r0)
     core5 = count_core_peak_cars(r5)
-    assert core5 <= core0 - 150, f"Peak-out stagger failed to flatten core peak: {core0} -> {core5}"
+    shifted = core0 - core5
+    assert 95 <= shifted <= 135, f"Expected ~15% of core-peak corridor cars (~115) shifted, got {shifted}"
+    assert core5 > (m0["car_nb_trips"] + m0["car_sb_trips"]) * 0.50, "Stagger erased residual morning peak completely"
 
-    # Verify Common Random Numbers (CRN): bus dwells & pedestrian departures are bit-identical (N7)
-    def extract_bus_and_ped_signature(rou_file: Path) -> list:
+    # Verify 100% pure Common Random Numbers (CRN): bus dwells, pedestrian departures, AND individual
+    # corridor car route/turn assignments stay bit-identical across unstaggered & staggered runs (N7, Minor 7)
+    def extract_crn_signature(rou_file: Path) -> tuple[list, dict]:
         root = ET.parse(rou_file).getroot()
         sig = []
+        car_routes = {}
         for e in root:
-            if e.tag == "vehicle" and e.attrib["id"].startswith(("trolley_", "bus_")):
-                stops = [(s.attrib["lane"], s.attrib["duration"]) for s in e.findall("stop")]
-                sig.append((e.attrib["id"], e.attrib["depart"], stops))
+            if e.tag == "vehicle":
+                vid = e.attrib["id"]
+                if vid.startswith(("trolley_", "bus_")):
+                    stops = [(s.attrib["lane"], s.attrib["duration"]) for s in e.findall("stop")]
+                    sig.append((vid, e.attrib["depart"], stops))
+                elif vid.startswith(("car_nb_", "car_sb_")):
+                    car_routes[vid] = e.attrib["route"]
             elif e.tag == "person":
                 sig.append((e.attrib["id"], e.attrib["depart"]))
-        return sig
+        return sig, car_routes
 
-    assert extract_bus_and_ped_signature(r0) == extract_bus_and_ped_signature(r5), (
-        "Staggering perturbed bus dwell times or pedestrian departures (CRN violated)"
-    )
+    sig0, routes0 = extract_crn_signature(r0)
+    sig5, routes5 = extract_crn_signature(r5)
+    assert sig0 == sig5, "Staggering perturbed bus dwell times or pedestrian departures (CRN violated)"
+    assert routes0 == routes5, "Staggering altered individual car turn/through route assignments (Minor 7)"
 
 
 def test_experiment_results_contract_seeds_safety_and_transparency():
@@ -260,9 +326,9 @@ def test_experiment_results_contract_seeds_safety_and_transparency():
     ]
     assert list(by_id.keys()) == expected_ids
 
-    # >= 10 seeds per experiment with 95% CIs & paired per-seed deltas (S7, N7)
+    # >= 20 seeds per experiment (180 committed runs) with 95% CIs & paired per-seed deltas (S1, M3)
     for eid in expected_ids:
-        assert len(by_id[eid]["seeds"]) >= 10, f"{eid} must have >= 10 seeds"
+        assert len(by_id[eid]["seeds"]) >= 20, f"{eid} must have >= 20 seeds"
         for req_key in (
             "veh_hours_total_mean", "veh_hours_total_ci95",
             "paired_delta_veh_hours_total_mean", "paired_delta_veh_hours_total_ci95",
@@ -271,7 +337,7 @@ def test_experiment_results_contract_seeds_safety_and_transparency():
             "car_nb_mean_time_s_mean", "car_sb_mean_time_s_mean",
         ):
             assert req_key in by_id[eid], f"Missing required transparent metric {req_key} in {eid}"
-    assert len(runs) >= 90
+    assert len(runs) >= 180
 
     # Identical trip counts across EXP-00..06 and paired identical 1.25x trip counts across EXP-07..08
     base_trips = by_id["EXP-00"]["total_trips"]
@@ -280,8 +346,8 @@ def test_experiment_results_contract_seeds_safety_and_transparency():
     assert by_id["EXP-07"]["total_trips"] == by_id["EXP-08"]["total_trips"]
     assert by_id["EXP-07"]["car_total_trips"] == int(round(by_id["EXP-00"]["car_total_trips"] * 1.25))
 
-    # Strict per-run completeness across all 90 runs & strict per-run ZERO teleports / ZERO collisions
-    # across all 70 normal-demand runs (EXP-00..06) with --collision.check-junctions true (N2!)
+    # Strict per-run completeness across all 180 runs & strict per-run ZERO teleports / ZERO collisions
+    # across all 140 normal-demand runs (EXP-00..06, seeds 42..61) with --collision.check-junctions true!
     normal_ids = {"EXP-00", "EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05", "EXP-06"}
     for row in runs:
         assert int(row["unfinished_measured"]) == 0, f"Unfinished measured trip in {row['exp_id']} seed={row['seed']}"

@@ -17,11 +17,13 @@ import json
 import math
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from collections import deque
 from pathlib import Path
 
 import sumolib
+import traci
 
 ROOT = Path(__file__).resolve().parent.parent
 OSM_FILE = ROOT / "data" / "raw" / "pereira_barreto.osm"
@@ -383,8 +385,9 @@ def extract_topology() -> dict:
             if tls_cross_added >= 4:
                 break
 
-        # Build verified pedestrian crossing pairs across ALL pedestrian-signalized intersections
-        # (walks up to 4 hops across short connector sidewalks/walkingareas when needed, e.g. S03/S04/S05/S08).
+        # Collect candidate pedestrian crossing pairs for ALL pedestrian-signalized intersections
+        # (filtered below via live SUMO TraCI traversal to keep ONLY pure-signalized routes:
+        # >=1 crossing of this exact TLS, 0 unsignalized crossings, 0 other-signal crossings — fixes M2!).
         if ped_links:
             crossings = set()
             for il, ol, idx in conns:
@@ -401,7 +404,6 @@ def extract_topology() -> dict:
                         continue
                     nbrs = list(cur_e.getIncoming().keys()) + list(cur_e.getOutgoing().keys())
                     if not cur_e.isSpecial():
-                        # Pedestrians can walk both ways on sidewalks across either endpoint node
                         for nd in (cur_e.getFromNode(), cur_e.getToNode()):
                             nbrs.extend(nd.getIncoming())
                             nbrs.extend(nd.getOutgoing())
@@ -411,7 +413,7 @@ def extract_topology() -> dict:
                             continue
                         seen_p.add(nid)
                         if not nb.isSpecial() and nb.allows("pedestrian"):
-                            if nb.getLength() >= 10.0:
+                            if nb.getLength() >= 6.0:
                                 found_e.append((hops, nb))
                             else:
                                 q_p.append((nb, hops + 1))
@@ -421,47 +423,45 @@ def extract_topology() -> dict:
                 return [e_obj for _, e_obj in found_e]
 
             seen_ped = set()
-            tls_ped_added = 0
             for ce in sorted(crossings, key=lambda x: x.getID()):
                 from_norm = nearby_ped_sidewalks(list(ce.getIncoming().keys()))
                 to_norm = nearby_ped_sidewalks(list(ce.getOutgoing().keys()))
-                added_here = 0
                 for fe in from_norm[:6]:
                     for te in to_norm[:6]:
-                        if fe.getID() == te.getID() or fe.getID().lstrip("-") == te.getID().lstrip("-"):
+                        if fe.getID() == te.getID():
                             continue
-                        pair = (fe.getID(), te.getID())
-                        if pair in seen_ped:
-                            continue
-                        seen_ped.add(pair)
-                        ped_routes.append(
-                            {
-                                "id": f"ped_{len(ped_routes):03d}",
-                                "tls_id": tls_id,
-                                "crossing_edge": ce.getID(),
-                                "from_edge": fe.getID(),
-                                "to_edge": te.getID(),
-                            }
-                        )
-                        rev = (te.getID(), fe.getID())
-                        if rev not in seen_ped:
-                            seen_ped.add(rev)
+                        for a, b in ((fe.getID(), te.getID()), (te.getID(), fe.getID())):
+                            pair = (tls_id, a, b)
+                            if pair in seen_ped:
+                                continue
+                            seen_ped.add(pair)
                             ped_routes.append(
                                 {
-                                    "id": f"ped_{len(ped_routes):03d}",
                                     "tls_id": tls_id,
                                     "crossing_edge": ce.getID(),
-                                    "from_edge": te.getID(),
-                                    "to_edge": fe.getID(),
+                                    "from_edge": a,
+                                    "to_edge": b,
                                 }
                             )
-                        added_here += 1
-                        tls_ped_added += 1
-                        break
-                    if added_here >= 1:
-                        break
-                if tls_ped_added >= 2:
-                    break
+
+        # Map internal short-block feeder links inside joined TLS clusters: if link `a` exits onto
+        # an edge (<40m) that is itself an incoming approach of another link `b` in this SAME TLS,
+        # never extend `a` into an overlap stage while all of its downstream links `b` are red
+        # (prevents queueing vehicles on top of internal crosswalks like S08 :6814331741_c0!).
+        in_edge_links: dict[str, set[int]] = {}
+        out_edge_by_link: dict[int, set[str]] = {}
+        for in_lane, out_lane, link_idx in conns:
+            ie, oe = in_lane.getEdge(), out_lane.getEdge()
+            if ie.isSpecial() or oe.isSpecial():
+                continue
+            in_edge_links.setdefault(ie.getID(), set()).add(link_idx)
+            if oe.getLength() < 40.0:
+                out_edge_by_link.setdefault(link_idx, set()).add(oe.getID())
+        internal_feeders: dict[str, list[int]] = {}
+        for lk, oedges in out_edge_by_link.items():
+            downs = sorted({dl for oe_id in oedges for dl in in_edge_links.get(oe_id, set()) if dl != lk})
+            if downs:
+                internal_feeders[str(lk)] = downs
 
         corridor_tls.append(
             {
@@ -477,6 +477,7 @@ def extract_topology() -> dict:
                 "ped_links": sorted(ped_links),
                 "crossing_lengths_m": crossing_lengths,
                 "via_lengths_m": via_lengths,
+                "internal_feeders": internal_feeders,
                 "foe_pairs": foe_pairs,
                 "num_links": n_links,
                 "raw_cycle_s": round(sum(p["duration"] for p in phases), 1),
@@ -487,6 +488,103 @@ def extract_topology() -> dict:
 
     # Sort North -> South along Av. Pereira Barreto
     corridor_tls.sort(key=lambda x: -x["lat"])
+
+    # Live SUMO TraCI verification of pedestrian routes (fixes M2!): keep ONLY routes that
+    # traverse >= 1 signalized crossing of their claimed TLS and ZERO unsignalized or other-TLS crossings.
+    sig_crossings_by_tls: dict[str, set[str]] = {}
+    for t in corridor_tls:
+        tls_obj = net.getTLSSecure(t["tls_id"])
+        sig_crossings_by_tls[t["tls_id"]] = {
+            ol.getEdge().getID()
+            for il, ol, li in tls_obj.getConnections()
+            if li in t["ped_links"] and ol.getEdge().getFunction() == "crossing"
+        }
+    all_crossings_set = {e.getID() for e in net.getEdges() if e.isSpecial() and e.getFunction() == "crossing"}
+
+    traci.start([
+        "sumo", "--net-file", str(NET_FILE), "--begin", "0", "--end", "10",
+        "--no-step-log", "true", "--no-warnings", "true",
+    ])
+    routable_peds: list[dict] = []
+    try:
+        for cand in ped_routes:
+            st = traci.simulation.findIntermodalRoute(
+                cand["from_edge"], cand["to_edge"], modes="", pType="DEFAULT_PEDTYPE"
+            )
+            if st and any(s.edges for s in st) and len(st[0].edges) <= 8:
+                routable_peds.append(cand)
+    finally:
+        traci.close()
+
+    with tempfile.NamedTemporaryFile(suffix=".rou.xml", delete=False) as tf:
+        tmp_rou = Path(tf.name)
+    try:
+        r_xml = ET.Element("routes")
+        for ci, cand in enumerate(routable_peds):
+            p_el = ET.SubElement(r_xml, "person", id=f"chk_{ci:04d}", depart="0.0")
+            ET.SubElement(p_el, "walk", **{"from": cand["from_edge"], "to": cand["to_edge"]})
+        ET.ElementTree(r_xml).write(tmp_rou, encoding="utf-8", xml_declaration=True)
+
+        traci.start([
+            "sumo", "--net-file", str(NET_FILE), "--route-files", str(tmp_rou),
+            "--begin", "0", "--end", "450", "--no-step-log", "true", "--no-warnings", "true",
+        ])
+        traversed: dict[int, set[str]] = {ci: set() for ci in range(len(routable_peds))}
+        try:
+            for _ in range(420):
+                traci.simulationStep()
+                pids = traci.person.getIDList()
+                if not pids:
+                    break
+                for pid in pids:
+                    eid = traci.person.getRoadID(pid)
+                    if eid in all_crossings_set:
+                        traversed[int(pid.split("_")[1])].add(eid)
+        finally:
+            traci.close()
+    finally:
+        tmp_rou.unlink(missing_ok=True)
+
+    # Select up to 2 clean routes per pedestrian-signalized TLS (preferring reversible pairs with fewest crossings)
+    pure_by_tls: dict[str, list[dict]] = {}
+    for ci, cand in enumerate(routable_peds):
+        tid = cand["tls_id"]
+        xs = traversed[ci]
+        own = sig_crossings_by_tls.get(tid, set())
+        if (xs & own) and not (xs - own):
+            entry = dict(cand)
+            entry["verified_crossings"] = sorted(xs)
+            entry["crossing_edge"] = sorted(xs)[0]
+            pure_by_tls.setdefault(tid, []).append(entry)
+
+    verified_ped_routes: list[dict] = []
+    for t in corridor_tls:
+        tid = t["tls_id"]
+        hits = pure_by_tls.get(tid, [])
+        if not hits:
+            continue
+        hits.sort(key=lambda r: (len(r["verified_crossings"]), r["from_edge"], r["to_edge"]))
+        by_pair = {(r["from_edge"], r["to_edge"]): r for r in hits}
+        picked: list[dict] = []
+        for r in hits:
+            rev = by_pair.get((r["to_edge"], r["from_edge"]))
+            if rev is not None:
+                picked = [r, rev]
+                break
+        if not picked:
+            picked = [hits[0]]
+        for r in picked:
+            verified_ped_routes.append(
+                {
+                    "id": f"ped_{len(verified_ped_routes):03d}",
+                    "tls_id": tid,
+                    "crossing_edge": r["crossing_edge"],
+                    "verified_crossings": r["verified_crossings"],
+                    "from_edge": r["from_edge"],
+                    "to_edge": r["to_edge"],
+                }
+            )
+    ped_routes = verified_ped_routes
     cum_m = 0.0
     for idx, t in enumerate(corridor_tls):
         if idx > 0:

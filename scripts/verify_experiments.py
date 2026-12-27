@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-End-to-end verification gate for the Santo André Traffic Tokens4Humanity repository (v0.4 Rigor Edition).
+End-to-end verification gate for the Santo André Traffic Tokens4Humanity repository (v0.5 Rigor Edition).
 Checks:
   1. Real OSM network & strictly filtered ARTESP GTFS manifest + processed files
-  2. Deterministic 10-seed results for EXP-00..08 (90 SUMO runs with --collision.check-junctions true):
-     fixed trips across matched controls, 0 teleports & 0 collisions across all 70 committed normal
-     runs (seeds 42..51, EXP-00..06), and 0 unfinished/uninserted trips across all 90 runs
+  2. Deterministic 20-seed results for EXP-00..08 (180 SUMO runs with --collision.check-junctions true,
+     150s cycle, standard ITE (W+L)/v red clearance): fixed trips across matched controls, 0 teleports
+     & 0 collisions across all 140 normal runs (seeds 42..61, EXP-00..06), and 0 unfinished/uninserted
+     trips across all 180 runs
   3. Static web viewer (web/index.html) + rendered desktop & mobile screenshots in docs/figures/
   4. Required Tokens4Humanity documentation & license files (zero credential leaks)
 """
@@ -53,8 +54,8 @@ def main() -> int:
     for eid in expected:
         if eid not in by_id:
             fail(f"Missing experiment {eid} in results/summary.json")
-        if len(by_id[eid]["seeds"]) < 10:
-            fail(f"{eid} has fewer than 10 seeds: {len(by_id[eid]['seeds'])}")
+        if len(by_id[eid]["seeds"]) < 20:
+            fail(f"{eid} has fewer than 20 seeds: {len(by_id[eid]['seeds'])}")
     if len(summary.get("paired_comparisons", [])) < 5:
         fail("Missing paired_comparisons in results/summary.json")
 
@@ -109,7 +110,7 @@ def main() -> int:
             if secret_pat.search(txt):
                 fail(f"Potential secret token pattern found in {path.relative_to(ROOT)}")
 
-    print("VERIFY PASS: All data, 90 committed SUMO v0.4 runs (10 seeds 42..51 × 9 experiments, 0 teleports & 0 collisions in 70/70 committed normal runs with --collision.check-junctions true), web screenshots, docs, and secret scans passed.")
+    print("VERIFY PASS: All data, 180 committed SUMO v0.5 runs (20 seeds 42..61 × 9 experiments, 0 teleports & 0 collisions in 140/140 normal runs with --collision.check-junctions true & ITE red clearance), web screenshots, docs, and secret scans passed.")
     for eid in expected:
         e = by_id[eid]
         print(

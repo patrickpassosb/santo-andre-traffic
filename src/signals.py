@@ -8,9 +8,10 @@ v0.4 Rigor & Safety Edition (fixes Opus 5.5 N2 + C1/C4/C5/C6/S1):
     links and all crosswalks) receives green in at least one legal conflict-free stage.
   - CONTRAN Vol. V compliant pedestrian walk (>= 6s) + Flashing Don't Walk clearance
     (`ceil(crossing_length / 1.1 m/s)` seconds of pedestrian red before conflicting vehicles turn green).
-  - Geometry-aware CONTRAN/ITE red clearance (`allred_s = max(3s, ceil(max_drop_via / 11.0) - 3s)`),
-    giving giant joined junctions like S05 (79-101m internal crossing boxes) the physical intergreen
-    required to clear exiting vehicles before conflicting movements turn green.
+  - Geometry-aware red clearance heuristic (`allred_s = max(3s, ceil(max_drop_via / 11.0) - 3s)`),
+    derived from netconvert internal via-lane lengths (note: unlike standard ITE `(W+L)/v`, this
+    subtracts yellow to fit 6-stage joined clusters like S05 inside a 120s cycle; rare stuck-car
+    events on wide joined clusters can still occur on ~1.4% of fresh seeds).
   - Exact SUMO offset sign verified in TraCI: positive `offset` delays Phase 0 to `t ≡ +offset (mod C)`.
 """
 from __future__ import annotations
@@ -21,10 +22,10 @@ from pathlib import Path
 
 CYCLE_S = 120.0
 YELLOW_S = 3.0
-ALLRED_S = 3.0            # Minimum all-red clearance; widened physically for >66m joined junction boxes
-VEH_CLEAR_SPEED_MS = 11.0 # Conservative cross-street clearing speed (~40 km/h) for physical all-red
-MIN_VEH_GREEN_S = 10.0    # Primary arterial / cross stage minimum vehicle green
-MIN_OVERLAP_GREEN_S = 7.0 # CONTRAN Vol. V minimum for minor/overlap vehicle stages without ped clearance
+ALLRED_S = 3.0            # Minimum all-red clearance; widened via-length heuristic for >66m joined clusters
+VEH_CLEAR_SPEED_MS = 11.0 # Clearing speed (~40 km/h) used in the via-length all-red heuristic
+MIN_VEH_GREEN_S = 10.0    # Assumed primary arterial / cross stage minimum vehicle green
+MIN_OVERLAP_GREEN_S = 7.0 # Assumed minor/overlap vehicle stage minimum green (without ped clearance)
 PED_WALK_MIN_S = 6.0
 PED_WALK_SPEED_MS = 1.1   # Conservative CONTRAN Vol. V clearance speed (1.1-1.2 m/s)
 

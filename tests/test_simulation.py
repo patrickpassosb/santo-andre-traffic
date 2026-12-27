@@ -29,6 +29,7 @@ from src.signals import (
     CYCLE_S,
     PED_WALK_MIN_S,
     PED_WALK_SPEED_MS,
+    VEH_CLEAR_SPEED_MS,
     YELLOW_S,
     build_clean_cycle_phases,
     build_tls_additional_file,
@@ -76,11 +77,12 @@ def test_real_osm_and_strict_gtfs_corridor_data():
 
 
 def test_signal_plans_zero_foes_full_coverage_and_contran_ped_clearance():
-    """Verify C4 (0 G/G foes), C5 (CONTRAN Vol. V walk + FDW clearance), and C6 (100% link coverage)."""
+    """Verify C4 (0 G/G foes), C5 (CONTRAN Vol. V walk + FDW clearance), C6 (100% link coverage), and all-red clearance."""
     topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
     for tls in topo["corridor_tls"]:
         foes = {tuple(sorted(p)) for p in tls["foe_pairs"]}
         crossings = {int(k): float(v) for k, v in tls["crossing_lengths_m"].items()}
+        via_lens = {int(k): float(v) for k, v in tls.get("via_lengths_m", {}).items()}
         n_links = tls["num_links"]
 
         for delta in (0.0, 15.0):
@@ -89,6 +91,14 @@ def test_signal_plans_zero_foes_full_coverage_and_contran_ped_clearance():
             assert abs(total - CYCLE_S) <= 0.1, f"{tls['tls_id']} cycle={total} != {CYCLE_S}"
 
             covered: set[int] = set()
+            stage_greens: dict[int, set[int]] = {}
+            for p in phases:
+                if p["kind"] in ("main", "main_overlap", "cross"):
+                    stage_greens[p.get("stage_idx", 0)] = {
+                        k for k, ch in enumerate(p["state"]) if ch in ("G", "g")
+                    }
+            n_stages = len(stage_greens)
+
             for pi, p in enumerate(phases):
                 st = p["state"]
                 assert len(st) == n_links
@@ -102,20 +112,34 @@ def test_signal_plans_zero_foes_full_coverage_and_contran_ped_clearance():
                                 f"Foe conflict at {tls['tls_id']} phase {pi}: links ({a}, {b}) both green"
                             )
 
-                # CONTRAN Vol. V pedestrian clearance check: when a crossing link drops from G -> r,
-                # it must have >= walk min (6s) AND >= ceil(len / 1.1) s of red before any foe turns G.
+                # CONTRAN Vol. V pedestrian clearance check: when a crossing link drops before the next stage,
+                # it MUST have >= walk min (6s) AND an explicit `ped_clear` phase >= ceil(len / 1.1) s.
                 if p["kind"] in ("main", "main_overlap", "cross"):
-                    peds_g = [k for k in greens if k in crossings]
-                    if peds_g:
+                    sidx = p.get("stage_idx", 0)
+                    nxt_links = stage_greens.get((sidx + 1) % n_stages, set()) if n_stages > 1 else set(greens)
+                    dropping_peds = [k for k in greens if k in crossings and k not in nxt_links]
+                    if dropping_peds:
                         assert p["duration"] >= PED_WALK_MIN_S - 0.1, (
                             f"Walk green too short at {tls['tls_id']} ph={pi}: {p['duration']}s"
                         )
-                        nxt_green_ph = phases[(pi + 1) % len(phases)]
-                        if nxt_green_ph["kind"] == "ped_clear":
-                            req_clear = max(math.ceil(crossings[k] / PED_WALK_SPEED_MS) for k in peds_g)
-                            assert nxt_green_ph["duration"] >= req_clear - 0.1, (
-                                f"CONTRAN ped clearance too short at {tls['tls_id']}: {nxt_green_ph['duration']} < {req_clear}"
-                            )
+                        nxt_ph = phases[(pi + 1) % len(phases)]
+                        assert nxt_ph["kind"] == "ped_clear", (
+                            f"Missing mandatory ped_clear phase after dropping ped links {dropping_peds} at {tls['tls_id']} ph={pi}"
+                        )
+                        req_clear = max(math.ceil(crossings[k] / PED_WALK_SPEED_MS) for k in dropping_peds)
+                        assert nxt_ph["duration"] >= req_clear - 0.1, (
+                            f"CONTRAN ped clearance too short at {tls['tls_id']}: {nxt_ph['duration']} < {req_clear}"
+                        )
+                elif p["kind"] == "allred" and n_stages > 1:
+                    sidx = p.get("stage_idx", 0)
+                    cur_links = stage_greens.get(sidx, set())
+                    nxt_links = stage_greens.get((sidx + 1) % n_stages, set())
+                    dropping_veh = [k for k in (cur_links - nxt_links) if k not in crossings]
+                    max_via = max((via_lens.get(k, 0.0) for k in dropping_veh), default=0.0)
+                    req_ar = max(ALLRED_S, float(math.ceil(max_via / VEH_CLEAR_SPEED_MS) - YELLOW_S))
+                    assert p["duration"] >= req_ar - 0.1, (
+                        f"All-red clearance too short at {tls['tls_id']} stage {sidx}: {p['duration']} < {req_ar}"
+                    )
 
             # Every single movement & crossing link MUST get green in at least one legal phase (fixes C6)
             missing = set(range(n_links)) - covered

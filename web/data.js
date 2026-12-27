@@ -12,7 +12,7 @@ window.CORRIDOR_SUMMARY = {
     "bus_schedules": "Observed schedules & station coordinates (ARTESP GTFS 2026-12-03, strictly filtered to 6 routes on Av. Pereira Barreto / Corredor ABD); propulsion mix (trolleybus vs articulated BRT) is ASSUMPTION.",
     "car_and_ped_volumes": "UNCALIBRATED ASSUMPTION (Pending DET e-SIC protocol 12001820269 for Santo André's 51 PlanMob stations & real timing sheets).",
     "trolleybus_occupancy": "ASSUMPTION — reported across 3 directional tiers: low (40 NB / 25 SB), mid primary (70 NB / 40 SB), high (110 NB / 60 SB), alongside unweighted vehicle-hours by mode.",
-    "stagger_definition": "Partial peak-out stagger: shifts 15% of core-peak corridor departures (~115 cars ≈ 9.7% of all corridor cars; cross-street cars untouched) into the 07:00-07:15 and 07:45-08:00 shoulders while conserving exact hourly trips, individual vehicle route assignments, and a realistic residual morning peak; real-world institutional achievability is not modeled.",
+    "stagger_definition": "Partial peak-out stagger: shifts 15% of core-peak corridor departures (20-seed mean 115.5 cars ≈ 9.8% of all corridor cars; cross-street cars untouched) into the 07:00-07:15 and 07:45-08:00 shoulders while conserving exact hourly trips, individual vehicle route assignments (CRN on demand inputs), and a realistic residual morning peak; real-world institutional achievability is not modeled.",
     "planmob_reference_speeds_kmh": {
       "municipal_bus": 14.76,
       "intermunicipal_bus": 13.13,
@@ -1469,7 +1469,7 @@ window.CORRIDOR_SUMMARY = {
     },
     {
       "exp_id": "EXP-05",
-      "name": "Partial Peak-Out Stagger Alone (15% of Core-Peak Corridor Cars ≈ 9.7% Corridor; Unsynced)",
+      "name": "Partial Peak-Out Stagger Alone (15% of Core-Peak Corridor Cars ≈ 9.8% Corridor; Unsynced)",
       "short_label": "Stagger Alone",
       "role": "intervention_stagger",
       "epistemic_label": "Demonstrated (Uncalibrated Simulation)",

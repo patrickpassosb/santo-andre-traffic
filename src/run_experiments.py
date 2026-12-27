@@ -4,16 +4,19 @@ Reproducible TraCI experiment runner for Av. Pereira Barreto & Corredor ABD (San
 
 v0.5 Rigor & Safety Edition (fixes Opus 5.5 S1, M1, M2, M3, Minor 1-7):
   - Standard ITE red clearance interval (`max(3s, ceil((W + 4.5) / 11.0))` without subtracting
-    yellow) and uniform 10.0s minimum vehicle green across all stages inside a 150.0s peak cycle,
-    resolving the wide joined-junction stuck-car collision mechanism across 20+ seeds (S1).
+    yellow) and uniform 10.0s assumed minimum vehicle green across all stages inside a 150.0s peak
+    cycle, plus 3s leading internal-pocket clearance (`internal_flush`) on joined cluster S08.
+    (Note: rare same-lane joined-junction geometry overlaps during green still occur at ~1–1.5%
+    of fresh out-of-sample runs and are disclosed explicitly.)
   - Pure-signalized pedestrian routes verified live in SUMO TraCI across all 8 pedestrian-signalized
     intersections (0 sidewalk-only routes, 0 unsignalized crossings) (M2).
-  - Partial peak-out staggering shifts 15% of core-peak corridor departures (~9.7% of corridor cars,
-    leaving a realistic residual peak) while preserving individual vehicle route/turn assignments,
-    bus dwells, and pedestrian departures under 100% pure Common Random Numbers (M1, Minor 7).
+  - Partial peak-out staggering shifts 15% of core-peak corridor departures (20-seed mean 115.5
+    cars ≈ 9.8% of corridor cars, leaving a realistic residual peak) while preserving individual
+    vehicle route/turn assignments, bus dwells, and pedestrian departures under CRN on all demand
+    inputs (M1, Minor 7).
   - Dedicated stagger-only ablation (EXP-05) separated from combined Stagger + Wave + TSP (EXP-06).
-  - 20 deterministic seeds (42..61) x 9 experiments = 180 committed runs with paired 95% Student-t CIs
-    and `--collision.check-junctions true` enabled on every run.
+  - 20 committed deterministic seeds (42..61) x 9 experiments = 180 runs with paired 95% Student-t
+    CIs and `--collision.check-junctions true` enabled on every run.
 """
 from __future__ import annotations
 
@@ -114,7 +117,7 @@ EXPERIMENTS: list[ExperimentSpec] = [
     ),
     ExperimentSpec(
         exp_id="EXP-05",
-        name="Partial Peak-Out Stagger Alone (15% of Core-Peak Corridor Cars ≈ 9.7% Corridor; Unsynced)",
+        name="Partial Peak-Out Stagger Alone (15% of Core-Peak Corridor Cars ≈ 9.8% Corridor; Unsynced)",
         short_label="Stagger Alone",
         role="intervention_stagger",
         stagger_fraction=0.15,
@@ -798,7 +801,7 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
             "bus_schedules": "Observed schedules & station coordinates (ARTESP GTFS 2026-12-03, strictly filtered to 6 routes on Av. Pereira Barreto / Corredor ABD); propulsion mix (trolleybus vs articulated BRT) is ASSUMPTION.",
             "car_and_ped_volumes": "UNCALIBRATED ASSUMPTION (Pending DET e-SIC protocol 12001820269 for Santo André's 51 PlanMob stations & real timing sheets).",
             "trolleybus_occupancy": "ASSUMPTION — reported across 3 directional tiers: low (40 NB / 25 SB), mid primary (70 NB / 40 SB), high (110 NB / 60 SB), alongside unweighted vehicle-hours by mode.",
-            "stagger_definition": "Partial peak-out stagger: shifts 15% of core-peak corridor departures (~115 cars ≈ 9.7% of all corridor cars; cross-street cars untouched) into the 07:00-07:15 and 07:45-08:00 shoulders while conserving exact hourly trips, individual vehicle route assignments, and a realistic residual morning peak; real-world institutional achievability is not modeled.",
+            "stagger_definition": "Partial peak-out stagger: shifts 15% of core-peak corridor departures (20-seed mean 115.5 cars ≈ 9.8% of all corridor cars; cross-street cars untouched) into the 07:00-07:15 and 07:45-08:00 shoulders while conserving exact hourly trips, individual vehicle route assignments (CRN on demand inputs), and a realistic residual morning peak; real-world institutional achievability is not modeled.",
             "planmob_reference_speeds_kmh": {
                 "municipal_bus": 14.76,
                 "intermunicipal_bus": 13.13,

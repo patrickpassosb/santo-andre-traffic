@@ -14,11 +14,11 @@ v0.5 Rigor Edition (fixes Opus 5.5 M1, M2, Minor 7):
   - Distributes crossing pedestrians evenly across TraCI-verified pure-signalized crossing routes
     at all 8 pedestrian-signalized intersections (S01, S03..S09; zero unsignalized crossings).
   - Assigns each vehicle's turn/through route BEFORE staggering and uses an isolated RNG
-    (`seed + 10_000`) for peak-out staggering (100% pure Common Random Numbers: identical bus
-    dwells, pedestrian departures, and individual vehicle route assignments across scenarios).
+    (`seed + 10_000`) for peak-out staggering (Common Random Numbers on all demand inputs:
+    identical bus dwells, pedestrian departures, and individual vehicle route assignments).
   - Partial peak-out staggering shifts `stagger_fraction` (default 15%) of CORE-PEAK corridor
-    departures (~9.7% of all corridor cars; cross-street cars untouched) cleanly into the shoulders,
-    preserving a realistic residual morning peak instead of erasing the peak completely.
+    departures (20-seed mean 115.5 cars ≈ 9.8% of all corridor cars; cross-street cars untouched)
+    cleanly into the shoulders, preserving a realistic residual morning peak.
 
 Epistemic labeling:
   - Bus schedules (07:00-08:00 weekday departures) & station coordinates: OBSERVED (ARTESP GTFS 2026-12-03).

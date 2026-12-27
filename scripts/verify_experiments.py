@@ -67,8 +67,8 @@ def main() -> int:
     if by_id["EXP-07"]["total_trips"] != by_id["EXP-08"]["total_trips"]:
         fail("Paired 1.25x controls EXP-07 and EXP-08 have mismatched trip counts")
 
-    # Strict per-run completeness across all 90 runs & strict per-run ZERO teleports / ZERO collisions
-    # across all 70 normal-demand runs EXP-00..06 (--collision.check-junctions true)
+    # Strict per-run completeness across all 180 committed runs & strict per-run ZERO teleports /
+    # ZERO collisions across all 140 committed normal-demand runs EXP-00..06 (--collision.check-junctions true)
     normal_ids = {"EXP-00", "EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05", "EXP-06"}
     for r in runs:
         if int(r["unfinished_measured"]) != 0:

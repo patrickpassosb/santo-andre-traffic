@@ -174,11 +174,11 @@ def build_clean_cycle_phases(
     main_delta_s: float = 0.0,
 ) -> list[dict]:
     """
-    Build an exact `target_cycle_s` (120.0s) conflict-free signal cycle with:
+    Build an exact `target_cycle_s` (150.0s) conflict-free signal cycle with:
       - 100% link coverage (zero permanently-red movements or crossings)
       - Exact CONTRAN Vol. V pedestrian walk + Flashing Don't Walk clearance before conflicting greens
-      - Geometry-aware yellow (3s) + physical all-red clearance (`>= 3s`, widened for >66m joined junctions)
-      - Realistic `main_delta_s` reallocation (respecting every stage's CONTRAN minimum green)
+      - Standard ITE `(W + L_veh) / v` red clearance (without subtracting yellow) + 3s leading internal_flush on joined clusters
+      - Realistic `main_delta_s` reallocation (respecting every stage's minimum green)
     """
     n_links = tls_entry["num_links"]
     stages = _build_conflict_free_stages(tls_entry)
@@ -243,7 +243,7 @@ def build_clean_cycle_phases(
     # Allocate surplus green: default ~65% across primary arterial main stages (e.g. Stage 0 NB+ABD
     # AND Stage 1 SB at S05!), ~35% across remaining cross/turn stages.
     # Under realistic car-favoring control (`main_delta_s > 0`), shift surplus toward main stages
-    # while STILL honoring every cross/ped stage's CONTRAN minimum green floor.
+    # while STILL honoring every cross/ped stage's minimum green floor.
     main_stages = [s for s in stages if s["kind"] == "main"]
     other_stages = [s for s in stages if s["kind"] != "main"]
     base_main_surplus = round(surplus * 0.65, 1)
@@ -469,7 +469,7 @@ def build_tls_additional_file(
     wave_direction: str = "NB",
 ) -> dict[str, dict]:
     """
-    Write a SUMO <additional> XML file defining clean 120.0s conflict-free, CONTRAN-compliant
+    Write a SUMO <additional> XML file defining clean 150.0s conflict-free, CONTRAN + ITE-cleared
     traffic light programs for all corridor signals and return phase + lane metadata for TraCI.
 
     CRITICAL OFFSET SIGN (C1 fix, verified in SUMO TraCI):

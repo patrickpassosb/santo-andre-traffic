@@ -1,15 +1,18 @@
 """
 Mechanism, safety, and data-integrity tests for the Santo André Av. Pereira Barreto SUMO simulation.
 
-v0.4 Rigor Edition (fixes Opus 5.5 N1-N7):
+v0.5 Rigor Edition:
   - Tests ONLY physical mechanisms, safety invariants, and experimental contracts — ZERO story-fitted
     outcome assertions (e.g., we never assert that EXP-04 must beat EXP-02 or EXP-06 must beat EXP-04).
-  - Runs live SUMO TraCI verification of Green Wave offset direction (regression guard for C1).
+  - Runs live SUMO TraCI verification of Green Wave offset direction (C1) and live TraCI traversal
+    verification that 100% of pedestrian routes cross >=1 claimed signal crosswalk and 0 unsignalized
+    crossings (M2).
   - Validates EVERY generated signal phase against SUMO's junction foe matrix (C4), 100% link
-    coverage (C6), CONTRAN Vol. V pedestrian walk + clearance minimums (C5), and geometry-aware
-    physical all-red clearance on joined junctions (N2).
-  - Verifies Common Random Numbers (CRN) across staggered and unstaggered runs (N7) and strict
-    per-run zero teleports & zero collisions across all 70 normal runs EXP-00..06 (N2).
+    coverage (C6), CONTRAN Vol. V mandatory pedestrian walk + clearance (C5), and standard ITE
+    `(W + 4.5) / 11.0` red clearance (S1).
+  - Verifies CRN on all demand inputs (bus dwells, ped departures, and individual vehicle route/turn
+    assignments) plus strict per-run zero teleports & zero collisions across all 140 committed normal
+    runs EXP-00..06 (seeds 42..61).
 
 Run via: uv run pytest -q
 """
@@ -282,7 +285,7 @@ def test_stagger_conserves_trips_and_actually_flattens_core_peak(tmp_path):
     assert 95 <= shifted <= 135, f"Expected ~15% of core-peak corridor cars (~115) shifted, got {shifted}"
     assert core5 > (m0["car_nb_trips"] + m0["car_sb_trips"]) * 0.50, "Stagger erased residual morning peak completely"
 
-    # Verify 100% pure Common Random Numbers (CRN): bus dwells, pedestrian departures, AND individual
+    # Verify Common Random Numbers (CRN) on all demand inputs: bus dwells, pedestrian departures, AND individual
     # corridor car route/turn assignments stay bit-identical across unstaggered & staggered runs (N7, Minor 7)
     def extract_crn_signature(rou_file: Path) -> tuple[list, dict]:
         root = ET.parse(rou_file).getroot()

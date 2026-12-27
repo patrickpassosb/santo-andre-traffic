@@ -35,8 +35,8 @@ def shot(out_path: Path, width: int, height: int, query: str = "") -> None:
 
 def main() -> int:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    shot(FIG_DIR / "web-desktop.png", 1280, 2600, "?lang=en")
-    shot(FIG_DIR / "web-mobile.png", 390, 1180, "?lang=pt")
+    shot(FIG_DIR / "web-desktop.png", 1280, 1480, "?lang=en")
+    shot(FIG_DIR / "web-mobile.png", 390, 1120, "?lang=pt")
     return 0
 
 

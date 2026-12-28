@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Av. Pereira Barreto · Live Traffic Replay (Santo André)</title>
+<meta name="description" content="Real Eclipse SUMO second-by-second traffic replay for Av. Pereira Barreto & Corredor ABD (Santo André, SP)." />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: #0b1118;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  .fs-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 10px 20px 0;
+    gap: 8px;
+  }
+  .lang-switch {
+    display: inline-flex;
+    background: #111927;
+    border: 1px solid #1e293b;
+    border-radius: 999px;
+    padding: 2px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .lang-btn.active { background: #0d7a6f; color: #fff; }
+  #mount { max-width: 1360px; margin: 0 auto; }
+</style>
+</head>
+<body>
+  <div class="fs-bar">
+    <div class="lang-switch" role="group" aria-label="Idioma / Language">
+      <button class="lang-btn" id="btnPt" type="button">PT-BR</button>
+      <button class="lang-btn" id="btnEn" type="button">EN</button>
+    </div>
+  </div>
+  <div id="mount"></div>
+
+  <script src="replay_data.js"></script>
+  <script src="replay.js"></script>
+  <script>
+    (function () {
+      const qs = new URLSearchParams(window.location.search).get("lang");
+      let lang = (qs === "pt" || qs === "en") ? qs : ((navigator.language || "pt").toLowerCase().startsWith("pt") ? "pt" : "en");
+      const btnPt = document.getElementById("btnPt");
+      const btnEn = document.getElementById("btnEn");
+      function syncBtns() {
+        document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+        btnPt.classList.toggle("active", lang === "pt");
+        btnEn.classList.toggle("active", lang === "en");
+      }
+      syncBtns();
+      const ctrl = window.mountCorridorReplay(document.getElementById("mount"), {
+        lang,
+        fullscreen: true,
+        initialAfter: "EXP-02"
+      });
+      btnPt.addEventListener("click", () => { lang = "pt"; syncBtns(); ctrl.setLang("pt"); });
+      btnEn.addEventListener("click", () => { lang = "en"; syncBtns(); ctrl.setLang("en"); });
+    })();
+  </script>
+</body>
+</html>

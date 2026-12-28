@@ -1,60 +1,73 @@
 # Santo André Traffic Lab — Av. Pereira Barreto & Corredor ABD (`v0.5`)
 
-**An open, reproducible Eclipse SUMO methodology demo testing signal coordination, CONTRAN-compliant transit priority, and isolated vs. combined partial peak-hour staggering along Av. Pereira Barreto & Corredor ABD — awaiting real DET counts (`e-SIC #12001820269`) for field calibration.**
+[![Santo André Traffic Lab interactive viewer](docs/figures/web-desktop.png)](https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=en)
 
-Built as a seed project for [Tokens4Humanity Discussion #2 (Traffic)](https://github.com/orgs/Tokens4Humanity/discussions/2), and iteratively hardened through **`v0.3`**, **`v0.4`**, and **`v0.5`** across three independent read-only adversarial reviews by Claude Opus 5.5.
+Can we cut rush-hour traffic on Av. Pereira Barreto without building a single new lane — and without pushing jams onto neighboring streets or slowing down Corredor ABD trolleybuses?
 
-- **Interactive Viewer (Live):** [Português (`PT-BR`)](https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=pt) · [English (`EN`)](https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=en)
+This repository is an open Eclipse SUMO simulation of the real **2.4 km corridor** from Av. Ramiro Colleoni / Rua Caminho do Pilar to Av. Lauro Gomes in **Santo André, SP, Brazil**, built for [Tokens4Humanity Discussion #2](https://github.com/orgs/Tokens4Humanity/discussions/2) and hardened through three independent read-only adversarial reviews.
 
-![Santo André Traffic Lab interactive viewer (v0.5)](docs/figures/web-desktop.png)
+- [Open interactive viewer (English)](https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=en)
+- [Abrir painel interativo (Português)](https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=pt)
 
-## Scope & Epistemic Boundaries
+---
 
-> **Methodology demo — NOT field-ready signal prescriptions.** Every percentage below is measured against a **hypothetical unsynced reference plan (`150s` cycle, `offset = 0s`, assumed splits)** using **uncalibrated** car/pedestrian volume assumptions. Official LAI/e-SIC request **`12001820269`** (filed `2026-12-26`, due **`2027-01-26`**) requests Prefeitura de Santo André's 51 PlanMob count stations, enforcement sensor series, and live signal timing sheets so this pipeline can be calibrated to field reality.
+## Important scope note (methodology demo, not field timings yet)
 
-- **Observed:** OpenStreetMap road geometry (`2,625` edges, including **25 continuous pure `Corredor ABD` NB busway edges**; *note: OSM maps the central ABD median one-way NB north of `S08`, so SB trunk buses run in mixed car lanes in this simulation*), `9` active signalized intersections (`S01..S09`, noting `S04` is a mid-block pedestrian signal and `S10` is an uncontrolled 2-link end node), and strictly filtered **ARTESP GTFS** weekday `07:00–08:00` bus schedules (**6 routes** stopping directly on Av. Pereira Barreto / Corredor ABD: trunk `285, 286, 287, 287PIR, 287UBUS` + mixed `196`, `93` departures/h) with GPS-snapped real stations (**Parada Metropolitana Pilar, Estela, Gilda, Paraíso**).
-- **UNCALIBRATED ASSUMPTION (Pending DET e-SIC `12001820269`):** Car (`1,940/h`, including `1/6 ≈ 16.7%` of corridor cars exiting directly onto side streets across 5 junctions and `760/h` cross-street cars across 7 signalized junctions) and pedestrian (`240/h`, `30/h` at each of all **8 pedestrian-signalized intersections** `S01, S03..S09` on TraCI-verified pure-signalized crossing routes with **0 unsignalized crossings**) volumes, live signal phasing, Corredor ABD propulsion mix, and directional occupancy weights (reported across **3 sensitivity tiers**: `low 40/25`, `mid 70/40`, `high 110/60` pax NB/SB, always alongside **unweighted vehicle-hours**).
-- **Safety & Signal Modeling Rigor (`v0.5`):** Every generated `150s` plan is statically verified against SUMO's junction foe matrix (**0 `G/G` conflicts**, **100% of links served**), enforces **CONTRAN Vol. V** pedestrian walk (`>= 6s`) + mandatory Flashing Don't Walk clearance (`ceil(L / 1.1 m/s)`), **standard ITE `(W + 4.5) / 11.0` red clearance** (without subtracting yellow) + uniform `10.0s` assumed minimum vehicle green across all stages, and a `3s` leading internal-pocket clearance (`internal_flush`) on joined cluster `S08`. Runs use Common Random Numbers on all demand inputs (identical bus dwells, pedestrian departures, and individual vehicle route/turn assignments per seed; SUMO's internal driver-imperfection streams still diverge) and `--collision.check-junctions true` across **20 committed seeds (`42..61` = 180 runs)**: **`140/140` committed normal runs (`EXP-00..06`) finish with `0` teleports and `0` collisions** (`0` unfinished in `180/180`). **Out-of-sample & stress disclosure:** across `140` fresh holdout normal runs (`seeds 62..81`, `EXP-00..06`), `138/140` were clean (`EXP-02 s67`: `5 cm` low-speed mid-block Krauss nudge on `937383964#4_1`; `EXP-00 s81`: `1` junction collision at `S03` from a same-lane diverge overlap during green inside `netconvert`'s joined junction, not a signal conflict — expect a residual rate of `~1–1.5%` of runs). Under `1.25×` oversaturated stress (`EXP-07/08`, `40` runs), `4` collisions occurred: `1` car-pedestrian hit under queue spillback at `S08`'s internal crosswalk `:6814331741` (`EXP-07 s42`, showing `internal_flush` cannot prevent spillback queuing under heavy oversaturation) and `3` stopped side-swipes inside `S06` (`EXP-07 s51/s52`, `EXP-08 s56`). *(SUMO telemetry is not a real-world traffic safety certification.)*
+Every percentage below compares against a **hypothetical unsynced baseline** (`150s` cycle, `0s` offset) using **assumed car and pedestrian volumes**. Official public-records request **LAI / e-SIC `#12001820269`** (filed `2026-12-26`, response due `2027-01-26`) requests Santo André's 51 PlanMob count stations, enforcement sensor data, and live signal plans so this model can be calibrated to field reality.
 
-## Main Findings (`v0.5` · 20 Seeds `42..61` · Paired 95% CIs · 180 Runs · 0/140 Committed Normal Tele/Coll)
+- **Real observed inputs:** OpenStreetMap road geometry (`2,625` edges, `9` active signals `S01..S09` + uncontrolled end node `S10`, `25` continuous northbound Corredor ABD busway edges) and strictly filtered **ARTESP GTFS** weekday `07:00–08:00` bus schedules (`6` routes stopping directly on the corridor: trunk `285, 286, 287, 287PIR, 287UBUS` + mixed `196`, `93` departures/hour, real stations Pilar, Estela, Gilda, and Paraíso).
+- **Known mapping & baseline caveats:** OpenStreetMap maps the central Corredor ABD median one-way northbound north of `S08`, so southbound trunk buses run in mixed car lanes here (the real corridor has a segregated southbound lane). Also, `S05`'s 6-stage `150s` cycle spends ~63s on yellow and ITE red clearance, placing the unsynced reference close to capacity and amplifying percentage drops.
+- **Unverified assumptions (awaiting DET):** Car volumes (`1,940/h`, including `760/h` cross-street cars and `16.7%` side-street turns), pedestrian volumes (`240/h` across all `8` pedestrian-signalized junctions, `0` unsignalized crossings), live timings, and occupancy weights (tested across 3 sensitivity tiers: `40/25`, `70/40`, and `110/60` passengers NB/SB, always alongside unweighted vehicle-hours).
 
-Identical road network and identical measured rush-hour trips (`2,273` trips: `1,940` cars, `86` Corredor ABD trunk buses, `7` mixed route-196 buses, `240` pedestrians) across `EXP-00..06`. `EXP-08` is evaluated against its **matched `1.25×` demand control `EXP-07`**.
+---
 
-| Experiment | Trips | Unweighted Vehicle-Hours Lost (`mean ± 95% CI`) | Person-Hours Lost (`Low / Mid / High Occ`) | Corredor ABD Speed (`NB Pure / SB Mixed*`) | Main Car Trip (`NB / SB`) | Cross Max Q (`veh`) | Ped Wait (`s`, 8 pure sigs) | SUMO `Tele / Coll` (`mean/run`) |
+## What the simulation shows (`v0.5` · 20 seeds · 180 runs)
+
+Every experiment `EXP-00..06` keeps the exact same road network and the exact same **2,273 rush-hour trips** (`1,940` cars, `93` buses, `240` pedestrians). `EXP-08` is measured against its matched `1.25×` demand control (`EXP-07`).
+
+1. **Syncing the 9 existing lights is a pure win (`EXP-02`).** A 40 km/h northbound green wave with fair green splits cuts total vehicle-hours lost by **24.6%** (`131.5 → 99.2 h`) and person-hours by **26.7%**, speeds up segregated Corredor ABD trolleybuses by **+7.4%** (`19.5 → 20.9 km/h`), trims side-street max queues (**−6.6%**), and leaves pedestrian wait unchanged (`64.6s → 65.3s`, statistically flat).
+2. **Stealing green from cross-streets moves the jam (`EXP-01`).** Giving the main avenue `+15s` at the expense of side streets looks faster for cars (`−27.7%` vehicle-hours), but worsens side-street queues (**+7.0%**) and pedestrian waits (**+7.5%**, `+4.9s`) while still trailing `EXP-02` on person-hours (`424` vs `413 h` mid-occupancy).
+3. **Syncing lights beats partial staggering alone — and combining both cuts delay in half (`EXP-02` vs `EXP-05` vs `EXP-06`).** Shifting ~1 in 10 corridor cars by ±15 minutes (`15%` of the 30-minute core peak, mean `115.5` cars; real-world adoption not modeled) alone cuts vehicle-hours **−21.8%** and person-hours **−11.3%**, trailing coordination alone. Combining Green Wave + Bus Priority + partial staggering (`EXP-06`) reaches **−51.6% vehicle-hours** and **−39.5% person-hours**, keeping northbound Corredor ABD at `20.9 km/h` (`+7.4%`) and side-street queues down `−5.7%` (at a `+3.4s` pedestrian cost).
+4. **Honest negative result — active bus priority did not speed up segregated northbound trolleybuses (`EXP-04` vs `EXP-02`).** Across 20 paired seeds, CONTRAN-safe queue-guarded bus priority gave **no speed gain** to segregated northbound Corredor ABD buses (`−0.09 ± 0.13 km/h`, null). Its `−7.5%` vehicle-hour reduction came from extending main-street green for cars and mixed-lane southbound buses, adding `+2.5s` to pedestrian wait.
+5. **Hard volume ceiling (`EXP-07` vs `EXP-08`).** Adding `+25%` car demand overwhelms every controller: Wave + TSP still cuts delay **−19.6%** vs. its unsynced `1.25×` control, yet total delay remains **+61% worse** than `EXP-00`.
+
+### Summary table (`20` committed seeds `42..61`, paired 95% CIs)
+
+| Experiment | Trips | Vehicle-Hours Lost (`mean ± 95% CI`) | Person-Hours Lost (`Low / Mid / High`) | ABD Speed (`NB Pure / SB Mixed*`) | Car Trip (`NB / SB`) | Cross Max Queue | Ped Wait (`8` sigs) | `Tele / Coll` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **EXP-00** Hypothetical Unsynced Reference (`150s`, `offset=0s`) | 2,273 | `131.5 ± 4.2` (ref) | `418 / 564 / 758` (ref) | `19.5 / 13.8 km/h` | `596s / 393s` | `37.0` | `64.6s` | `0.00 / 0.00` |
-| **EXP-01** Realistic Car-Favor Split (`+15s` main / `−15s` cross, ABD concurrent) | 2,273 | `95.1 ± 3.4` (`-27.7%`) | `311 / 424 / 575` (`-24.7%`) | `20.8 / 16.0 km/h` | `441s / 345s` | **`39.6` (`+7.0%`)** | **`69.5s` (`+7.5%`)** | `0.00 / 0.00` |
-| **EXP-02** Sign-Fixed 40 km/h NB Green Wave (fair splits) | 2,273 | `99.2 ± 3.6` (`-24.6%`) | **`307 / 413 / 554` (`-26.7%`)** | **`20.9 / 17.0 km/h`** *(`+7.4%` NB)* | `484s / 327s` | **`34.5` (`-6.6%`)** | `65.3s` (`+1.1%`, null) | `0.00 / 0.00` |
-| **EXP-03** Bidirectional Balanced Wave (`38 km/h`, MAXBAND-style) | 2,273 | `121.1 ± 2.8` (`-7.9%`) | `351 / 469 / 626` (`-16.7%`) | `18.4 / 19.9 km/h` | `647s / 282s` | `36.2` (`-2.0%`) | `65.2s` (`+0.9%`) | `0.00 / 0.00` |
-| **EXP-04** NB Wave + CONTRAN-Safe Queue-Guarded `ABD-TSP` | 2,273 | `91.7 ± 4.1` (`-30.2%`) | `289 / 391 / 527` (`-30.7%`) | `20.8 / 17.7 km/h` *(no NB gain vs EXP-02)* | `458s / 310s` | `35.0` (`-5.5%`) | `67.8s` (`+4.9%`) | `0.00 / 0.00` |
-| **EXP-05** Partial Stagger Alone (`15%` core-peak corridor ≈ `9.8%` corridor, unsynced) | 2,273 | `102.8 ± 1.5` (`-21.8%`) | `361 / 500 / 686` (`-11.3%`) | `19.5 / 14.4 km/h` | `457s / 371s` | `37.1` (`+0.3%`) | `64.2s` (`-0.7%`) | `0.00 / 0.00` |
-| **EXP-06** Combined Partial Stagger + NB Wave + `ABD-TSP` | 2,273 | **`63.7 ± 2.4` (`-51.6%`)** | **`242 / 341 / 474` (`-39.5%`)** | **`20.9 / 18.1 km/h`** *(`+7.4%` NB)* | **`314s / 296s`** | `34.9` (`-5.7%`) | `68.0s` (`+5.1%`) | `0.00 / 0.00` |
-| **EXP-07** Saturation Stress Control (`1.25×` Car Demand, Unsynced) | 2,758 | `262.6 ± 4.3` (ref) | `655 / 833 / 1070` (ref) | `19.5 / 11.2 km/h` | `907s / 496s` | `48.5` | `66.1s` | `0.15 / 0.15` |
-| **EXP-08** Saturation Stress Intervention (`1.25×` Car Demand, Wave + TSP) | 2,758 | `211.1 ± 4.7` (`-19.6%` vs `EXP-07`) | `508 / 642 / 820` (`-22.9%`) | `21.0 / 13.5 km/h` *(`+7.9%` NB)* | `766s / 401s` | `46.2` (`-4.5%`, null) | `68.5s` (`+3.7%`) | `0.15 / 0.05` |
+| **EXP-00** Unsynced Reference (`150s`, `offset=0s`) | 2,273 | `131.5 ± 4.2` | `418 / 564 / 758` | `19.5 / 13.8 km/h` | `596s / 393s` | `37.0` | `64.6s` | `0.00 / 0.00` |
+| **EXP-01** Steal Green (`+15s` main / `−15s` cross) | 2,273 | `95.1 ± 3.4` (`-27.7%`) | `311 / 424 / 575` (`-24.7%`) | `20.8 / 16.0 km/h` | `441s / 345s` | **`39.6` (`+7.0%`)** | **`69.5s` (`+7.5%`)** | `0.00 / 0.00` |
+| **EXP-02** NB Green Wave (`40 km/h`, fair splits) | 2,273 | `99.2 ± 3.6` (`-24.6%`) | **`307 / 413 / 554` (`-26.7%`)** | **`20.9 / 17.0 km/h`** | `484s / 327s` | **`34.5` (`-6.6%`)** | `65.3s` (`+1.1%`) | `0.00 / 0.00` |
+| **EXP-03** Bidirectional Wave (`38 km/h`) | 2,273 | `121.1 ± 2.8` (`-7.9%`) | `351 / 469 / 626` (`-16.7%`) | `18.4 / 19.9 km/h` | `647s / 282s` | `36.2` (`-2.0%`) | `65.2s` (`+0.9%`) | `0.00 / 0.00` |
+| **EXP-04** NB Wave + Queue-Guarded Bus TSP | 2,273 | `91.7 ± 4.1` (`-30.2%`) | `289 / 391 / 527` (`-30.7%`) | `20.8 / 17.7 km/h` | `458s / 310s` | `35.0` (`-5.5%`) | `67.8s` (`+4.9%`) | `0.00 / 0.00` |
+| **EXP-05** Partial Stagger Alone (`~9.8%` corridor) | 2,273 | `102.8 ± 1.5` (`-21.8%`) | `361 / 500 / 686` (`-11.3%`) | `19.5 / 14.4 km/h` | `457s / 371s` | `37.1` (`+0.3%`) | `64.2s` (`-0.7%`) | `0.00 / 0.00` |
+| **EXP-06** Combined Wave + TSP + Partial Stagger | 2,273 | **`63.7 ± 2.4` (`-51.6%`)** | **`242 / 341 / 474` (`-39.5%`)** | **`20.9 / 18.1 km/h`** | **`314s / 296s`** | `34.9` (`-5.7%`) | `68.0s` (`+5.1%`) | `0.00 / 0.00` |
+| **EXP-07** Stress Control (`1.25×` Unsynced) | 2,758 | `262.6 ± 4.3` | `655 / 833 / 1070` | `19.5 / 11.2 km/h` | `907s / 496s` | `48.5` | `66.1s` | `0.15 / 0.15` |
+| **EXP-08** Stress Intervention (`1.25×` Wave + TSP) | 2,758 | `211.1 ± 4.7` (`-19.6%`) | `508 / 642 / 820` (`-22.9%`) | `21.0 / 13.5 km/h` | `766s / 401s` | `46.2` (`-4.5%`) | `68.5s` (`+3.7%`) | `0.15 / 0.05` |
 
-*\*OSM mapping caveat (`SB Mixed`): OpenStreetMap currently maps the central Corredor ABD median as one-way NB north of `S08`, so SB trunk buses share car lanes in this simulation. SB speed changes therefore reflect mixed car-lane congestion, not a segregated busway (the real Corredor ABD has a southbound busway). Baseline caveat: `S05`'s 6-stage `150s` plan devotes ~63s per cycle to yellow and ITE all-red clearance, putting the hypothetical unsynced reference near capacity — which amplifies percentage delay drops relative to less-congested baselines.*
+---
 
-### Key Takeaways & Paired Per-Seed Findings (`20` Committed Seeds `42..61`, CRN on Demand Inputs)
+## Safety & simulation audit disclosure
 
-1. **Fair coordination wins on people and side streets; green-stealing trades them off (`EXP-02` vs `EXP-01`):** Under a `150s` cycle with full ITE red clearance, shifting `+15s` from cross-streets (`EXP-01`) cuts unweighted vehicle-hours slightly further than passive coordination (`−27.7%` vs `−24.6%`), **but** trails `EXP-02` on mid and high occupancy person-hours (`424` vs `413 h` mid, `575` vs `554 h` high; low-occupancy difference `+3.6 ± 6.0 h` includes zero) while worsening cross-street max queues (**`+7.0%`**) and pure-signalized pedestrian waits (**`+7.5%`**, `+4.9s`). Fair coordination (`EXP-02`) speeds up segregated NB Corredor ABD buses (**`19.5 → 20.9 km/h`, `+7.4%`**), cuts person-hours **`−26.7%`**, lowers cross-street queues (**`−6.6%`**), and leaves pedestrian wait unchanged (`+0.7 ± 1.8s`, null).
-2. **Coordination alone beats partial staggering alone — and the two are strongly complementary (`EXP-02` vs `EXP-05` vs `EXP-06`):** Shifting **`15%` of core-peak corridor departures** (20-seed mean `115.5` cars ≈ **`9.8%`** of corridor cars; `117` cars on seed 42 leaving a realistic residual peak `[144, 172, 182, 142]` NB vs `[112, 203, 214, 111]` before; cross-street cars untouched; institutional achievability not modeled) alone (`EXP-05`) cuts vehicle-hours `−21.8%` and person-hours `−11.3%`. In direct 20-seed paired comparison (`EXP-02` vs `EXP-05`), **coordination alone beats partial staggering alone** on vehicle-hours (`−3.6 ± 3.2 h`, significant; `−6.1 ± 3.5 h` on fresh seeds `62–81`), person-hours (**`−87.3 ± 11.0 h`, `−17.4%`**), segregated NB ABD speed (**`+1.45 ± 0.12 km/h`**), and cross-street queues (**`−6.9%`**). Combining both (`EXP-06` vs `EXP-04`) is strongly complementary: adding partial stagger on top of Wave + TSP cuts another **`−28.1 ± 3.2 h` (`−30.6%`)** vehicle-hours and **`−49.5 ± 8.1 h` (`−12.7%`)** person-hours with zero cross-street or pedestrian penalty, reaching **`−51.6%` veh-h / `−39.5%` pax-h** overall.
-3. **Active TSP delivers no speed gain to segregated NB Corredor ABD buses (`EXP-04` vs `EXP-02`):** Across 20 seeds, paired `EXP-04` vs `EXP-02` confirms **no speed gain for segregated NB Corredor ABD** (`−0.09 ± 0.13 km/h`, null). TSP acts as a bus-triggered main-street green extension that trims vehicle-hours (`−7.4 ± 2.0 h`, `−7.5%`) and mid-occupancy person-hours (`−22.3 ± 9.2 h`, `−5.4%` — driven by cars and mixed-lane SB buses, not segregated NB buses) while adding `+2.5 ± 0.5 s` (`+3.8%`) to pedestrian waiting time and leaving cross-street queues statistically flat (`+0.4 ± 0.4` veh, null).
-4. **Honest NB vs. SB trade-off (`EXP-02` vs `EXP-03`):** The bidirectional `38 km/h` wave (`EXP-03`) yields the fastest SB cars (`282s`, `−28%`) but slows NB cars (`647s`) and segregated NB ABD (`18.4 km/h`), trailing `EXP-02` substantially on total vehicle-hours (`121.1` vs `99.2 h`) and person-hours (`469` vs `413 h`).
-5. **Saturation ceiling (`EXP-07` vs `EXP-08`):** Under `+25%` car demand, Wave + TSP cushions delay by **`−19.6%` veh-h** (`262.6 → 211.1 h`, paired `−51.5 ± 2.6 h`) and **`−22.9%` pax-h** vs. its matched `1.25×` unsynced control while keeping segregated NB Corredor ABD at `21.0 km/h` (`+7.9%`) and cross-street queues flat (`−4.5%`, null) — yet total delay remains **`+61%` worse** than `EXP-00`.
+Every signal plan is statically verified against SUMO's junction foe matrix (`0` conflicting greens, `100%` link coverage) and enforces **CONTRAN Vol. V** pedestrian walk/clearance times, standard **ITE `(W + 4.5) / 11.0`** all-red clearance (without subtracting yellow), `10s` minimum vehicle greens, and `3s` internal-pocket clearance at `S08`, running with `--collision.check-junctions true`:
 
-## Quickstart & Reproduction
+- **Committed runs (`seeds 42..61`):** `140/140` normal runs (`EXP-00..06`) finished with `0` teleports and `0` collisions (`0` unfinished trips across all `180/180`).
+- **Fresh holdout runs (`seeds 62..81`, `140` normal runs):** `138/140` were clean (`EXP-02 s67`: 5 cm low-speed mid-block nudge; `EXP-00 s81`: 1 junction diverge overlap during green inside `S03`, not a signal conflict — residual simulation artifact rate ~1–1.5%).
+- **Oversaturated stress (`EXP-07/08`, `40` runs):** `4` collisions (`1` car-pedestrian spillback hit at `S08`'s internal crosswalk in `EXP-07 s42`, `3` stopped side-swipes in `S06`). SUMO telemetry is not a real-world traffic safety certification.
 
-Requires Python 3.12+ and [`uv`](https://docs.astral.sh/uv/) (no `sudo`; `eclipse-sumo` installs as a PyPI wheel):
+---
+
+## Reproduce from scratch
+
+Requires Python 3.12+ and [`uv`](https://docs.astral.sh/uv/) (`eclipse-sumo` installs as a PyPI wheel, no `sudo`):
 
 ```bash
 uv sync
-uv run python scripts/fetch_real_data.py     # Download OSM XML & strict ARTESP GTFS (SHA-256 logged)
-uv run python scripts/build_network.py       # Export topology, foes, via/crossing lengths, TraCI-verified ped routes & GTFS stops
-uv run python -m src.run_experiments         # Run EXP-00..08 across 20 seeds 42..61 (180 runs)
+uv run python scripts/fetch_real_data.py     # Download OSM XML & strict ARTESP GTFS
+uv run python scripts/build_network.py       # Export network, foes, ped routes & GTFS stops
+uv run python -m src.run_experiments         # Run EXP-00..08 across 20 seeds (180 runs)
 uv run python scripts/export_web_data.py     # Refresh web/data.js
 uv run pytest -q && uv run python scripts/verify_experiments.py
 ```
 
-## License
-
-Code and documentation are licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for open data attributions (OpenStreetMap ODbL, ARTESP GTFS, Prefeitura de Santo André PlanMob).
+Code and documentation: [Apache-2.0](LICENSE). Upstream datasets remain under their respective licenses (see [NOTICE](NOTICE)).

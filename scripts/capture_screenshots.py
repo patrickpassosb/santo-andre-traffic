@@ -36,9 +36,9 @@ def shot(page: Path, out_path: Path, width: int, height: int, query: str = "") -
 
 def main() -> int:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    shot(WEB_INDEX, FIG_DIR / "web-desktop.png", 1280, 1860, "?lang=en")
-    shot(WEB_INDEX, FIG_DIR / "web-mobile.png", 390, 2120, "?lang=pt")
-    shot(WEB_REPLAY, FIG_DIR / "replay-fullscreen.png", 1280, 820, "?lang=en")
+    shot(WEB_INDEX, FIG_DIR / "web-desktop.png", 1280, 1580, "?lang=en")
+    shot(WEB_INDEX, FIG_DIR / "web-mobile.png", 390, 1740, "?lang=pt")
+    shot(WEB_REPLAY, FIG_DIR / "replay-fullscreen.png", 1280, 740, "?lang=en")
     return 0
 
 

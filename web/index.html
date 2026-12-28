@@ -100,14 +100,14 @@
   }
   .dont-strip b { color: var(--warn); }
 
-  /* Simple Interactive Visual Before/After */
-  .sec-title { margin: 0 0 4px; font-size: 19px; letter-spacing: -0.02em; }
+  /* Flush Live Replay Section (zero nested boxes!) */
+  .sec-title { margin: 28px 0 4px; font-size: 19px; letter-spacing: -0.02em; }
   .sec-sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
-  .sim-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 18px; }
+  .sim-section { margin-bottom: 22px; }
   #replayMount { margin-bottom: 14px; }
 
   .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .kpi-box { background: var(--bg); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px; }
+  .kpi-box { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
   .kpi-box.good { background: #f3fbfa; border-color: #b7dfd9; }
   .kpi-box.warn { background: var(--warn-bg); border-color: #f0c2b7; }
   .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
@@ -173,7 +173,6 @@
     .hero-num { font-size: 34px; }
     .kpi-row { grid-template-columns: 1fr 1fr; gap: 8px; }
     .kpi-val { font-size: 18px; }
-    .sim-card { padding: 10px; }
   }
 </style>
 </head>
@@ -198,7 +197,7 @@
 
   <h2 class="sec-title" id="simTitle"></h2>
   <p class="sec-sub" id="simSub"></p>
-  <section class="sim-card">
+  <section class="sim-section">
     <div id="replayMount"></div>
     <div class="kpi-row" id="kpiRow"></div>
     <div class="takeaway" id="takeaway"></div>
@@ -278,8 +277,8 @@
         }
       ],
       dont: (e1) => `<b>O que NÃO fazer:</b> Só tirar +15s das ruas transversais para dar à avenida piora a fila nos bairros (+${e1.delta_pct_cross_max_queue_veh.toFixed(0)}%) e a espera dos pedestres (+${e1.delta_pct_ped_mean_wait_s.toFixed(0)}%) — só empurra o trânsito para o vizinho.`,
-      simTitle: "Veja acontecendo ao vivo (antes e depois)",
-      simSub: "Replay real segundo a segundo do Eclipse SUMO sobre o mapa de Santo André — dê zoom em Av. Gilda ou Caminho do Pilar e compare ao vivo.",
+      simTitle: "Arraste a cortina para ver o trânsito mudar ao vivo",
+      simSub: "Esquerda: semáforos sem sincronia · Direita: cenário escolhido. Clique em Av. Gilda ou Caminho do Pilar para dar zoom.",
       kpiLabels: {
         delay: "Tempo perdido (hora cheia)",
         abd: "Trólebus (Corredor ABD)",
@@ -344,8 +343,8 @@
         }
       ],
       dont: (e1) => `<b>What NOT to do:</b> Simply stealing +15s of green from cross-streets worsens side-street queues (+${e1.delta_pct_cross_max_queue_veh.toFixed(0)}%) and pedestrian wait (+${e1.delta_pct_ped_mean_wait_s.toFixed(0)}%) — it just pushes the jam next door.`,
-      simTitle: "Watch it happen live (before & after)",
-      simSub: "Real second-by-second Eclipse SUMO replay over the real Santo André street map — zoom into Av. Gilda or Caminho do Pilar and compare live.",
+      simTitle: "Drag the divider to watch traffic clear live",
+      simSub: "Left: unsynced lights · Right: chosen fix. Click Av. Gilda or Caminho do Pilar to zoom in.",
       kpiLabels: {
         delay: "Full-hour delay (20 seeds)",
         abd: "Corredor ABD speed",

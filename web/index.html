@@ -43,9 +43,17 @@
 
   /* Top bar */
   .topbar {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 14px;
   }
   .brand { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
+  .topbar-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .gh-link {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700;
+    color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 999px; padding: 5px 11px; white-space: nowrap; transition: border-color 0.12s, background 0.12s;
+  }
+  .gh-link:hover { border-color: var(--teal); background: #f3fbfa; color: var(--teal-dark); }
+  .gh-link svg { width: 13px; height: 13px; flex-shrink: 0; }
   .lang-switch {
     display: inline-flex; flex-shrink: 0; background: var(--paper); border: 1px solid var(--line);
     border-radius: 999px; padding: 2px;
@@ -127,6 +135,24 @@
   }
   .next-box strong { color: var(--ink); }
 
+  /* Open Code & Documentation Strip */
+  .open-box {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 15px 18px; margin-bottom: 12px;
+  }
+  .open-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 10px; }
+  .open-title { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .open-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .open-links { display: flex; flex-wrap: wrap; gap: 7px; }
+  .open-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;
+    color: var(--teal-dark); background: var(--teal-bg); border: 1px solid #b7dfd9;
+    border-radius: 8px; padding: 6px 10px; text-decoration: none; white-space: nowrap; transition: background 0.12s, border-color 0.12s;
+  }
+  .open-chip:hover { background: #d6efec; border-color: var(--teal); }
+  .open-chip.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .open-chip.primary:hover { background: #1f2937; border-color: #1f2937; }
+
   /* Collapsed Technical Drawer (ALL rigorous engineering details preserved here) */
   details.tech-drawer {
     background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px;
@@ -180,9 +206,15 @@
 <div class="wrap">
   <div class="topbar">
     <div class="brand" id="brand"></div>
-    <div class="lang-switch" role="group" aria-label="Idioma / Language">
-      <button class="lang-btn" id="btnPt">PT-BR</button>
-      <button class="lang-btn" id="btnEn">EN</button>
+    <div class="topbar-actions">
+      <a class="gh-link" href="https://github.com/patrickpassosb/santo-andre-traffic" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span id="ghTopLabel"></span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Idioma / Language">
+        <button class="lang-btn" id="btnPt">PT-BR</button>
+        <button class="lang-btn" id="btnEn">EN</button>
+      </div>
     </div>
   </div>
 
@@ -204,6 +236,8 @@
   </section>
 
   <div class="next-box" id="nextBox"></div>
+
+  <section class="open-box" id="openBox"></section>
 
   <details class="tech-drawer">
     <summary id="techSummary"></summary>
@@ -249,6 +283,15 @@
   const COPY = {
     pt: {
       brand: "Santo André · Av. Pereira Barreto & Corredor ABD",
+      ghTop: "Código e dados (GitHub) ↗",
+      openTitle: "Código, simulação SUMO e dados 100% públicos (GitHub)",
+      openSub: "Todos os arquivos da rede OpenStreetMap, horários ARTESP, planos semafóricos e 180 rodadas SUMO são abertos para auditoria.",
+      openLinks: [
+        { primary: true, label: "Código no GitHub ↗", url: "https://github.com/patrickpassosb/santo-andre-traffic" },
+        { label: "Fontes (OSM + ARTESP) ↗", url: "https://github.com/patrickpassosb/santo-andre-traffic/blob/main/docs/SOURCES.md" },
+        { label: "9 cenários e resultados ↗", url: "https://github.com/patrickpassosb/santo-andre-traffic/blob/main/experiments/registry.md" },
+        { label: "Protocolo metodológico ↗", url: "https://github.com/patrickpassosb/santo-andre-traffic/blob/main/RESEARCH_CHARTER.md" }
+      ],
       heroTitle: "Como reduzir o trânsito na Av. Pereira Barreto gastando quase R$ 0 em obras.",
       heroLead: "Simulação dos 2,4 km reais entre a Av. Ramiro Colleoni e a Av. Lauro Gomes, com as linhas e estações reais do Corredor ABD.",
       honestNote: "Nota metodológica: volumes de carros estimados contra um cenário sem sincronia — aguardando contagens reais do DET (LAI nº 12001820269, prazo 26/01/2027).",
@@ -315,6 +358,15 @@
     },
     en: {
       brand: "Santo André · Av. Pereira Barreto & Corredor ABD",
+      ghTop: "Code & data (GitHub) ↗",
+      openTitle: "100% open code, SUMO network & data (GitHub)",
+      openSub: "Every OpenStreetMap corridor file, ARTESP GTFS bus schedule, signal timing plan, and 180-run SUMO script is public for review.",
+      openLinks: [
+        { primary: true, label: "View code on GitHub ↗", url: "https://github.com/patrickpassosb/santo-andre-traffic" },
+        { label: "Sources (OSM + ARTESP) ↗", url: "https://github.com/patrickpassosb/santo-andre-traffic/blob/main/docs/SOURCES.md" },
+        { label: "9 scenarios & results ↗", url: "https://github.com/patrickpassosb/santo-andre-traffic/blob/main/experiments/registry.md" },
+        { label: "Research charter ↗", url: "https://github.com/patrickpassosb/santo-andre-traffic/blob/main/RESEARCH_CHARTER.md" }
+      ],
       heroTitle: "How to cut rush-hour traffic on Av. Pereira Barreto — spending ~R$ 0 on roadwork.",
       heroLead: "Simulation of the real 2.4 km corridor from Av. Ramiro Colleoni to Av. Lauro Gomes, including real Corredor ABD bus routes and stations.",
       honestNote: "Methodology note: estimated car counts vs. an unsynced baseline — awaiting real DET counts (LAI #12001820269, due 2027-01-26).",
@@ -413,6 +465,7 @@
       $("btnEn").classList.toggle("active", lang === "en");
 
       $("brand").textContent = T.brand;
+      $("ghTopLabel").textContent = T.ghTop;
       $("heroTitle").textContent = T.heroTitle;
       $("heroLead").textContent = T.heroLead;
       $("honestNote").textContent = T.honestNote;
@@ -474,6 +527,14 @@
 
       $("takeaway").innerHTML = T.takeaways[selectedId] || T.takeaways["EXP-02"];
       $("nextBox").innerHTML = T.nextBox;
+      $("openBox").innerHTML = `
+        <div class="open-head">
+          <div class="open-title">${T.openTitle}</div>
+          <div class="open-sub">${T.openSub}</div>
+        </div>
+        <div class="open-links">
+          ${T.openLinks.map(l => `<a class="open-chip${l.primary ? " primary" : ""}" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("")}
+        </div>`;
       $("techSummary").textContent = T.techSummary;
 
       // Full Technical Audit Drawer (closed by default, 100% preserved)
